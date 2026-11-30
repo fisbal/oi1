@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-29T11:58:23+00:00",
- "count": 928193,
+ "updated": "2026-11-30T13:42:13+00:00",
+ "count": 928219,
  "sources": [
   "HaGeZi Threat Intelligence Feeds (GPL-3.0)",
   "Phishing.Database (MIT)",
@@ -9,7 +9,7 @@
   "Block List Project scam (Unlicense)"
  ],
  "perSource": {
-  "HaGeZi Threat Intelligence Feeds (GPL-3.0)": 422861,
+  "HaGeZi Threat Intelligence Feeds (GPL-3.0)": 422869,
   "Phishing.Database (MIT)": 386069,
   "Phishing.Database new today (MIT)": 3,
   "Block List Project phishing (Unlicense)": 120384,
