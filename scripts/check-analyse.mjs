@@ -53,7 +53,7 @@ async function fits(page, sel, vp) {
   const b = await page.locator(sel).first().boundingBox();
   return !!b && b.x >= -1 && b.x + b.width <= vp.width + 1 && b.y >= -1 && b.y < vp.height;
 }
-const cutText = page => page.evaluate(() => [...document.querySelectorAll('[data-analysis] .ana-msg, [data-analysis] h3, [data-analysis] button, [data-analysis] .ana-sum')]
+const cutText = page => page.evaluate(() => [...document.querySelectorAll('[data-analysis] .ana-msg, [data-analysis] .ana-why, [data-analysis] h3, [data-analysis] button, [data-analysis] .ana-sum')]
   .filter(e => e.offsetParent && (e.scrollWidth > e.clientWidth + 1)).map(e => e.textContent).slice(0, 3));
 
 for (const d of DEVICES) {
@@ -96,6 +96,15 @@ for (const d of DEVICES) {
     check(await pane.locator('select').inputValue() === 'apaProvost', `${n}: the pane knows the norm of the work (APA-Provost)`);
     const keys = await pane.locator('.ana-card').evaluateAll(cs => cs.map(c => c.getAttribute('data-key')));
     for (const k of ['ana.noName', 'ana.noYear', 'ana.spell', 'ana.agree']) check(keys.includes(k), `${n}: the analysis finds ${k} (${keys.join(', ')})`);
+    // "Pourquoi ?": the rule behind a remark opens under it, on screen, and closes again.
+    const whyBtn = pane.locator('[data-key="ana.noYear"] .ana-why-btn').first();
+    await whyBtn.click();
+    await pane.locator('[data-why]').first().scrollIntoViewIfNeeded().catch(() => {});
+    const whyText = await pane.locator('[data-why]').first().innerText().catch(() => '');
+    check(/APA 7/.test(whyText) && /plagiat/.test(whyText), `${n}: "Pourquoi ?" explains the rule with its source (${whyText.slice(0, 50)})`);
+    check(await fits(page, '[data-why]', d.viewport), `${n}: the explanation fits on the screen`);
+    await whyBtn.click();
+    check(await pane.locator('[data-why]').count() === 0, `${n}: "Pourquoi ?" closes again`);
     const cut = await cutText(page);
     check(cut.length === 0, `${n}: no text of the pane is cut (${cut.join(' | ')})`);
 
