@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { Editor, type JSONContent } from '@tiptap/core';
 import { letterExtensions } from '../setup';
 import { addRefs, analyze, applyEdits } from '../analysis';
@@ -7,7 +7,10 @@ import { WHY_KEYS, whyOf } from '../anaWhy';
 
 const p = (text: string): JSONContent => ({ type: 'paragraph', content: [{ type: 'text', text }] });
 const h = (level: number, text: string): JSONContent => ({ type: 'heading', attrs: { level }, content: [{ type: 'text', text }] });
-const ed = (content: JSONContent[]) => new Editor({ extensions: letterExtensions('body'), content: { type: 'doc', content } });
+// Each editor is destroyed after its test: a live one keeps a DOM timer that would fire after jsdom is gone.
+const made: Editor[] = [];
+const ed = (content: JSONContent[]) => { const e = new Editor({ extensions: letterExtensions('body'), content: { type: 'doc', content } }); made.push(e); return e; };
+afterEach(() => { for (const e of made.splice(0)) e.destroy(); });
 const keys = (e: Editor, cite: 'apa' | 'authorYear' | 'numeric' = 'apa') => analyze(e.state.doc, { lang: 'fr', cite }).filter(f => f.key.startsWith('ana.c.'));
 
 const refs = [
