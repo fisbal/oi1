@@ -11,6 +11,7 @@ import { addRefs, aiChunks, aiFindings, aiPrompt, analyze, applyEdits, fixBodyBo
 import type { DocStyles } from './model';
 import type { PageSettings } from './page';
 import { normCheck } from './normCheck';
+import { whyOf } from './anaWhy';
 import { citeFamily, OFFICIAL_EXAMPLES } from './templates/models';
 import { WORK_LAYOUTS, knownTitle } from './templates/works';
 import { workText } from './templates/worksI18n';
@@ -49,6 +50,8 @@ export function AnalysisPanel({ editor, workId, setWorkId, page, styles, header,
   // "Appliquer la norme" says first what it changes (Martin 2026-11-07: "ça met du gras sur le texte sans prévenir").
   const [normAsk, setNormAsk] = useState(false);
   const [aiDone, setAiDone] = useState<Set<string>>(() => new Set());
+  // "Pourquoi ?": the rule behind a remark, opened one card at a time.
+  const [why, setWhy] = useState<string | null>(null);
   const stop = useRef<AbortController | null>(null);
 
   // Read again after each change, once the typing pauses.
@@ -185,7 +188,9 @@ export function AnalysisPanel({ editor, workId, setWorkId, page, styles, header,
             <div key={f.id + sig(f)} className="cmt-card ana-card" data-key={f.key}>
               <p className="ana-msg">{label(f)}</p>
               {f.excerpt && <pre className="ana-ex">{f.excerpt}</pre>}
+              {why === sig(f) && whyOf(f.key, lang) && <p className="ana-why" data-why>{whyOf(f.key, lang)}</p>}
               <div className="cmt-actions">
+                {whyOf(f.key, lang) && <button type="button" className="ana-why-btn" aria-expanded={why === sig(f)} onClick={() => setWhy(x => (x === sig(f) ? null : sig(f)))}>{t('ana.why')}</button>}
                 {f.at != null && <button type="button" onClick={() => see(f)}>{t('ana.see')}</button>}
                 <button type="button" onClick={() => setIgnored(s => new Set(s).add(sig(f)))}>{t('ana.ignore')}</button>
                 {canFix(f) && <button type="button" className="primary" onClick={() => fix(f)}>{t('ana.fix')}</button>}

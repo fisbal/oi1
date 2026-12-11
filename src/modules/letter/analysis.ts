@@ -323,6 +323,11 @@ export function analyze(doc: PmNode, opts: AnalyzeOptions = {}): Finding[] {
   }
   if (needRefs.length && opts.work !== false) add({ group: 'sources', key: refsAt >= 0 ? 'ana.refsMissing' : 'ana.refsNone', vars: { n: needRefs.length }, excerpt: needRefs.map(r => r.split('(')[0].trim()).join(' · '), action: 'refs', refs: needRefs });
 
+  // ---- citations against the references (like a citation checker: APA 7 §8.4, every source cited is in the list
+  // and every entry is cited, with the same name and year; §8.17 "et al." from three authors; §9.44 A to Z)
+  const authorDate = !opts.cite || opts.cite === 'apa' || opts.cite === 'authorYear';
+  if (authorDate) citeCheck(blocks, refsAt, body, !opts.cite || opts.cite === 'apa', lang, add);
+
   // ---- language
   const spaceEdits: Edit[] = [], dbl: Edit[] = [], after: Edit[] = [];
   for (const b of body) {
@@ -651,4 +656,99 @@ export function addRefs(editor: Editor, refs: string[], lang: string) {
   const section = [...tops.slice(at + 1, end).filter(x => !isBlank(x)), ...refs.map(entry)]
     .sort((a, b) => nodeText(a).localeCompare(nodeText(b), lang, { sensitivity: 'base' }));
   setDoc(editor, [...tops.slice(0, at + 1), ...section, ...tops.slice(end)]);
+}
+
+// ---------- citations against the reference list ----------
+
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’']/g, '\'').trim();
+const YEAR = '(?:19|20)\\d\\d[a-z]?|s\\.\\s?d\\.|n\\.\\s?d\\.';
+const NAME = '\\p{Lu}\\p{Ll}[\\p{L}’\'-]*';
+/** "(Deci et Ryan, 1985, p. 12; Maslow, 1943)": each part with its authors and year. */
+const PART = new RegExp(`^\\s*(?:(?:voir|see|cf\\.|p\\.\\s?ex\\.,|e\\.g\\.,)\\s+)?(${NAME}(?:\\s*,\\s*${NAME})*(?:,?\\s+(?:et|and|&)\\s+${NAME})?(?:\\s+et\\s+al\\.)?)\\s*,\\s*(${YEAR})(?=\\s*(?:,|$))`, 'u');
+/** "Deci et Ryan (1985)", "Herzberg et al. (1959)". */
+const NARRATIVE = new RegExp(`(${NAME}(?:\\s+(?:et|and|&)\\s+${NAME})?(?:\\s+et\\s+al\\.)?)\\s+\\((${YEAR})[,)]`, 'gu');
+/** The names before it in a list of three or more: "Herzberg, Mausner et Snyderman (1959)". */
+const BEFORE = new RegExp(`(${NAME})\\s*,\\s*$`, 'u');
+const yearOf = (y: string) => fold(y).replace(/\s/g, '');
+const peopleIn = (authors: string) => authors.replace(/\s+et\s+al\.$/u, '').split(/\s*,\s*|\s+(?:et|and|&)\s+/u).filter(Boolean);
+/** Little words that start a sentence before a year in brackets, never an author. */
+const NOT_NAMES = new Set(['en', 'in', 'depuis', 'since', 'dès', 'vers', 'circa', 'avant', 'après', 'before', 'after', 'le', 'la', 'les', 'the', 'année', 'year', 'été', 'printemps', 'automne', 'hiver', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'figure', 'tableau', 'table', 'ainsi', 'toutefois', 'cependant', 'enfin', 'donc', 'selon', 'pourtant', 'aussi', 'puis', 'ensuite', 'however', 'thus', 'therefore', 'also', 'then', 'finally', 'according', 'yet', 'but', 'mais', 'or', 'par', 'pour', 'for'].map(fold));
+
+interface Cite { who: string; year: string; b: Block; i: number; len: number; authors: string; aAt: number }
+
+function citeCheck(blocks: Block[], refsAt: number, body: Block[], apa: boolean, lang: string, add: (f: Omit<Finding, 'id'>) => void) {
+  const cites: Cite[] = [];
+  for (const b of body) {
+    if (b.node.type.name === 'heading') continue;
+    const t = b.text;
+    for (const m of t.matchAll(/\(([^()]{4,300})\)/gu)) {
+      let off = m.index! + 1;
+      for (const part of m[1].split(';')) {
+        const p = PART.exec(part);
+        if (p) {
+          const lead = part.indexOf(p[1]);
+          cites.push({ who: peopleIn(p[1])[0], year: p[2], b, i: off + lead, len: p[1].length, authors: p[1], aAt: off + lead });
+        }
+        off += part.length + 1;
+      }
+    }
+    for (const m of t.matchAll(NARRATIVE)) {
+      let start = m.index!;
+      // Three authors or more: the names before, each followed by a comma, belong to it (not a word like "Ainsi,").
+      if (/\s(?:et|and|&)\s/u.test(m[1])) {
+        for (let k = BEFORE.exec(t.slice(0, start)); k && !NOT_NAMES.has(fold(k[1])); k = BEFORE.exec(t.slice(0, start))) start = k.index;
+      }
+      const authors = t.slice(start, m.index! + m[1].length);
+      const first = peopleIn(authors)[0];
+      if (NOT_NAMES.has(fold(first))) continue;
+      cites.push({ who: first, year: m[2], b, i: start, len: authors.length, authors, aAt: start });
+    }
+  }
+  // APA 7 §8.17: three authors or more are cited "First et al." from the first time.
+  if (apa) for (const c of cites) {
+    const people = peopleIn(c.authors);
+    if (people.length < 3 || /et\s+al\.$/u.test(c.authors)) continue;
+    const right = `${people[0]} et al.`;
+    add({ group: 'sources', key: 'ana.c.etAl', vars: { cite: c.authors, right }, excerpt: c.authors, at: c.b.map[c.aAt], edits: [range(c.b, c.aAt, c.aAt + c.len, right)] });
+  }
+  if (refsAt < 0) return;
+  // The entries: each paragraph of the references part, "Surname, I. (Year)."
+  const entries: { who: string; year: string; b: Block; text: string }[] = [];
+  for (const b of blocks.slice(refsAt + 1)) {
+    if (b.node.type.name === 'heading') { if (Number(b.node.attrs.level ?? 1) <= 1) break; continue; }
+    const text = b.text.trim();
+    const who = /^([^,(.]{2,60}?)\s*[,(.]/u.exec(text)?.[1];
+    const year = new RegExp(`\\((${YEAR})`, 'u').exec(text)?.[1];
+    if (who && year && who.split(/\s+/).length <= 4) entries.push({ who: who.trim(), year, b, text });
+  }
+  if (!entries.length) return;
+  const classic = new Set(CLASSICS.map(c => fold(c.ref.split(',')[0])));
+  const seen = new Set<string>();
+  for (const c of cites) {
+    const who = fold(c.who), key = `${who}|${yearOf(c.year)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const last = (x: string) => fold(x).split(/\s+/).pop()!;
+    const same = entries.filter(e => last(e.who) === last(c.who));
+    if (!same.length) {
+      // The classics have their own remark, with the reference to add.
+      if (!classic.has(who)) add({ group: 'sources', key: 'ana.c.noRef', vars: { cite: `${c.who}, ${c.year}` }, excerpt: c.b.text.slice(Math.max(0, c.i - 20), c.i + c.len + 12).trim(), at: c.b.map[c.i] });
+    } else if (!same.some(e => yearOf(e.year).slice(0, 4) === yearOf(c.year).slice(0, 4))) {
+      add({ group: 'sources', key: 'ana.c.year', vars: { who: c.who, cited: c.year, listed: same.map(e => e.year).join(', ') }, excerpt: c.b.text.slice(Math.max(0, c.i - 20), c.i + c.len + 12).trim(), at: c.b.map[c.i] });
+    }
+  }
+  const bodyText = fold(body.map(b => b.text).join('\n'));
+  for (const e of entries) {
+    const name = fold(e.who);
+    if (!new RegExp(`(?:^|[^\\p{L}])${esc(name)}(?:[^\\p{L}]|$)`, 'u').test(bodyText)) {
+      add({ group: 'sources', key: 'ana.c.unused', vars: { who: e.who, year: e.year }, excerpt: e.text.slice(0, 90), at: e.b.map[0] });
+    }
+  }
+  // §9.44: the list goes from A to Z by the first author's surname.
+  const keys = entries.map(e => e.text);
+  const sorted = [...keys].sort((a, z) => a.localeCompare(z, lang, { sensitivity: 'base' }));
+  if (keys.some((k, i) => k !== sorted[i])) {
+    const at = keys.findIndex((k, i) => k !== sorted[i]);
+    add({ group: 'sources', key: 'ana.c.order', vars: { n: entries.length }, excerpt: keys.slice(Math.max(0, at - 1), at + 2).map(k => k.slice(0, 50)).join('\n'), at: entries[at].b.map[0], action: 'refs', refs: [] });
+  }
 }
