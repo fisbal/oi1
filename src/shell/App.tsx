@@ -27,6 +27,7 @@ import { autoSaveOn, forgetTab, markSaved, onSaveStatus, registerSaver, saveStat
 import type { FileRef } from './contract';
 import { setTheme, useTheme } from './theme';
 import { useLanguage } from './useLanguage';
+import { AppIntro, IntroSwitches } from './intro/AppIntro';
 
 interface Tab {
   tabId: string;
@@ -494,6 +495,7 @@ export default function App() {
           <div className="launcher-foot">
             <ShieldButton label />
             <ConfidentialButton />
+            <IntroSwitches />
           </div>
         </div>
       )}
@@ -638,6 +640,8 @@ function TabHost({ tab, hidden, makeApi, onOpen, onDrop }: { tab: Tab; hidden: b
         <ShieldButton />
       </div>
       <div ref={ref} className="module-host" hidden={hidden} />
+      {/* Its opening intro, the first time it opens each day; the app loads underneath meanwhile. */}
+      <AppIntro app={tab.moduleId} name={entry.name} accent={entry.color} badge={entry.badge} visible={!hidden} />
     </div>
   );
 }

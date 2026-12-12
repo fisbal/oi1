@@ -194,6 +194,9 @@ jobs:
       - name: In 1 Notes listens and takes notes only after everyone agrees, red light, summary + to-dos to Plan (PC, tablet, phone, both ways) (check:listen)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:listen
+      - name: Every app opens with its own short intro, once a day, skippable, inside the screen, app ready underneath (PC, Mac, tablet, phone, both ways, EN/FR) (check:intro)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:intro
       - name: Every tab of Office In 1 can be renamed and its document takes the name (PC + phone)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:rename
