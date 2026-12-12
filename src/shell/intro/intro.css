@@ -1,0 +1,131 @@
+/* The opening intro of every app (AppIntro.tsx). Covers the app (its bar and ribbon) while it loads underneath;
+   the suite's tabs stay in view. Sized from the smaller side of the screen so it fits a phone held either way. */
+.app-frame { position: relative; }
+.app-intro {
+  position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden;
+  background: var(--scene-gradient, var(--bg)); color: var(--ink); cursor: pointer; touch-action: none; user-select: none;
+}
+/* The cover is there from the first frame (the app never shows first); only the scene fades in. */
+.intro-stage { animation: ia-in .18s ease-out both; }
+.app-intro.out { animation: ia-out .34s ease-in both; pointer-events: none; }
+@keyframes ia-in { from { opacity: 0; } }
+@keyframes ia-out { to { opacity: 0; transform: scale(1.03); } }
+.intro-glow {
+  position: absolute; inset: -20%; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 46%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    radial-gradient(closest-side at 50% 52%, rgba(212, 168, 67, .14), transparent 80%);
+  animation: ia-breathe 1.5s ease-in-out both;
+}
+@keyframes ia-breathe { from { opacity: 0; transform: scale(.85); } 50% { opacity: 1; } to { opacity: .8; transform: scale(1.05); } }
+.intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: min(2.4vmin, 16px); }
+.intro-art { width: min(64vmin, 380px); height: auto; overflow: visible; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35)); }
+.intro-name {
+  display: flex; align-items: baseline; gap: .32em; font-family: var(--display); font-weight: 700; white-space: nowrap;
+  font-size: clamp(22px, 6vmin, 44px); letter-spacing: -.5px; line-height: 1.1;
+  animation: ia-name .5s var(--ease) .2s both;
+}
+.intro-pre { color: var(--muted); font-size: .62em; font-weight: 600; }
+.intro-word {
+  background: var(--gold-gradient); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ia-shine 1s ease-out .25s both;
+}
+:root[data-theme="light"] .intro-word { background-image: linear-gradient(135deg, #7A5512 0%, #B8862A 55%, #8A6418 100%); }
+@keyframes ia-name { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+@keyframes ia-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.intro-skip {
+  position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: var(--faint); white-space: nowrap; animation: ia-name .5s ease .5s both;
+}
+@media (max-height: 420px) { .intro-skip { display: none; } }
+
+/* ---------- the scenes (scenes.tsx) ---------- */
+.app-intro .ia-fade { animation: ia-fade .35s ease-out both; }
+@keyframes ia-fade { from { opacity: 0; } }
+.app-intro .ia-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ia-draw .5s ease-in-out both; animation-delay: calc(180ms + var(--k, 0) * 150ms); }
+@keyframes ia-draw { to { stroke-dashoffset: 0; } }
+.app-intro .ia-pop { transform-box: fill-box; transform-origin: center; animation: ia-pop .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(560ms + var(--k, 0) * 110ms); }
+@keyframes ia-pop { from { opacity: 0; transform: scale(.2); } }
+
+/* In 1 Letter: sheets slide in, the pen writes (moved by AppIntro.tsx). */
+.app-intro .ia-sheet { transform-box: fill-box; transform-origin: center; animation: ia-sheet .45s var(--ease) both; }
+.app-intro .ia-sheet.back { animation-name: ia-sheet-back; }
+@keyframes ia-sheet { from { opacity: 0; transform: translateY(26px) rotate(4deg); } }
+@keyframes ia-sheet-back { from { opacity: 0; transform: translate(-18px, 30px) rotate(-8deg); } to { transform: rotate(-5deg); } }
+.app-intro .ia-writing { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.app-intro .ia-pen { transform: translate(94px, 62px); animation: ia-fade .25s ease .1s both; }
+
+/* In 1 Class: cells light up in a wave, the selection runs, the total lights. */
+.app-intro .ia-cell { opacity: .16; animation: ia-cell .6s ease-out both; animation-delay: calc(120ms + var(--k) * 55ms); }
+.app-intro .ia-cell.head { opacity: .9; }
+@keyframes ia-cell { 0% { opacity: 0; } 45% { opacity: .95; } 100% { opacity: .22; } }
+.app-intro .ia-cell.head { animation-name: ia-cell-head; }
+@keyframes ia-cell-head { from { opacity: 0; } to { opacity: .9; } }
+.app-intro .ia-select { animation: ia-select .8s var(--ease) .35s both; }
+@keyframes ia-select { from { opacity: 0; } 15% { opacity: 1; } to { transform: translate(112.5px, 58.5px); } }
+.app-intro .ia-total { transform-box: fill-box; transform-origin: center; animation: ia-pop .45s cubic-bezier(.3, 1.6, .5, 1) .95s both; }
+
+/* In 1 Stage: the curtains open on the lit slide. */
+.app-intro .ia-curtain { animation: ia-curtain-l .8s cubic-bezier(.6, 0, .2, 1) .2s both; }
+.app-intro .ia-curtain.right { animation-name: ia-curtain-r; }
+.app-intro .ia-curtain.left { transform-origin: 34px 0; }
+.app-intro .ia-curtain.right { transform-origin: 206px 0; }
+@keyframes ia-curtain-l { to { transform: scaleX(.12); } }
+@keyframes ia-curtain-r { to { transform: scaleX(.12); } }
+.app-intro .ia-spot { animation: ia-fade .6s ease .55s both; }
+.app-intro .ia-slide { transform-box: fill-box; transform-origin: center; animation: ia-slide .6s var(--ease) .45s both; }
+@keyframes ia-slide { from { opacity: .3; transform: scale(.9); } }
+
+/* In 1 Code+ and the bars of others: lines type themselves from the left. */
+.app-intro .ia-type { transform-box: fill-box; transform-origin: left center; animation: ia-type .32s ease-out both; animation-delay: calc(150ms + var(--k) * 110ms); }
+@keyframes ia-type { from { transform: scaleX(0); } }
+.app-intro .ia-caret { animation: ia-blink .5s steps(1) .3s 3 both; }
+@keyframes ia-blink { 50% { opacity: 0; } }
+
+/* In 1 ProDFos: the scan sweeps, the seal stamps. */
+.app-intro .ia-scan { animation: ia-scan .7s ease-in-out .15s both; }
+@keyframes ia-scan { from { opacity: 0; transform: translateY(0); } 15% { opacity: .55; } 85% { opacity: .55; } to { opacity: 0; transform: translateY(118px); } }
+.app-intro .ia-stamp { transform-box: fill-box; transform-origin: center; animation: ia-stamp .4s cubic-bezier(.3, 1.5, .5, 1) .8s both; }
+@keyframes ia-stamp { from { opacity: 0; transform: scale(1.9) rotate(-20deg); } }
+
+/* In 1 Assistant: the orb wakes, sparks circle, rings spread. */
+.app-intro .ia-orb { transform-box: fill-box; transform-origin: center; animation: ia-orb 1.1s ease-in-out both; }
+@keyframes ia-orb { from { opacity: 0; transform: scale(.4); } 55% { opacity: 1; transform: scale(1.08); } to { transform: scale(1); } }
+.app-intro .ia-orbit { transform-origin: 120px 80px; animation: ia-orbit 1.2s cubic-bezier(.3, 0, .3, 1) both; }
+@keyframes ia-orbit { from { opacity: 0; transform: rotate(-120deg) scale(.6); } 30% { opacity: 1; } to { transform: rotate(60deg); } }
+.app-intro .ia-ring { transform-box: fill-box; transform-origin: center; animation: ia-ring 1s ease-out .2s both; }
+.app-intro .ia-ring.r2 { animation-delay: .45s; }
+@keyframes ia-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+
+/* In 1 Notes: the note drops in with a little swing. */
+.app-intro .ia-drop { transform-origin: 121px 28px; animation: ia-drop .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ia-drop { from { opacity: 0; transform: translateY(-40px) rotate(-10deg); } 70% { transform: rotate(3deg); } to { transform: rotate(-2deg); } }
+
+/* In 1 Plan: bars grow, today's line sweeps. */
+.app-intro .ia-bar { transform-box: fill-box; transform-origin: left center; animation: ia-type .45s var(--ease) both; animation-delay: calc(150ms + var(--k) * 120ms); }
+.app-intro .ia-sweep { animation: ia-sweep .9s ease-in-out .2s both; }
+@keyframes ia-sweep { from { opacity: 0; } 20% { opacity: 1; } to { transform: translateX(118px); opacity: .8; } }
+
+/* In 1 Mail: the letter slides in, the flap closes, the seal. */
+.app-intro .ia-letter { animation: ia-letter .5s var(--ease) .1s both; }
+@keyframes ia-letter { from { transform: translateY(-34px); } to { transform: translateY(26px); } }
+.app-intro .ia-flap { transform-box: fill-box; transform-origin: top center; animation: ia-flap .4s ease-in-out .55s both; }
+@keyframes ia-flap { from { transform: scaleY(-1); } }
+
+/* In 1 Form: the send button glows once the boxes are ticked. */
+.app-intro .ia-glow { animation: ia-glowing .5s ease .75s both; }
+@keyframes ia-glowing { from { opacity: .25; } 60% { opacity: 1; filter: brightness(1.25); } }
+
+/* In 1 Image: the sun rises, the hills come up, then the shutter flash. */
+.app-intro .ia-sun { animation: ia-sun .7s var(--ease) .15s both; }
+@keyframes ia-sun { from { transform: translateY(46px); opacity: 0; } }
+.app-intro .ia-hill { animation: ia-hill .55s var(--ease) .1s both; }
+.app-intro .ia-hill.h2 { animation-delay: .25s; }
+@keyframes ia-hill { from { transform: translateY(40px); } }
+.app-intro .ia-flash { opacity: 0; animation: ia-flash .35s ease-out .85s both; }
+@keyframes ia-flash { 0% { opacity: 0; } 25% { opacity: .9; } 100% { opacity: 0; } }
+
+/* The switches in the apps window. */
+.intro-switch[disabled] { opacity: .5; }
+
+/* Less motion asked: no intro at all (prefs.ts); this is a last guard. */
+@media (prefers-reduced-motion: reduce) { .app-intro { display: none; } }
