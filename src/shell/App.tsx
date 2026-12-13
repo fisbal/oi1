@@ -27,6 +27,7 @@ import { autoSaveOn, forgetTab, markSaved, onSaveStatus, registerSaver, saveStat
 import type { FileRef } from './contract';
 import { setTheme, useTheme } from './theme';
 import { useLanguage } from './useLanguage';
+import { startLaunch } from './launch';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
 
 interface Tab {
@@ -112,6 +113,13 @@ export default function App() {
       else alert(`${t('shell.cannotOpen')} ${file.name}`);
     });
   }, [openModule]);
+
+  // Files double-clicked in Windows, shared from another app, or a "New letter" shortcut (see launch.ts).
+  const launchRef = useRef({ openAnyFile, openModule });
+  launchRef.current = { openAnyFile, openModule };
+  useEffect(() => {
+    startLaunch(f => launchRef.current.openAnyFile(f), id => { launchRef.current.openModule(id); });
+  }, []);
 
   // A tab that never showed anything (its app could not load): removed without asking.
   const dropTab = useCallback((tabId: string) => {

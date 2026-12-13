@@ -202,6 +202,9 @@ jobs:
       - name: Opens offline, app files from the device, every new version still arrives at the next start (check:offline)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:offline
+      - name: Files reach Office In 1 from outside (double-click in Windows, share from another app, shortcuts), Store identity unchanged (PC + phone, check:launch)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:launch
       - name: Every tab of Office In 1 can be renamed and its document takes the name (PC + phone)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:rename

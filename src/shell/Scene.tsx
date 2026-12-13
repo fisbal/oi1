@@ -49,7 +49,7 @@ export function useTilt<T extends HTMLElement>(max = 1) {
 
 /** The gold "1" mark of Office In 1. */
 export function BrandMark({ size = 30 }: { size?: number }) {
-  return <span className="brand-mark" style={{ width: size, height: size, fontSize: size * 0.62 }} aria-hidden="true">1</span>;
+  return <span className="brand-mark" style={{ width: size, height: size, fontSize: size * 0.62 }} aria-hidden="true"><span className="brand-one">1</span></span>;
 }
 
 /** "Office In 1" with the 1 in gold, like ProDFos's wordmark. */
