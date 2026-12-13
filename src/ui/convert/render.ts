@@ -126,9 +126,19 @@ export function printPage(html: string) {
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
-  doc.open(); doc.write(html); doc.close();
+  // Never written as raw HTML (a converted page can come from any file): the page is read inertly, its style
+  // copied as text and its body cleaned by safeHtml, like printWindow.ts, so nothing in it can run.
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  doc.documentElement.lang = page.documentElement.lang;
+  doc.title = page.title;
+  for (const s of page.querySelectorAll('style')) {
+    const style = doc.createElement('style');
+    style.textContent = s.textContent;
+    doc.head.appendChild(style);
+  }
+  doc.body.innerHTML = safeHtml(page.body.innerHTML);
   const go = () => { frame.contentWindow!.focus(); frame.contentWindow!.print(); window.setTimeout(() => frame.remove(), 1000); };
   const imgs = Array.from(doc.images);
   if (!imgs.length) window.setTimeout(go, 60);
-  else void Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(go);
+  else void Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(go);
 }
