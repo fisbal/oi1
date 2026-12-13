@@ -58,6 +58,8 @@
     "check:shape": "node scripts/check-shape.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "check:confidential": "node scripts/check-confidential.mjs",
+    "check:offline": "node scripts/check-offline.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
     "check:cellmenu": "node scripts/check-cellmenu.mjs",
     "check:paste": "node scripts/check-paste.mjs",
     "check:filemenu": "node scripts/check-filemenu.mjs",
