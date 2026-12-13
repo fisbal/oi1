@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/app-pwas.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "fonts": "node scripts/fonts-css.mjs",

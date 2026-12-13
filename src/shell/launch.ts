@@ -15,9 +15,16 @@ export const SHARE_CACHE = 'oi1-share';
 interface LaunchParams { files?: FileSystemFileHandle[] }
 type LaunchWindow = Window & { launchQueue?: { setConsumer(fn: (p: LaunchParams) => void): void } };
 
-/** Hooks the three ways in once, when the app starts. */
-export function startLaunch(open: (file: OpenedFile) => void, newApp: (moduleId: string) => void): void {
+/** The app this page is, when it is an app installed alone (apps/<id>/, see InstallApps.tsx). */
+export function appFromPath(pathname: string): string | null {
+  return /\/apps\/([a-z]+)\/(?:index\.html)?$/.exec(pathname)?.[1] ?? null;
+}
+
+/** Hooks the ways in once, when the app starts. */
+export function startLaunch(open: (file: OpenedFile) => void, newApp: (moduleId: string) => void, showApp?: (moduleId: string) => void): void {
+  let gotFile = false;
   (window as LaunchWindow).launchQueue?.setConsumer(params => {
+    if (params.files?.length) gotFile = true;
     for (const handle of params.files ?? []) {
       // The handle comes along, so Save writes back to the very file that was double-clicked.
       void handle.getFile().then(f => open(wrapFile(f, handle)), () => {});
@@ -26,6 +33,10 @@ export function startLaunch(open: (file: OpenedFile) => void, newApp: (moduleId:
   const url = new URL(location.href);
   const app = url.searchParams.get('new');
   const shared = url.searchParams.has('shared');
+  const own = appFromPath(location.pathname);
+  // An app installed alone opens on itself, unless a double-clicked file opens instead (the launch queue answers
+  // right after the page starts).
+  if (own && !app && !shared && showApp) setTimeout(() => { if (!gotFile) showApp(own); }, 300);
   if (!app && !shared) return;
   // The address goes back to the plain one, so a reload does not open the same thing twice.
   url.searchParams.delete('new');
