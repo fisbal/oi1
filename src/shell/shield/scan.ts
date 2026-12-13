@@ -7,7 +7,7 @@
 // DDE fields, RTF \objdata, PDF /JavaScript /Launch /EmbeddedFile /OpenAction, programs disguised as documents,
 // zip bombs and "../" paths in archives. Sources: MITRE ATT&CK T1204.002, T1221, T1559.002; Didier Stevens' pdfid
 // and oletools (Philippe Lagadec) checks; OWASP File Upload Cheat Sheet.
-import JSZip from 'jszip';
+import type JSZip from 'jszip';
 
 export type Level = 'ok' | 'info' | 'warn' | 'danger';
 export interface Finding { level: Level; code: string; detail?: string }
@@ -51,7 +51,9 @@ const RUNNABLE_EXT = [...BINARY_EXT, 'bat', 'cmd', 'ps1', 'vbs', 'vbe', 'jse', '
 
 async function scanZip(bytes: Uint8Array, name: string, out: Finding[]) {
   let zip: JSZip;
-  try { zip = await JSZip.loadAsync(bytes); } catch { out.push({ level: 'warn', code: 'broken' }); return; }
+  // Loaded only when a zip-based file is checked, not when Office In 1 starts.
+  const { default: Zip } = await import('jszip');
+  try { zip = await Zip.loadAsync(bytes); } catch { out.push({ level: 'warn', code: 'broken' }); return; }
   const files = Object.values(zip.files);
   if (files.length > MAX_ENTRIES) out.push({ level: 'danger', code: 'zipbomb', detail: `${files.length}` });
   let total = 0;

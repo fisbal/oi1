@@ -2,7 +2,7 @@
 // For Word, Excel and PowerPoint files (zip packages), the copy drops the macro project, embedded objects,
 // ActiveX controls and links to outside templates or objects, and keeps all the text, tables, pictures and styles,
 // like Microsoft's "Protected View" + "Content Disarm and Reconstruction" (CDR) gateways do.
-import JSZip from 'jszip';
+import type JSZip from 'jszip';
 
 const DROP_RES = [/(^|\/)(vbaProject\.bin|vbaData\.xml|vbaProjectSignature\.bin|vbaProjectSignatureAgile\.bin)$/i, /(^|\/)(embeddings|activeX)\//i, /oleObject\d*\.bin$/i];
 const dropped = (path: string) => DROP_RES.some(re => re.test(path));
@@ -10,7 +10,9 @@ const dropped = (path: string) => DROP_RES.some(re => re.test(path));
 /** A copy of an Office file without macros, embedded objects or outside links. Null when nothing needed cleaning. */
 export async function disinfect(name: string, data: ArrayBuffer): Promise<{ name: string; data: ArrayBuffer; removed: string[] } | null> {
   let zip: JSZip;
-  try { zip = await JSZip.loadAsync(data); } catch { return null; }
+  // Loaded only when a zip-based file is checked, not when Office In 1 starts.
+  const { default: Zip } = await import('jszip');
+  try { zip = await Zip.loadAsync(data); } catch { return null; }
   const removed: string[] = [];
   for (const path of Object.keys(zip.files)) {
     if (dropped(path) || path.split('/').includes('..')) { zip.remove(path); removed.push(path); }

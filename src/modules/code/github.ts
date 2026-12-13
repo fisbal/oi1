@@ -2,7 +2,8 @@
 // The user gives a personal access token once; it stays on this device only. A push is one commit
 // with every file, made with the Git Data API (blobs, a tree, a commit, then the branch moves).
 
-import { isBinary, mimeOf, type Files } from './build';
+import type { Files } from './build';
+import { isBinary, mimeOf } from './paths';
 
 const API = 'https://api.github.com';
 const SAVED = 'oi1.github';

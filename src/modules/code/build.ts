@@ -6,6 +6,9 @@
 
 import { init, parse } from 'es-module-lexer';
 import { transform } from 'sucrase';
+import { extOf, isBinary, mimeOf } from './paths';
+
+export { extOf, isBinary, mimeOf };
 
 /** A project's files: path without a leading slash (like 'src/App.tsx') to text, or a data: URL for pictures and fonts. */
 export type Files = Record<string, string>;
@@ -20,8 +23,6 @@ const TRY_EXT = ['', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.json', '/index.tsx'
 const KEY = '@oi1/';
 
 export const isCode = (path: string) => CODE.test(path);
-export const isBinary = (content: string) => content.startsWith('data:');
-export const extOf = (path: string) => (/\.([a-z0-9]+)$/i.exec(path)?.[1] ?? '').toLowerCase();
 
 export function dirname(path: string) {
   const i = path.lastIndexOf('/');
@@ -76,14 +77,6 @@ function dependencies(files: Files): Record<string, string> {
   } catch { return {}; }
 }
 
-const MIME: Record<string, string> = {
-  html: 'text/html', htm: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json',
-  svg: 'image/svg+xml', txt: 'text/plain', md: 'text/markdown', xml: 'application/xml', csv: 'text/csv',
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon',
-  woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg',
-  mp4: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf', wasm: 'application/wasm',
-};
-export const mimeOf = (path: string) => MIME[extOf(path)] ?? 'application/octet-stream';
 
 /** A file as a data: URL. The '#' tail names the file, so errors in the preview can say where they happened. */
 export function dataUrl(path: string, content: string, mime = mimeOf(path)) {

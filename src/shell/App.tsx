@@ -194,7 +194,7 @@ export default function App() {
   const [, setDocLangTick] = useState(0);
   const applyLanguage = useCallback((to: LanguageCode, c: LangChoice) => {
     const before = getLanguage();
-    if (c !== 'doc') setLanguage(to);
+    if (c !== 'doc') void setLanguage(to);
     if (c !== 'ui') void translateDoc(to, before);
   }, [translateDoc]);
   const pickLanguage = async (to: LanguageCode) => {
@@ -212,7 +212,7 @@ export default function App() {
       if (doc && o && o.lastLang && o.lastLang !== to) void translateDoc(to, to);
       return;
     }
-    if (!doc) { setLanguage(to); return; }
+    if (!doc) { void setLanguage(to); return; }
     const kept = rememberedChoice();
     if (kept) applyLanguage(to, kept); else setLangAsk(to);
   };

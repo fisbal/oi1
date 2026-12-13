@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { BRANDS } from '../brand';
-import { LANGUAGES } from '../i18n';
+import { LANGUAGES, loadAllLanguages } from '../i18n';
 import { modules } from '../modules';
 
 const en = LANGUAGES[0].messages as Record<string, string>;
 
 describe('brand names never change (rule 15)', () => {
+  beforeAll(loadAllLanguages);
   it('every app is named with a brand name, never through a translation', () => {
     for (const m of modules) expect(BRANDS, m.id).toContain(m.name);
   });
