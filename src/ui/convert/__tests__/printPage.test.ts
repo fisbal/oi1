@@ -3,8 +3,7 @@ import { printPage } from '../render';
 
 describe('printPage', () => {
   it('keeps the page and its style but nothing that can run (a converted page can come from any file)', () => {
-    printPage('<!doctype html><html lang="fr"><head><title>Ma lettre</title><style>.cv-doc{color:red}</style></head>'
-      + '<body><main class="cv-doc"><p>Bonjour</p><img src="x" onerror="window.hacked=1"><script>window.hacked=2</script></main></body></html>');
+    printPage('Ma lettre', '<p>Bonjour</p><img src="x" onerror="window.hacked=1"><script>window.hacked=2</script>', '.cv-doc{color:red}', 'fr');
     const frame = document.querySelector('iframe')!;
     const doc = frame.contentDocument!;
     expect(doc.title).toBe('Ma lettre');
