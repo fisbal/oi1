@@ -25,4 +25,4 @@
  <circle cx="256" cy="256" r="176" fill="none" stroke="url(#goldRing)" stroke-width="3.5" opacity=".9"/>
  <circle cx="256" cy="256" r="172" fill="#6a4fd6" opacity=".10"/>
  <path d="M256 26L267 40L256 54L245 40Z" fill="url(#goldRing)" filter="url(#bevel)"/><path d="M472 242L483 256L472 270L461 256Z" fill="url(#goldRing)" filter="url(#bevel)"/><path d="M256 458L267 472L256 486L245 472Z" fill="url(#goldRing)" filter="url(#bevel)"/><path d="M40 242L51 256L40 270L29 256Z" fill="url(#goldRing)" filter="url(#bevel)"/><g fill="url(#gold)" filter="url(#bevel)"><rect x="166" y="166" width="78" height="78" rx="12"/><rect x="268" y="166" width="78" height="78" rx="12"/><rect x="166" y="268" width="78" height="78" rx="12"/></g>
- <path d="M290 290l26-18v76" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#bevel)"/></g></svg>
+ <path d="M294 287l26-18v76" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#bevel)"/></g></svg>
