@@ -3,7 +3,7 @@
 // puts the pictures into a PDF.
 import { safeHtml } from '../../shell/safeHtml';
 
-import type { Pages } from '../../shell/convert';
+import { webPageCss, type Pages } from '../../shell/convert';
 
 export const A4 = { w: 794, h: 1123, pad: 72 };
 
@@ -120,15 +120,29 @@ export async function pagesToPdf(pages: Pages, title: string): Promise<Blob> {
   return new Blob([bytes as BlobPart], { type: 'application/pdf' });
 }
 
-/** Prints a web page through a hidden frame (the browser's "Save as PDF" gives a PDF with real, selectable text). */
-export function printPage(html: string) {
+/**
+ * Prints a converted page through a hidden frame (the browser's "Save as PDF" gives a PDF with real, selectable text).
+ * Never written as raw HTML (a converted page can come from any file): the title and style are set as text and the
+ * body goes through safeHtml, like printWindow.ts, so nothing in it can run.
+ */
+export function printPage(title: string, bodyHtml: string, css: string, lang: string) {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   document.body.appendChild(frame);
   const doc = frame.contentDocument!;
-  doc.open(); doc.write(html); doc.close();
+  // A fixed, empty standards-mode page (no user text in it), filled below.
+  doc.open(); doc.write('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>'); doc.close();
+  doc.documentElement.lang = lang;
+  doc.title = title;
+  const style = doc.createElement('style');
+  style.textContent = webPageCss(css);
+  doc.head.appendChild(style);
+  const main = doc.createElement('main');
+  main.className = 'cv-doc';
+  main.innerHTML = safeHtml(bodyHtml);
+  doc.body.appendChild(main);
   const go = () => { frame.contentWindow!.focus(); frame.contentWindow!.print(); window.setTimeout(() => frame.remove(), 1000); };
   const imgs = Array.from(doc.images);
   if (!imgs.length) window.setTimeout(go, 60);
-  else void Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(go);
+  else void Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(go);
 }

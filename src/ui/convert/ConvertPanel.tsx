@@ -70,7 +70,7 @@ export async function runConvert(shell: ShellApi, src: ConvertSource, target: Ta
       else shell.openModule('code', undefined, { kind: 'html', title: p.title, html: p.html });
       return target;
     case 'docx': return save(await docxFromHtml(p.html, p.title), 'docx', MIME.docx!);
-    case 'pdf': printPage(webPage(p.title, p.html, css, docLang)); return target;
+    case 'pdf': printPage(p.title, p.html, css, docLang); return target;
     case 'pdfimg': { const pg = await pages(); try { return await save(await pagesToPdf(pg, p.title), 'pdf', MIME.pdf!); } finally { pg.done(); } }
     case 'html': return save(webPage(p.title, p.html, css, docLang), 'html', MIME.html!);
     case 'md': return save((await tf()).htmlToMarkdown(p.html), 'md', MIME.md!);
@@ -108,7 +108,7 @@ export async function runConvert(shell: ShellApi, src: ConvertSource, target: Ta
       }
       return target;
     }
-    case 'print': printPage(webPage(p.title, p.html, css, docLang)); return target;
+    case 'print': printPage(p.title, p.html, css, docLang); return target;
   }
   return null;
 }

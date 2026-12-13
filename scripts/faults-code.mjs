@@ -43,8 +43,9 @@ catch (e) {
 
 // 2. Translations: a French, Spanish, Portuguese or German text left in English (the person sees English).
 {
-  const i18n = read(join(ROOT, 'src/shell/i18n.ts'));
+  // English is in i18n.ts; the other languages are one file each in src/shell/i18n/ (loaded only when used).
   const block = name => {
+    const i18n = read(join(ROOT, name === 'en' ? 'src/shell/i18n.ts' : `src/shell/i18n/${name}.ts`));
     const a = i18n.indexOf(`const ${name}`);
     const b = i18n.indexOf('\n};', a);
     const map = new Map();
@@ -63,8 +64,8 @@ catch (e) {
       const words = v.replace(/\{[^}]+\}/g, '').match(/\p{L}{2,}/gu) ?? [];
       if (w === v && words.length >= 2 && /[a-z]{3}/.test(v) && !SAME_OK.test(v)) same.push(k);
     }
-    for (const k of same.slice(0, 40)) add('warn', 'untranslated', `src/shell/i18n.ts (${lang})`, `"${k}" is still in English: ${JSON.stringify(en.get(k)).slice(0, 80)}`);
-    if (same.length > 40) add('warn', 'untranslated', `src/shell/i18n.ts (${lang})`, `${same.length - 40} more texts still in English`);
+    for (const k of same.slice(0, 40)) add('warn', 'untranslated', `src/shell/i18n/${lang}.ts`, `"${k}" is still in English: ${JSON.stringify(en.get(k)).slice(0, 80)}`);
+    if (same.length > 40) add('warn', 'untranslated', `src/shell/i18n/${lang}.ts`, `${same.length - 40} more texts still in English`);
   }
   // Keys used in the code that do not exist (written as t('…') with a typo; TypeScript misses dynamic ones).
   const used = new Set();

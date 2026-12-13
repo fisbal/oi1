@@ -61,6 +61,9 @@ function restoreTabs(): Tab[] {
 
 export default function App() {
   const lang = useLanguage();
+  // The language just picked shows in the list at once, even while its texts are still loading the first time.
+  const [langPicked, setLangPicked] = useState<LanguageCode | null>(null);
+  useEffect(() => setLangPicked(null), [lang]);
   const theme = useTheme();
   const [tabs, setTabs] = useState<Tab[]>(restoreTabs);
   const [activeId, setActiveId] = useState<string | null>(() => {
@@ -194,7 +197,7 @@ export default function App() {
   const [, setDocLangTick] = useState(0);
   const applyLanguage = useCallback((to: LanguageCode, c: LangChoice) => {
     const before = getLanguage();
-    if (c !== 'doc') setLanguage(to);
+    if (c !== 'doc') { setLangPicked(to); void setLanguage(to).catch(() => setLangPicked(null)); }
     if (c !== 'ui') void translateDoc(to, before);
   }, [translateDoc]);
   const pickLanguage = async (to: LanguageCode) => {
@@ -212,7 +215,7 @@ export default function App() {
       if (doc && o && o.lastLang && o.lastLang !== to) void translateDoc(to, to);
       return;
     }
-    if (!doc) { setLanguage(to); return; }
+    if (!doc) { setLangPicked(to); void setLanguage(to).catch(() => setLangPicked(null)); return; }
     const kept = rememberedChoice();
     if (kept) applyLanguage(to, kept); else setLangAsk(to);
   };
@@ -468,8 +471,8 @@ export default function App() {
             ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
             : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>}
         </button>
-        <select className="lang" aria-label={t('shell.language')} title={t('shell.language')} value={lang}
-          onChange={e => pickLanguage(e.target.value as LanguageCode)}>
+        <select className="lang" aria-label={t('shell.language')} title={t('shell.language')} value={langPicked ?? lang}
+          onChange={e => void pickLanguage(e.target.value as LanguageCode)}>
           {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
           {rememberedChoice() && <option value="__ask">↺ {t('lang.ask')}</option>}
           {activeId && originalOf(activeId) && <option value="__orig">⟲ {t('lang.original')}</option>}

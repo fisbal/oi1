@@ -241,9 +241,14 @@ export const BASE_CSS = `.cv-doc { font: 11pt/1.45 Calibri, Carlito, "Segoe UI",
 .cv-doc th { background: #f2efe6; } .cv-doc img { max-width: 100%; } .cv-doc pre { font: 9.5pt/1.4 Consolas, "Cousine", monospace; white-space: pre-wrap; background: #f6f6f6; padding: 8pt; border-radius: 6px; }
 .cv-doc blockquote { margin: 0 0 8pt 18pt; color: #444; font-style: italic; }`;
 
+/** The style of a converted web page (and of its printed copy, see printPage). */
+export function webPageCss(css: string): string {
+  return `body { margin: 0; background: #fff; }\n.cv-doc { max-width: 820px; margin: 32px auto; padding: 0 20px; }\n${css}\n@media print { .cv-doc { margin: 0; max-width: none; } }`;
+}
+
 export function webPage(title: string, html: string, css: string, lang: string): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>\nbody { margin: 0; background: #fff; }\n.cv-doc { max-width: 820px; margin: 32px auto; padding: 0 20px; }\n${css}\n@media print { .cv-doc { margin: 0; max-width: none; } }\n</style>\n</head>\n<body>\n<main class="cv-doc">\n${html}\n</main>\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n<style>\n${webPageCss(css)}\n</style>\n</head>\n<body>\n<main class="cv-doc">\n${html}\n</main>\n</body>\n</html>\n`;
 }
 
 /** Which app opens a file, by its extension. */

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
 import { letterExtensions } from '../setup';
 import { CV_TEMPLATES } from '../templates/cv';
@@ -6,6 +6,7 @@ import { LETTERS, LETTER_CATS } from '../templates/letters';
 import { FIELD_COLOR, fieldList, fieldsIn, fillFields, isEmptyDoc, markupToDoc, selectNextField } from '../templates/markup';
 import { loadProfile, profileKeyOf, profileValues, rememberValues } from '../templates/profile';
 import { THEMES } from '../themes';
+import { loadAllLanguages } from '../../../shell/i18n';
 
 const editorWith = (src: string) => new Editor({ extensions: letterExtensions('body'), content: { type: 'doc', content: markupToDoc(src, '30 octobre 2026') } });
 
@@ -89,6 +90,7 @@ describe('template markup', () => {
 });
 
 describe('a new letter', () => {
+  beforeAll(loadAllLanguages);
   it('counts as empty with only its "Untitled letter" heading, so a template replaces it', () => {
     const ed = new Editor({ extensions: letterExtensions('body'), content: { type: 'doc', content: [{ type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Lettre sans titre' }] }, { type: 'paragraph' }] } });
     expect(isEmptyDoc(ed)).toBe(true);

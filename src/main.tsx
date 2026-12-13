@@ -7,6 +7,7 @@ import { watchStaleBuild } from './shell/staleBuild';
 import { installNetGuard } from './shell/confidential/netGuard';
 import { startConfidential } from './shell/confidential/session';
 import { ConfidentialGate } from './shell/confidential/Confidential';
+import { getLanguage, loadLanguage } from './shell/i18n';
 
 // Confidential mode's network guard goes in first, before anything can send (see confidential/netGuard.ts).
 installNetGuard();
@@ -23,7 +24,10 @@ if (iOS) document.querySelector('meta[name=viewport]')?.setAttribute('content', 
 
 // A "#run=…" link (the QR code in In 1 Code+) shows only the project it carries.
 if (location.hash.startsWith('#run=')) void import('./modules/code/runner').then(m => m.startRunner(location.hash.slice(5)));
-else createRoot(document.getElementById('root')!).render(<ConfidentialGate><App /></ConfidentialGate>);
+// The interface language is loaded first (English is built in), so the first screen is already in it.
+// If it cannot be loaded (offline before it was ever kept), the app still opens, in English.
+else void loadLanguage(getLanguage()).catch(() => {}).then(() =>
+  createRoot(document.getElementById('root')!).render(<ConfidentialGate><App /></ConfidentialGate>));
 
 startRibbonMin();
 startCapsuleTips();
