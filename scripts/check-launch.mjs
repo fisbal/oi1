@@ -34,6 +34,16 @@ check(['.docx', '.xlsx', '.csv', '.pptx'].every(e => exts.includes(e)), `file ha
 check(m.share_target?.method === 'POST' && m.share_target.params.files?.[0]?.name === 'files', 'a share target that receives files');
 check((m.shortcuts ?? []).length >= 3 && m.shortcuts.every(s => /^\.\/\?new=[a-z]+$/.test(s.url)), 'shortcuts open new documents');
 
+// 1b. The apps that install alone: own identity, own icons, own file types; the main one keeps the Store identity.
+for (const [id, name, ext] of [['letter', 'In 1 Letter', '.docx'], ['class', 'In 1 Class', '.xlsx'], ['stage', 'In 1 Stage', '.pptx'], ['image', 'In 1 Image', '.png']]) {
+  const a = JSON.parse(readFileSync(`dist/apps/${id}/manifest.webmanifest`, 'utf8'));
+  const aexts = (a.file_handlers ?? []).flatMap(h => Object.values(h.accept).flat());
+  check(a.id === `/oi1/apps/${id}/` && a.name === name && a.start_url === './' && a.scope === './' && aexts.includes(ext)
+    && a.icons.every(i => existsSync(`dist/apps/${id}/${i.src}`)), `${name} installs alone: own id, name, icons, opens ${ext}`);
+}
+const page0 = readFileSync('dist/apps/letter/index.html', 'utf8');
+check(page0.includes('<base href="../../">') && page0.includes('href="apps/letter/manifest.webmanifest"') && !page0.includes('href="manifest.webmanifest"'), 'the In 1 Letter page links its own manifest and Office In 1\'s files');
+
 // A tiny real Word file, made like Word makes it.
 async function docx(text) {
   const z = new JSZip();
@@ -94,6 +104,26 @@ try {
     await p3.goto(url);
     check(await p3.locator('.ProseMirror:has-text("Opened by double-click")').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${name}: a Word file double-clicked in Windows opens in In 1 Letter`);
     await ctx3.close();
+    // 5. Each app installs alone (apps/<id>/, Windows "Open with" shows "In 1 Class"): its page opens that app,
+    //    with Office In 1's own files and service worker.
+    const ctx4 = await browser.newContext({ ...opts, locale: 'en-US' });
+    const p4 = await ctx4.newPage();
+    p4.on('pageerror', e => errors.push(e.message));
+    const missing = [];
+    p4.on('response', r => { if (r.status() >= 400 && r.url().startsWith(url)) missing.push(r.url()); });
+    await p4.goto(`${url}apps/class/`);
+    check(await p4.locator('.module-host:not([hidden]) [role=grid], .module-host:not([hidden]) .grid').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${name}: In 1 Class installed alone opens on In 1 Class`);
+    check(await p4.evaluate(async () => { const r = await navigator.serviceWorker.register('sw.js'); return new URL(r.scope).pathname; }) === '/', `${name}: the app alone uses Office In 1's service worker`);
+    check(!missing.length, `${name}: every file of the app alone loads${missing.length ? `: ${missing.join(' ')}` : ''}`);
+    const p5 = await ctx4.newPage();
+    await p5.addInitScript(b => {
+      const file = new File([new Uint8Array(b)], 'memo.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      Object.defineProperty(window, 'launchQueue', { configurable: true, value: { setConsumer: fn => setTimeout(() => fn({ files: [{ kind: 'file', name: 'memo.docx', getFile: async () => file }] }), 0) } });
+    }, [...await docx('Opened with In 1 Letter')]);
+    await p5.goto(`${url}apps/letter/`);
+    check(await p5.locator('.ProseMirror:has-text("Opened with In 1 Letter")').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${name}: "Open with > In 1 Letter" opens the file`);
+    await ctx4.close();
+
     check(!errors.length, `${name}: no script errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
     await ctx.close();
   }

@@ -223,6 +223,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .launcher-app small { color: var(--faint); font-size: 10.5px; }
 .launcher-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 4px 2px; margin-top: 6px; border-top: 1px solid var(--line); }
 .launcher-foot .glass-pill { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.install-apps { display: contents; }
+.install-apps-list { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; }
+.install-apps-list p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.install-apps-list > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.install-apps-list .glass-pill { gap: 7px; padding: 0 12px 0 8px; }
+.install-apps-list img { border-radius: 5px; flex: none; }
 
 /* ---------- home ---------- */
 #stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }

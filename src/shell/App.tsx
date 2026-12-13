@@ -28,6 +28,7 @@ import type { FileRef } from './contract';
 import { setTheme, useTheme } from './theme';
 import { useLanguage } from './useLanguage';
 import { startLaunch } from './launch';
+import { InstallApps } from './InstallApps';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
 
 interface Tab {
@@ -115,10 +116,16 @@ export default function App() {
   }, [openModule]);
 
   // Files double-clicked in Windows, shared from another app, or a "New letter" shortcut (see launch.ts).
-  const launchRef = useRef({ openAnyFile, openModule });
-  launchRef.current = { openAnyFile, openModule };
+  // An app installed alone (apps/<id>/, see InstallApps.tsx) starts on its own app: its open document if one is
+  // already there, else a new one.
+  const showApp = useCallback((id: string) => {
+    const open = tabsRef.current.find(x => x.moduleId === id);
+    if (open) setActiveId(open.tabId); else openModule(id);
+  }, [openModule]);
+  const launchRef = useRef({ openAnyFile, openModule, showApp });
+  launchRef.current = { openAnyFile, openModule, showApp };
   useEffect(() => {
-    startLaunch(f => launchRef.current.openAnyFile(f), id => { launchRef.current.openModule(id); });
+    startLaunch(f => launchRef.current.openAnyFile(f), id => { launchRef.current.openModule(id); }, id => launchRef.current.showApp(id));
   }, []);
 
   // A tab that never showed anything (its app could not load): removed without asking.
@@ -507,6 +514,7 @@ export default function App() {
             <ShieldButton label />
             <ConfidentialButton />
             <IntroSwitches />
+            <InstallApps />
           </div>
         </div>
       )}
