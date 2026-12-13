@@ -18,7 +18,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== PAGES && k !== ASSETS).map(k => caches.delete(k)))));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== PAGES && k !== ASSETS && k !== 'oi1-share').map(k => caches.delete(k)))));
   self.clients.claim();
 });
 
@@ -57,8 +57,23 @@ async function networkFirst(event) {
   }
 }
 
+// "Share" from another app on Android (manifest share_target): the files are kept in 'oi1-share' and the app opens
+// them at ./?shared=1 (src/shell/launch.ts). Nothing leaves the device.
+async function receiveShare(event) {
+  const data = await event.request.formData();
+  const cache = await caches.open('oi1-share');
+  let i = 0;
+  for (const f of data.getAll('files')) {
+    if (!(f instanceof File)) continue;
+    await cache.put(new Request(`./shared/${Date.now()}-${i++}`), new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-oi1-name': encodeURIComponent(f.name) } }));
+  }
+  return Response.redirect('./?shared=1', 303);
+}
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (!e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.method === 'POST' && new URL(e.request.url).pathname.endsWith('/share')) { e.respondWith(receiveShare(e)); return; }
+  if (e.request.method !== 'GET') return;
   if (e.request.headers.has('range')) return;
   const url = new URL(e.request.url);
   e.respondWith(isAsset(url) ? assetFirst(e) : networkFirst(e));
