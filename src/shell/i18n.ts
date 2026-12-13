@@ -3750,19 +3750,23 @@ export function getLanguage(): LanguageCode {
 
 let switching = 0;
 /**
- * Switches the interface language once its texts are loaded (they are on the device after the first time).
- * Every language is loaded then, so default names made in any of them ("Lettre sans titre", "Hoja1") are
- * recognised and renamed into the new one (defaultNames.ts). The last language asked for wins.
+ * Switches the interface language: at once when its texts are already on hand, otherwise as soon as they are
+ * loaded (once; the device keeps them). Every other language is then loaded in the background, so the next
+ * switches are instant and default names made in any language ("Lettre sans titre", "Hoja1") are recognised
+ * and renamed (defaultNames.ts). The last language asked for wins.
  */
-export async function setLanguage(code: LanguageCode): Promise<void> {
+export function setLanguage(code: LanguageCode): Promise<void> {
   const ask = ++switching;
-  await loadLanguage(code);
-  await loadAllLanguages().catch(() => { /* offline: the chosen language is enough */ });
-  if (ask !== switching) return;
-  current = code;
-  document.documentElement.lang = code;
-  try { localStorage.setItem(STORAGE_KEY, code); } catch { /* storage blocked */ }
-  listeners.forEach(fn => fn());
+  const apply = () => {
+    if (ask !== switching) return;
+    current = code;
+    document.documentElement.lang = code;
+    try { localStorage.setItem(STORAGE_KEY, code); } catch { /* storage blocked */ }
+    listeners.forEach(fn => fn());
+  };
+  void loadAllLanguages().catch(() => { /* offline: the languages already loaded are enough */ });
+  if (code === 'en' || loaded[code]) { apply(); return Promise.resolve(); }
+  return loadLanguage(code).then(apply);
 }
 
 export function onLanguageChange(fn: () => void): () => void {
