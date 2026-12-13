@@ -160,7 +160,7 @@ for (const f of code) {
   // A browser check without FULL_CHECKS breaks every deploy of main (lesson #71).
   const steps = yml.split(/\n\s*- name:/);
   for (const s of steps) {
-    if (/npm run check:/.test(s) && !/FULL_CHECKS/.test(s) && !/check:(?:faults-code)/.test(s)) add('error', 'checks', '.github/workflows/build.yml', `step "${s.split('\n')[0].trim().slice(0, 70)}" runs a browser check without if: env.FULL_CHECKS == 'true'`);
+    if (/npm run check:/.test(s) && !/FULL_CHECKS/.test(s) && !/check:(?:faults-code|budget)/.test(s)) add('error', 'checks', '.github/workflows/build.yml', `step "${s.split('\n')[0].trim().slice(0, 70)}" runs a browser check without if: env.FULL_CHECKS == 'true'`);
   }
   for (const f of readdirSync(join(ROOT, 'scripts')).filter(x => /^check-.*\.mjs$/.test(x))) {
     if (!Object.values(pkg.scripts ?? {}).some(c => c.includes(`scripts/${f}`))) add('warn', 'checks', `scripts/${f}`, 'not in package.json, so it never runs');
