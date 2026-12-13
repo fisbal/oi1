@@ -130,6 +130,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--gold-gradient); color: #000; font-family: var(--display); font-weight: 800; line-height: 1;
   box-shadow: 0 3px 14px rgba(212,168,67,.35), inset 0 1px 0 rgba(255,255,255,.45);
 }
+/* Playfair's "1" sits low in its line box (Martin, 2026-12-13: "le petit 1 du carré or n'est pas centré"): its ink is
+   lifted to the middle of the square, at every size (measured on screen: 0.06 em). */
+.brand-one { display: block; transform: translateY(-.06em); }
 .wordmark { font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.3px; white-space: nowrap; }
 .wordmark .gold-text { font-weight: 800; }
 .kicker { font-size: 11px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: rgba(212,168,67,.9); }
