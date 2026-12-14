@@ -51,7 +51,8 @@ describe('letter templates', () => {
 describe('military letters (DND/CAF norms)', () => {
   const mil = LETTERS.filter(l => l.cat === 'mil');
   it('mark the security classification at the top and the bottom (A-AD-121-C01/FP-000)', () => {
-    for (const l of mil.filter(x => x.id !== 'unitThanks')) {
+    // Letters to civilians, and the grievance (its own PROTECTED B marking), are not memos.
+    for (const l of mil.filter(x => !['unitThanks', 'grievance', 'reservistLeave', 'reservistThanks', 'coEmployer'].includes(x.id))) {
       expect(l.fr.startsWith('[NON CLASSIFIÉ'), l.id).toBe(true);
       expect(l.fr.trimEnd().endsWith('PROTÉGÉ B]'), l.id).toBe(true);
       expect(l.en.startsWith('[UNCLASSIFIED'), l.id).toBe(true);
@@ -62,20 +63,24 @@ describe('military letters (DND/CAF norms)', () => {
     const memo = LETTERS.find(l => l.id === 'memo')!;
     expect(memo.fr).toMatch(/\[Numéro de dossier\] \(\[suffixe du rédacteur\]\)\n\{mdate\}/);
     expect(memo.fr).toContain('! OBJET : [Objet]');
-    expect(LETTERS.find(l => l.id === 'leaveSick')!.fr).toContain('! OBJET : DEMANDE – CONGÉ DE MALADIE – [Grade Nom], [NM]');
+    expect(LETTERS.find(l => l.id === 'leaveSick')!.fr).toContain('! DEMANDE DE CONGÉ – CONGÉ DE MALADIE – [Grade, initiales, nom, NM]');
     expect(memo.fr).toContain('Réf. : A. ');
     expect(memo.fr).toMatch(/Liste de distr\.\n\nExécution\n/);
     expect(memo.en).toMatch(/Refs: A\. /);
     expect(memo.en).toMatch(/Distribution List\n\nAction\n/);
     expect(memo.en).not.toMatch(/From:|Expéditeur/);
   });
-  it('offer at least 20 kinds of leave, each citing the CF Leave Policy Manual and the CF 100', () => {
+  it('offer every kind of leave of the CF Leave Policy Manual (30), each citing it and enclosing the right form', () => {
     const leave = mil.filter(l => l.group === 'leave');
-    expect(leave.length).toBeGreaterThanOrEqual(20);
+    expect(leave.length).toBeGreaterThanOrEqual(30);
     for (const l of leave) {
       expect(l.fr, l.id).toContain('A-PP-005-LVE/AG-001');
-      expect(l.en, l.id).toContain('CF 100');
+      expect(l.fr, l.id).toMatch(/\n5060-1 \(/);
+      expect(l.fr, l.id).toMatch(/P\. j\. : Formulaire (CF 100|DND 6029|DND 2268|DND 2393)/);
+      expect(l.fr, l.id).toContain('3. Continuité des opérations.');
+      expect(l.en, l.id).toMatch(/Encl: Form (CF 100|DND 6029|DND 2268|DND 2393)/);
     }
+    expect(LETTERS.find(l => l.id === 'leaveLwop')!.fr).toContain('Formulaire DND 6029');
     expect(leave.map(l => l.title.fr).join(' ')).toMatch(/maladie.*/i);
   });
   it('dates memos the DND way: 14 Dec 26, 5 déc 26', () => {
@@ -106,7 +111,7 @@ describe('International norm (users outside Canada)', () => {
     for (const l of LETTERS) {
       for (const lang of ['fr', 'en'] as const) {
         const w = letterText(l, lang, 'world');
-        expect(w, `${l.id} ${lang}`).not.toMatch(/A-PP-005|ORFC|QR&O|DOAD|DAOD|CF 100|DND 2393|PROTÉGÉ|PROTECTED|\[Province\]|\[Prov\.\]|Forces armées canadiennes|Canadian Armed Forces|K1A 0A6|R\.S\.C\.|L\.R\.C\.|Revenu Québec|Canada Evidence|Loi sur la preuve/);
+        expect(w, `${l.id} ${lang}`).not.toMatch(/A-PP-005|ORFC|QR&O|DOAD|DAOD|CF 100|DND \\d|5060-1|5080-1|défense nationale|Defence Act|dédommagement|Compensation for Employers|PROTÉGÉ|PROTECTED|\[Province\]|\[Prov\.\]|Forces armées canadiennes|Canadian Armed Forces|K1A 0A6|R\.S\.C\.|L\.R\.C\.|Revenu Québec|Canada Evidence|Loi sur la preuve/);
         expect(w.replace(/\{m?date\}/g, '').trim().length, l.id).toBeGreaterThan(40);
       }
     }
