@@ -31,6 +31,14 @@ const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
 check(m.id === '/oi1/' && m.start_url === './' && m.scope === './' && m.name === 'Office In 1', 'the Store identity is unchanged (id, start_url, scope, name)');
 const exts = (m.file_handlers ?? []).flatMap(h => Object.values(h.accept).flat());
 check(['.docx', '.xlsx', '.csv', '.pptx'].every(e => exts.includes(e)), `file handlers for Word, Excel, CSV, PowerPoint (${exts.join(' ')})`);
+// File-type icons (Martin 2026-12-14: Windows showed a tiny logo on a blank page): each handler has its own action, so
+// Windows makes one association per app, and its own icons of 256 px and more, that exist and are square PNGs.
+const pngSize = f => { const b = readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+const iconOk = (h, dir) => (h.icons ?? []).some(i => i.sizes === '256x256') && h.icons.every(i => {
+  const f = path.join(dir, i.src); if (!existsSync(f)) return false; const [w, hh] = pngSize(f); return i.sizes === `${w}x${hh}` && w === hh;
+});
+check(m.file_handlers.every(h => iconOk(h, 'dist')), 'each file type has its own big file icon (256 px PNG, exists, right size)');
+check(new Set(m.file_handlers.map(h => h.action)).size === m.file_handlers.length && m.file_handlers.every(h => /^\.\/\?open=[a-z]+$/.test(h.action)), 'one action per file handler (separate Windows associations)');
 check(m.share_target?.method === 'POST' && m.share_target.params.files?.[0]?.name === 'files', 'a share target that receives files');
 check((m.shortcuts ?? []).length >= 3 && m.shortcuts.every(s => /^\.\/\?new=[a-z]+$/.test(s.url)), 'shortcuts open new documents');
 
@@ -39,7 +47,7 @@ for (const [id, name, ext] of [['letter', 'In 1 Letter', '.docx'], ['class', 'In
   const a = JSON.parse(readFileSync(`dist/apps/${id}/manifest.webmanifest`, 'utf8'));
   const aexts = (a.file_handlers ?? []).flatMap(h => Object.values(h.accept).flat());
   check(a.id === `/oi1/apps/${id}/` && a.name === name && a.start_url === './' && a.scope === './' && aexts.includes(ext)
-    && a.icons.every(i => existsSync(`dist/apps/${id}/${i.src}`)), `${name} installs alone: own id, name, icons, opens ${ext}`);
+    && a.icons.every(i => existsSync(`dist/apps/${id}/${i.src}`)) && a.file_handlers.every(h => iconOk(h, `dist/apps/${id}`)), `${name} installs alone: own id, name, icons, file icon, opens ${ext}`);
 }
 const page0 = readFileSync('dist/apps/letter/index.html', 'utf8');
 check(page0.includes('<base href="../../">') && page0.includes('href="apps/letter/manifest.webmanifest"') && !page0.includes('href="manifest.webmanifest"'), 'the In 1 Letter page links its own manifest and Office In 1\'s files');
@@ -101,8 +109,9 @@ try {
       // Chromium has its own (read-only) launchQueue: replaced for the test.
       Object.defineProperty(window, 'launchQueue', { configurable: true, value: { setConsumer: fn => setTimeout(() => fn({ files: [handle] }), 0) } });
     }, word);
-    await p3.goto(url);
+    await p3.goto(`${url}?open=letter`);
     check(await p3.locator('.ProseMirror:has-text("Opened by double-click")').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${name}: a Word file double-clicked in Windows opens in In 1 Letter`);
+    check(!(await p3.evaluate(() => location.search)), `${name}: after a double-click the address goes back to the plain one`);
     await ctx3.close();
     // 5. Each app installs alone (apps/<id>/, Windows "Open with" shows "In 1 Class"): its page opens that app,
     //    with Office In 1's own files and service worker.

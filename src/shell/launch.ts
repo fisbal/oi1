@@ -37,6 +37,8 @@ export function startLaunch(open: (file: OpenedFile) => void, newApp: (moduleId:
   // An app installed alone opens on itself, unless a double-clicked file opens instead (the launch queue answers
   // right after the page starts).
   if (own && !app && !shared && showApp) setTimeout(() => { if (!gotFile) showApp(own); }, 300);
+  // A double-clicked file arrives at ./?open=<app> (one file_handlers entry per app, each with its own file icon).
+  if (url.searchParams.has('open')) { url.searchParams.delete('open'); history.replaceState(history.state, '', url.pathname + url.search + url.hash); }
   if (!app && !shared) return;
   // The address goes back to the plain one, so a reload does not open the same thing twice.
   url.searchParams.delete('new');
