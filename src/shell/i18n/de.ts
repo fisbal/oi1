@@ -1071,6 +1071,8 @@ const de: Messages = {
   'letter.group.fill': "Ausfüllen",
   'letter.group.docAi': "Mit KI",
   'letter.group.docLang': "Vorlagensprache",
+  'letter.group.docNorm': "Vorlagennorm",
+  'letter.docs.normWorld': "International",
   'letter.docs.admin': "Verwaltung",
   'letter.docs.gov': "Behörden",
   'letter.docs.mil': "Militär",

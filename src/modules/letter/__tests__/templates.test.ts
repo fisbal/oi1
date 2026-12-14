@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Editor } from '@tiptap/core';
 import { letterExtensions } from '../setup';
 import { CV_TEMPLATES } from '../templates/cv';
-import { LETTERS, LETTER_CATS } from '../templates/letters';
+import { LETTERS, LETTER_CATS, letterText } from '../templates/letters';
 import { FIELD_COLOR, fieldList, milDate, fieldsIn, fillFields, isEmptyDoc, markupToDoc, selectNextField } from '../templates/markup';
 import { loadProfile, profileKeyOf, profileValues, rememberValues } from '../templates/profile';
 import { THEMES } from '../themes';
@@ -82,6 +82,43 @@ describe('military letters (DND/CAF norms)', () => {
     expect(milDate('en', new Date(2026, 11, 14))).toBe('14 Dec 26');
     expect(milDate('fr', new Date(2026, 11, 5))).toBe('5 déc 26');
     expect(milDate('fr-CA', new Date(2030, 7, 1))).toBe('1 août 30');
+  });
+});
+
+describe('administrative and government letters (Government of Canada norms)', () => {
+  // Forms such as the power of attorney or the solemn declaration (title line first) are not letters.
+  const pro = LETTERS.filter(l => (l.cat === 'admin' || l.cat === 'gov') && !l.fr.startsWith('# '));
+  it('use the OQLF / Translation Bureau layout in French and the Language Portal full block in English', () => {
+    for (const l of pro) {
+      expect(l.fr, l.id).toContain('> [Ville], le {date}');
+      expect(l.fr, l.id).toContain('! Objet : ');
+      expect(l.fr, l.id).not.toContain("l'expression de mes salutations");
+      expect(l.en, l.id).toMatch(/\n\{date\}\n/);
+      expect(l.en, l.id).not.toMatch(/Dear Sir or Madam|To whom it may concern/i);
+      // Salutation with a colon, then the subject line under it.
+      expect(l.en, l.id).toMatch(/\nDear [^\n]+:\n\n! Subject: /);
+    }
+  });
+});
+
+describe('International norm (users outside Canada)', () => {
+  it('drops every Canadian reference, postal format and marking from every letter', () => {
+    for (const l of LETTERS) {
+      for (const lang of ['fr', 'en'] as const) {
+        const w = letterText(l, lang, 'world');
+        expect(w, `${l.id} ${lang}`).not.toMatch(/A-PP-005|ORFC|QR&O|DOAD|DAOD|CF 100|DND 2393|PROTÉGÉ|PROTECTED|\[Province\]|\[Prov\.\]|Forces armées canadiennes|Canadian Armed Forces|K1A 0A6|R\.S\.C\.|L\.R\.C\.|Revenu Québec|Canada Evidence|Loi sur la preuve/);
+        expect(w.replace(/\{m?date\}/g, '').trim().length, l.id).toBeGreaterThan(40);
+      }
+    }
+  });
+  it('keeps the Canadian norm by default, and Canada changes nothing', () => {
+    for (const l of LETTERS) expect(letterText(l, 'fr')).toBe(l.fr);
+    const sick = LETTERS.find(l => l.id === 'leaveSick')!;
+    expect(letterText(sick, 'fr', 'world')).toContain('Réf. : [Règlement ou directive applicable sur les congés]\n');
+    expect(letterText(sick, 'en', 'world')).toContain('In accordance with the reference, I request');
+    const job = LETTERS.find(l => l.id === 'job')!;
+    expect(letterText(job, 'en', 'world')).toContain('Dear [Ms./Mr. Last name],');
+    expect(letterText(job, 'fr', 'world')).toContain('[Code postal] [Ville]\n[Pays]');
   });
 });
 

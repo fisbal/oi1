@@ -13,17 +13,32 @@ export interface LetterTemplate {
   title: Record<'en' | 'fr' | 'es' | 'pt' | 'de', string>;
   fr: string;
   en: string;
+  /** The text outside Canada (the "International" norm), when it differs by more than the address and closing. */
+  world?: { fr: string; en: string };
 }
 
+/** Which norm the letters follow: Canada (Government of Canada, DND/CAF) or International (general use). */
+export type LetterRegion = 'ca' | 'world';
+
+// Administrative and government letters follow the Government of Canada norms (layouts only, nothing copied):
+//  - French: Office québécois de la langue française, Banque de dépannage linguistique (lettre: lieu et date
+//    "Montréal, le 14 décembre 2026"; vedette "Madame Prénom Nom", "Ville (Province)  Code postal"; "Objet :" in
+//    bold; appel "Madame," / "Monsieur,"; closing that repeats the appel, "Veuillez agréer, Madame, mes salutations
+//    distinguées." (never "l'expression de mes salutations"); "Pièce jointe :"; "Copie conforme :") and the
+//    Translation Bureau's Clés de la rédaction (Lettre : formules de salutation).
+//  - English: Language Portal of Canada / Translation Bureau, Writing Tips Plus (business letters: full block,
+//    date "December 14, 2026" flush left, inside address "City, ON  K1A 0N5", "Dear Ms. Smith:" with a colon,
+//    subject line under the salutation, "Yours sincerely,", "Enclosure:", "cc").
+//  - Canadian Heritage, Styles of address / Formules épistolaires (members of Parliament, ministers, mayors).
 const SENDER_FR = `[Prénom Nom]
-[Adresse]
-[Ville, province, code postal]
+[Numéro et rue]
+[Ville] ([Province])  [Code postal]
 [Téléphone] · [Courriel]`;
 const SENDER_EN = `[First and last name]
-[Address]
-[City, province, postal code]
+[Street address]
+[City], [Prov.]  [Postal code]
 [Phone] · [Email]`;
-const SIGN_FR = `Veuillez agréer, [Madame, Monsieur], l'expression de mes salutations distinguées.
+const SIGN_FR = `Veuillez agréer, [Madame, Monsieur], mes salutations distinguées.
 
 
 
@@ -35,18 +50,28 @@ const SIGN_EN = `Yours sincerely,
 
 ---
 [First and last name]`;
-const letter = (sender: string, to: string, subject: string, body: string, sign: string, date = '{date}') =>
-  `${sender}\n\n> ${date}\n\n${to}\n\n! ${subject}\n\n${body}\n\n${sign}`;
-const fr = (to: string, subject: string, body: string) => letter(SENDER_FR, to, `Objet : ${subject}`, body, SIGN_FR, '[Ville], le {date}');
-const en = (to: string, subject: string, body: string) => letter(SENDER_EN, to, `Subject: ${subject}`, body, SIGN_EN);
-const TO_FR = `[Nom du destinataire]
+/** "Pièce jointe :" / "Enclosure:" when the letter says something is enclosed. */
+const enclFr = (body: string) => (/ci-joint|je joins|jointe?s?\b/i.test(body) ? '\n\nPièce jointe : [document joint]' : '');
+const enclEn = (body: string) => (/enclosed|attached/i.test(body) ? '\n\nEnclosure: [enclosed document]' : '');
+/** French: sender, place and date at the right, vedette, Objet, appel and body, closing, signature, enclosures. */
+const fr = (to: string, subject: string, body: string, sign = SIGN_FR) =>
+  `${SENDER_FR}\n\n> [Ville], le {date}\n\n${to}\n\n! Objet : ${subject}\n\n${body}\n\n${sign}${enclFr(body)}`;
+/** English (full block): sender, date, inside address, salutation, subject line, body, close, signature, enclosure. */
+const en = (to: string, subject: string, body: string, sign = SIGN_EN) => {
+  const cut = body.indexOf('\n\n');
+  const [salutation, rest] = body.startsWith('Dear ') && cut > 0 ? [body.slice(0, cut), body.slice(cut + 2)] : ['', body];
+  return `${SENDER_EN}\n\n{date}\n\n${to}\n\n${salutation ? `${salutation}\n\n` : ''}! Subject: ${subject}\n\n${rest}\n\n${sign}${enclEn(body)}`;
+};
+const TO_FR = `[Madame / Monsieur] [Prénom Nom]
 [Fonction]
 [Organisme]
-[Adresse du destinataire]`;
-const TO_EN = `[Recipient's name]
-[Title]
+[Numéro et rue]
+[Ville] ([Province])  [Code postal]`;
+const TO_EN = `[Ms./Mr. First and last name]
+[Job title]
 [Organization]
-[Recipient's address]`;
+[Street address]
+[City], [Prov.]  [Postal code]`;
 
 // ---------- military (Canadian Armed Forces / DND) ----------
 // The military letters follow the official DND/CAF norms (layouts only; no text is copied from them):
@@ -301,7 +326,7 @@ Votre offre pour le poste de [intitulé du poste], parue sur [source de l'offre]
 Au cours de mon parcours chez [employeur actuel ou précédent], j'ai [réalisation principale, avec un chiffre si possible]. Cette expérience m'a permis de développer [compétence 1], [compétence 2] et [compétence 3], qui correspondent aux exigences du poste.
 
 Je serais heureux(se) de vous exposer mes motivations lors d'un entretien. Vous trouverez ci-joint mon curriculum vitæ.`),
-    en: en(TO_EN, 'Application for the position of [job title]', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Application for the position of [job title]', `Dear [Ms./Mr. Last name]:
 
 I am writing to apply for the position of [job title] advertised on [source]. With [number] years of experience in [field], I would welcome the chance to bring my skills to [organization].
 
@@ -319,7 +344,7 @@ Par la présente, je vous informe de ma décision de démissionner de mon poste 
 Conformément à mon contrat, mon préavis de [durée du préavis] débutera à la réception de cette lettre ; mon dernier jour de travail sera donc le [date du dernier jour].
 
 Je tiens à vous remercier pour la confiance que vous m'avez accordée et je m'engage à faciliter la transition de mes dossiers.`),
-    en: en(TO_EN, 'Resignation', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Resignation', `Dear [Ms./Mr. Last name]:
 
 Please accept this letter as formal notice of my resignation from my position as [job title], which I have held since [start date].
 
@@ -337,7 +362,7 @@ Je vous prie de bien vouloir m'accorder un congé [type de congé : annuel, sans
 Afin d'assurer la continuité du service, [nom du collègue] a accepté de me remplacer pour [tâches], et mes dossiers en cours seront à jour avant mon départ.
 
 Je reste à votre disposition pour en discuter.`),
-    en: en(TO_EN, 'Leave request from [start date] to [end date]', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Leave request from [start date] to [end date]', `Dear [Ms./Mr. Last name]:
 
 I would like to request [type of leave: annual, unpaid, parental…] leave from [start date] to [end date] inclusive, that is [number] working days.
 
@@ -355,7 +380,7 @@ Le [date], j'ai [acheté / souscrit / reçu] [produit ou service] (référence [
 Malgré [mes démarches précédentes : appel du…, courriel du…], la situation n'a pas été réglée. Je vous demande donc de [solution attendue : remplacement, remboursement, intervention] dans un délai de [nombre] jours.
 
 Vous trouverez ci-joint une copie de [facture, bon de commande, photos].`),
-    en: en(TO_EN, 'Complaint – [customer or order number]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Complaint – [customer or order number]', `Dear [Ms./Mr. Last name or job title]:
 
 On [date], I [bought / subscribed to / received] [product or service] (reference [number]). However, [precise description of the problem].
 
@@ -371,7 +396,7 @@ Please find attached a copy of [invoice, order, photos].`),
 Je vous informe par la présente de ma décision de résilier mon contrat [type de contrat : abonnement, assurance, téléphonie…] n° [numéro de contrat], à compter du [date d'effet].
 
 Je vous remercie de bien vouloir m'envoyer une confirmation écrite de cette résiliation ainsi que le solde de tout compte, et de cesser tout prélèvement après cette date.`),
-    en: en(TO_EN, 'Cancellation of contract no. [contract number]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Cancellation of contract no. [contract number]', `Dear [Ms./Mr. Last name or job title]:
 
 I am writing to cancel my [type of contract: subscription, insurance, phone plan…] contract no. [contract number], effective [effective date].
 
@@ -385,7 +410,7 @@ Please send me written confirmation of the cancellation and a final statement, a
 J'ai l'honneur de vous demander de bien vouloir m'établir une attestation [d'emploi / de scolarité / de salaire] couvrant la période du [date de début] au [date de fin].
 
 Ce document m'est demandé par [organisme] dans le cadre de [motif]. Je vous serais reconnaissant(e) de me le faire parvenir avant le [date limite].`),
-    en: en(TO_EN, 'Request for a certificate of [employment / enrolment / salary]', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Request for a certificate of [employment / enrolment / salary]', `Dear [Ms./Mr. Last name]:
 
 Could you please issue a certificate of [employment / enrolment / salary] covering the period from [start date] to [end date]?
 
@@ -401,7 +426,7 @@ Je vous informe que, depuis le [date du déménagement], ma nouvelle adresse est
 ! [Nouvelle adresse complète]
 
 Je vous remercie de mettre à jour mon dossier n° [numéro] et d'envoyer désormais tout courrier à cette adresse.`),
-    en: en(TO_EN, 'Change of address – file no. [number]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Change of address – file no. [number]', `Dear [Ms./Mr. Last name or job title]:
 
 Please note that since [moving date], my new address is:
 
@@ -417,7 +442,7 @@ Please update file no. [number] and send all future mail to this address.`),
 Le [date], j'ai réglé la somme de [montant] pour [objet du paiement]. [Raison du remboursement : annulation, double paiement, produit défectueux].
 
 Je vous saurais gré de procéder au remboursement de cette somme par [mode de remboursement] dans les meilleurs délais. Vous trouverez ci-joint [justificatif].`),
-    en: en(TO_EN, 'Refund request – [reference]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Refund request – [reference]', `Dear [Ms./Mr. Last name or job title]:
 
 On [date], I paid [amount] for [what the payment was for]. [Reason for the refund: cancellation, double payment, faulty product].
 
@@ -433,7 +458,7 @@ J'ai eu le plaisir de travailler avec [Prénom Nom du candidat] pendant [durée]
 [Prénom du candidat] s'est distingué(e) par [qualité 1] et [qualité 2]. Je retiens notamment [exemple concret de réalisation].
 
 C'est sans réserve que je recommande [Prénom du candidat] pour [poste ou programme visé]. Je reste disponible au [téléphone] pour tout renseignement.`),
-    en: en('To whom it may concern', 'Recommendation for [candidate\'s name]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Recommendation for [candidate\'s name]', `Dear [Ms./Mr. Last name or job title]:
 
 I had the pleasure of working with [candidate's name] for [length of time] at [organization], where they served as [position].
 
@@ -485,8 +510,62 @@ Signature of the authorized person`,
   },
   {
     id: 'honour', cat: 'admin',
-    title: { en: 'Sworn statement', fr: 'Attestation sur l\'honneur', es: 'Declaración jurada', pt: 'Declaração sob compromisso de honra', de: 'Eidesstattliche Erklärung' },
-    fr: `# ATTESTATION SUR L'HONNEUR
+    title: { en: 'Solemn declaration', fr: 'Déclaration solennelle', es: 'Declaración jurada', pt: 'Declaração sob compromisso de honra', de: 'Eidesstattliche Erklärung' },
+    // Canada Evidence Act, s. 41 / Loi sur la preuve au Canada, art. 41: the statutory solemn declaration, made
+    // before a commissioner for taking oaths.
+    fr: `# DÉCLARATION SOLENNELLE
+
+CANADA
+Province de [province]
+[District / ville]
+
+Je, [Prénom Nom], de [ville], dans la province de [province], déclare solennellement que :
+
+1. [Premier fait déclaré, énoncé de façon précise.]
+
+2. [Deuxième fait, s'il y a lieu.]
+
+Et je fais cette déclaration solennelle, la croyant consciencieusement vraie et sachant qu'elle a la même force et le même effet que si elle était faite sous serment.
+
+Déclaré devant moi à [ville], dans la province de [province], le {date}.
+
+
+
+---
+[Prénom Nom], déclarant(e)
+
+
+
+---
+Commissaire à l'assermentation : [nom, numéro et date d'expiration de la commission]`,
+    en: `# SOLEMN DECLARATION
+
+CANADA
+Province of [province]
+[District / city]
+
+I, [First and last name], of [city], in the Province of [province], solemnly declare that:
+
+1. [First fact declared, stated precisely.]
+
+2. [Second fact, if any.]
+
+And I make this solemn declaration conscientiously believing it to be true, and knowing that it is of the same force and effect as if made under oath.
+
+Declared before me at [city], in the Province of [province], on {date}.
+
+
+
+---
+[First and last name], declarant
+
+
+
+---
+Commissioner for taking oaths: [name, number and expiry date of the commission]`,
+    // Outside Canada: the general version.
+    world: {
+      fr: `# ATTESTATION SUR L'HONNEUR
 
 Je soussigné(e), [Prénom Nom], né(e) le [date de naissance] à [lieu de naissance], demeurant au [adresse],
 
@@ -500,7 +579,7 @@ Fait à [Ville], le {date}.
 
 ---
 [Prénom Nom]`,
-    en: `# SWORN STATEMENT
+      en: `# SWORN STATEMENT
 
 I, the undersigned, [First and last name], born on [date of birth] in [place of birth], residing at [address],
 
@@ -514,6 +593,7 @@ Signed in [City] on {date}.
 
 ---
 [First and last name]`,
+    },
   },
   {
     id: 'notice', cat: 'admin',
@@ -527,7 +607,7 @@ Par la présente, je vous mets en demeure de [action exigée] dans un délai de 
 À défaut, je me verrai contraint(e) d'engager les recours prévus par la loi, sans autre avis.
 
 Cette lettre vous est envoyée par courrier recommandé.`),
-    en: en(TO_EN, 'Formal notice – [subject of the dispute]', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Formal notice – [subject of the dispute]', `Dear [Ms./Mr. Last name]:
 
 Despite [my reminders of (dates)], you have not [obligation not met: paid the sum of…, delivered…, carried out the work…] as agreed on [date of the agreement].
 
@@ -547,7 +627,7 @@ Je conteste [la décision / l'avis] n° [numéro] du [date], qui [résumé de la
 En effet, [arguments précis : faits, dates, témoins, erreurs constatées]. Je joins à la présente [pièces justificatives].
 
 Je vous demande donc de bien vouloir [annuler / réexaminer] cette décision.`),
-    en: en(TO_EN, 'Appeal of [decision / ticket] no. [number]', `Dear Sir or Madam,
+    en: en(TO_EN, 'Appeal of [decision / ticket] no. [number]', `Dear [Ms./Mr. Last name or job title]:
 
 I am appealing [decision / ticket] no. [number] dated [date], which [summary of the decision or alleged offence].
 
@@ -565,7 +645,7 @@ Je souhaiterais vous rencontrer afin d'échanger au sujet de [objet du rendez-vo
 Je suis disponible [disponibilités : jours et heures], en personne ou en visioconférence, pour une durée d'environ [durée].
 
 Je vous remercie par avance de votre réponse.`),
-    en: en(TO_EN, 'Meeting request', `Dear [Mr./Ms. Last name],
+    en: en(TO_EN, 'Meeting request', `Dear [Ms./Mr. Last name]:
 
 I would like to meet with you to discuss [purpose of the meeting].
 
@@ -579,13 +659,15 @@ Thank you in advance for your reply.`),
     id: 'civil', cat: 'gov',
     title: { en: 'Request an official document', fr: 'Demande de document officiel', es: 'Solicitud de documento oficial', pt: 'Pedido de documento oficial', de: 'Amtliche Urkunde anfordern' },
     fr: fr(`[Service de l'état civil / Bureau des passeports]
-[Adresse du service]`, 'Demande de [acte de naissance / certificat / passeport]', `[Madame, Monsieur],
+[Adresse du service]
+[Ville] ([Province])  [Code postal]`, 'Demande de [acte de naissance / certificat / passeport]', `[Madame, Monsieur],
 
 Je vous prie de bien vouloir me délivrer [nombre] copie(s) de [type de document] au nom de [Prénom Nom], né(e) le [date de naissance] à [lieu de naissance].
 
 Ce document est nécessaire pour [motif]. Vous trouverez ci-joint [pièce d'identité, paiement des frais de (montant), enveloppe-réponse].`),
     en: en(`[Vital Statistics / Passport Office]
-[Office address]`, 'Request for [birth certificate / certificate / passport]', `Dear Sir or Madam,
+[Office address]
+[City], [Prov.]  [Postal code]`, 'Request for [birth certificate / certificate / passport]', `Dear [Ms./Mr. Last name or job title]:
 
 Please issue [number] copy/copies of [type of document] for [First and last name], born on [date of birth] in [place of birth].
 
@@ -594,7 +676,27 @@ I need this document for [reason]. Enclosed are [ID, payment of the fee of (amou
   {
     id: 'tax', cat: 'gov',
     title: { en: 'Tax agency: payment plan', fr: 'Impôts : délai de paiement', es: 'Hacienda: plan de pagos', pt: 'Finanças: plano de pagamento', de: 'Finanzamt: Ratenzahlung' },
-    fr: fr(`[Agence du revenu / Centre des impôts]
+    fr: fr(`[Agence du revenu du Canada / Revenu Québec]
+[Adresse]
+[Ville] ([Province])  [Code postal]`, 'Demande d\'entente de paiement – numéro d\'assurance sociale / fiscal [numéro]', `[Madame, Monsieur],
+
+J'ai bien reçu l'avis de cotisation du [date] indiquant un solde de [montant]. En raison de [motif : perte d'emploi, maladie, baisse de revenus], je ne suis pas en mesure de régler cette somme en une seule fois.
+
+Je vous propose de verser [montant] par [mois / quinzaine] à compter du [date], jusqu'au règlement complet. Je joins [justificatifs de revenus et de dépenses].
+
+Je vous remercie de l'attention portée à ma demande.`),
+    en: en(`[Canada Revenue Agency / Revenu Québec]
+[Address]
+[City], [Prov.]  [Postal code]`, 'Payment arrangement request – social insurance / tax number [number]', `Dear [Ms./Mr. Last name or job title]:
+
+I have received the notice of assessment dated [date] showing a balance of [amount]. Because of [reason: job loss, illness, lower income], I cannot pay this amount at once.
+
+I propose to pay [amount] every [month / two weeks] starting [date] until the balance is paid in full. Proof of income and expenses is enclosed.
+
+Thank you for considering my request.`),
+    // Outside Canada: the general version.
+    world: {
+      fr: fr(`[Agence du revenu / Centre des impôts]
 [Adresse]`, 'Demande d\'entente de paiement – numéro d\'assurance sociale / fiscal [numéro]', `[Madame, Monsieur],
 
 J'ai bien reçu l'avis de cotisation du [date] indiquant un solde de [montant]. En raison de [motif : perte d'emploi, maladie, baisse de revenus], je ne suis pas en mesure de régler cette somme en une seule fois.
@@ -602,7 +704,7 @@ J'ai bien reçu l'avis de cotisation du [date] indiquant un solde de [montant]. 
 Je vous propose de verser [montant] par [mois / quinzaine] à compter du [date], jusqu'au règlement complet. Je joins [justificatifs de revenus et de dépenses].
 
 Je vous remercie de l'attention portée à ma demande.`),
-    en: en(`[Revenue Agency / Tax Office]
+      en: en(`[Revenue Agency / Tax Office]
 [Address]`, 'Payment arrangement request – social insurance / tax number [number]', `Dear Sir or Madam,
 
 I have received the notice of assessment dated [date] showing a balance of [amount]. Because of [reason: job loss, illness, lower income], I cannot pay this amount at once.
@@ -610,11 +712,39 @@ I have received the notice of assessment dated [date] showing a balance of [amou
 I propose to pay [amount] every [month / two weeks] starting [date] until the balance is paid in full. Proof of income and expenses is enclosed.
 
 Thank you for considering my request.`),
+    },
   },
   {
     id: 'mp', cat: 'gov',
     title: { en: 'Letter to an elected official', fr: 'Lettre à un élu', es: 'Carta a un representante electo', pt: 'Carta a um eleito', de: 'Brief an Abgeordnete' },
-    fr: fr(`[Titre : Monsieur le Député / Madame la Mairesse…]
+    // Canadian Heritage, Formules épistolaires / Styles of address: "Madame [Nom], députée", House of Commons,
+    // "Madame la Députée," / "Madame la Ministre," and a closing of respectful consideration.
+    fr: fr(`[Madame / Monsieur] [Prénom Nom], [députée / député]
+[Chambre des communes / Assemblée nationale / Hôtel de ville]
+[Ottawa (Ontario)  K1A 0A6]`, '[Sujet de la démarche]', `[Madame la Députée, / Monsieur le Député, / Madame la Ministre, / Monsieur le Maire,]
+
+En tant que citoyen(ne) de votre circonscription de [nom de la circonscription], je souhaite attirer votre attention sur [sujet].
+
+[Exposé de la situation et de son impact, avec un exemple concret.]
+
+Je vous demande de [action souhaitée : intervenir auprès de…, soutenir…, m'accorder un rendez-vous]. Je vous remercie de l'attention que vous porterez à cette lettre.`, `Je vous prie d'agréer, [Madame la Députée], l'expression de ma considération respectueuse.
+
+
+
+---
+[Prénom Nom]`),
+    en: en(`[Ms./Mr. Full name], M.P. [or The Honourable (full name), P.C., M.P., for a minister]
+[House of Commons / Legislative Assembly / City Hall]
+[Ottawa, ON  K1A 0A6]`, '[Topic]', `Dear [Ms./Mr. Last name / Minister / Mayor (last name)]:
+
+As a constituent of [riding or district], I am writing to bring [topic] to your attention.
+
+[What the situation is and how it affects people, with a concrete example.]
+
+I ask you to [desired action: raise the matter with…, support…, meet with me]. Thank you for your attention to this letter.`),
+    // Outside Canada: the general version.
+    world: {
+      fr: fr(`[Titre : Monsieur le Député / Madame la Mairesse…]
 [Prénom Nom de l'élu]
 [Adresse du bureau]`, '[Sujet de la démarche]', `[Monsieur le Député / Madame la Députée],
 
@@ -623,7 +753,7 @@ En tant que citoyen(ne) de votre circonscription de [nom de la circonscription],
 [Exposé de la situation et de son impact, avec un exemple concret.]
 
 Je vous demande de [action souhaitée : intervenir auprès de…, soutenir…, m'accorder un rendez-vous]. Je vous remercie de l'attention que vous porterez à cette lettre.`),
-    en: en(`[Title: The Honourable / Mayor…]
+      en: en(`[Title: The Honourable / Mayor…]
 [Official's name]
 [Office address]`, '[Topic]', `Dear [Mr./Ms. Last name],
 
@@ -632,6 +762,7 @@ As a constituent of [riding or district], I am writing to bring [topic] to your 
 [What the situation is and how it affects people, with a concrete example.]
 
 I ask you to [desired action: raise the matter with…, support…, meet with me]. Thank you for your attention to this letter.`),
+    },
   },
   {
     id: 'benefit', cat: 'gov',
@@ -645,7 +776,7 @@ Je remplis les conditions d'admissibilité, notamment [condition 1] et [conditio
 
 Je reste à votre disposition pour tout complément d'information.`),
     en: en(`[Department / Service]
-[Address]`, 'Application for [name of the benefit]', `Dear Sir or Madam,
+[Address]`, 'Application for [name of the benefit]', `Dear [Ms./Mr. Last name or job title]:
 
 I am applying for [name of the benefit] starting [date]. My situation is as follows: [family, income, employment, health].
 
@@ -665,7 +796,7 @@ Je connais [Prénom du demandeur] depuis [durée] en tant que [lien : ami, emplo
 
 Je confirme l'exactitude de ces informations et reste joignable au [téléphone].`),
     en: en(`[Immigration Department / Embassy]
-[Address]`, 'Letter of support – application of [applicant\'s name], file no. [file number]', `Dear Sir or Madam,
+[Address]`, 'Letter of support – application of [applicant\'s name], file no. [file number]', `Dear [Ms./Mr. Last name or job title]:
 
 I, [First and last name], a [citizen / permanent resident] of [country], support the [type: permanent residence, visa, citizenship] application of [applicant's name].
 
@@ -680,16 +811,33 @@ I confirm that this information is true and can be reached at [phone].`),
 [Organisme public]
 [Adresse]`, 'Demande d\'accès à l\'information', `[Madame, Monsieur],
 
-En vertu de [loi applicable sur l'accès à l'information], je demande à obtenir copie des documents suivants : [description précise des documents, période visée].
+En vertu de [la Loi sur l'accès à l'information (L.R.C. 1985, ch. A-1) / la loi provinciale applicable], je demande à obtenir copie des documents suivants : [description précise des documents, période visée].
 
 Je souhaite recevoir ces documents sous forme [électronique / papier] à l'adresse [courriel ou postale]. Je joins [frais de demande, s'il y a lieu].`),
     en: en(`[Access to Information Coordinator]
+[Public body]
+[Address]`, 'Access to information request', `Dear [Ms./Mr. Last name or job title]:
+
+Under [the Access to Information Act (R.S.C. 1985, c. A-1) / the applicable provincial act], I request copies of the following records: [precise description of the records and period].
+
+I would like to receive them in [electronic / paper] form at [email or postal address]. [The application fee is enclosed, if any.]`),
+    // Outside Canada: the general version.
+    world: {
+      fr: fr(`[Coordonnateur de l'accès à l'information]
+[Organisme public]
+[Adresse]`, 'Demande d\'accès à l\'information', `[Madame, Monsieur],
+
+En vertu de [loi applicable sur l'accès à l'information], je demande à obtenir copie des documents suivants : [description précise des documents, période visée].
+
+Je souhaite recevoir ces documents sous forme [électronique / papier] à l'adresse [courriel ou postale]. Je joins [frais de demande, s'il y a lieu].`),
+      en: en(`[Access to Information Coordinator]
 [Public body]
 [Address]`, 'Access to information request', `Dear Sir or Madam,
 
 Under [applicable access to information act], I request copies of the following records: [precise description of the records and period].
 
 I would like to receive them in [electronic / paper] form at [email or postal address]. [The application fee is enclosed, if any.]`),
+    },
   },
 
   // ---------- military (DND/CAF norms: see the note above memoFr) ----------
@@ -977,7 +1125,7 @@ Au nom de tous les membres de [nom de l'unité], je tiens à vous remercier chal
 
 Votre contribution a permis de [résultat concret]. Elle témoigne du lien précieux qui unit [la communauté / votre organisme] et nos militaires.
 
-Je vous prie d'agréer, [Madame, Monsieur], l'expression de mes sentiments distingués.
+Je vous prie d'agréer, [Madame, Monsieur], l'assurance de ma considération distinguée.
 ${MIL_SIGN_FR}
 
 c.c. : [Nom et adresse complète]`,
@@ -1143,3 +1291,48 @@ Warmly,
 ];
 
 export const LETTER_CATS: LetterCat[] = ['admin', 'gov', 'mil', 'perso'];
+
+/** Replacements that turn a Canadian letter into the international one (any country): postal lines, salutations,
+ *  closings, security markings and Canadian references become general fields. */
+const WORLD: Record<'fr' | 'en', [RegExp | string, string][]> = {
+  fr: [
+    [/\[Ville\] \(\[Province\]\)  \[Code postal\]/g, '[Code postal] [Ville]\n[Pays]'],
+    ['Veuillez agréer, [Madame, Monsieur], mes salutations distinguées.', "Je vous prie d'agréer, [Madame, Monsieur], l'expression de mes salutations distinguées."],
+    [/\[NON CLASSIFIÉ \/ PROTÉGÉ A \/ PROTÉGÉ B\]/g, '[NON CLASSIFIÉ / DIFFUSION RESTREINTE / CONFIDENTIEL]'],
+    [/A-PP-005-LVE\/AG-001, Manuel de la politique des congés des Forces canadiennes, chap\. [\d.]+/g, '[Règlement ou directive applicable sur les congés]'],
+    [/\nB\. ORFC, vol\. I, art\. [\d.]+(\nC\. DOAD 5060-0, Congés)?|\nB\. DOAD 5060-0, Congés/g, ''],
+    [/(Réf\. : )A\. (\[Règlement ou directive applicable sur les congés\])\n/g, '$1$2\n'],
+    ['(formulaire CF 100, Demande/autorisation de congé des FC)', '([formulaire de congé de l\'unité])'],
+    [/DND 2393/g, '[formulaire applicable]'],
+    ['(CF 100 ou attestation)', '(attestation médicale)'],
+    ['ORFC, vol. I, chap. 15, Libération', '[Règlement applicable sur la libération]'],
+    ['Conformément à la réf. A, je', 'Conformément à la référence, je'],
+    ['Forces armées canadiennes', '[forces armées]'],
+    ['Défense nationale – nom de l\'unité', 'Ministère de la Défense – nom de l\'unité'],
+    ['les Instructions de la période d\'affectation active', 'les instructions sur les affectations'],
+  ],
+  en: [
+    [/\[City\], \[Prov\.\]  \[Postal code\]/g, '[City]  [Postal code]\n[Country]'],
+    ['Dear [Ms./Mr. Last name or job title]:', 'Dear [Ms./Mr. Last name / Sir or Madam],'],
+    [/^(Dear [^\n]*):$/gm, '$1,'],
+    [/\[UNCLASSIFIED \/ PROTECTED A \/ PROTECTED B\]/g, '[UNCLASSIFIED / RESTRICTED / CONFIDENTIAL]'],
+    [/A-PP-005-LVE\/AG-001, Canadian Forces Leave Policy Manual, ch\. [\d.]+/g, '[Applicable leave regulation or directive]'],
+    [/\nB\. QR&O, Vol\. I, art\. [\d.]+(\nC\. DAOD 5060-0, Leave)?|\nB\. DAOD 5060-0, Leave/g, ''],
+    [/(Refs: )A\. (\[Applicable leave regulation or directive\])\n/g, 'Ref: $2\n'],
+    ['(form CF 100, Canadian Forces Leave Request/Authorization)', '([unit leave form])'],
+    [/DND 2393/g, '[applicable form]'],
+    ['(CF 100 or medical note)', '(medical note)'],
+    ['QR&O, Vol. I, ch. 15, Release', '[Applicable release regulation]'],
+    ['In accordance with Ref A, I', 'In accordance with the reference, I'],
+    ['Canadian Armed Forces', '[armed forces]'],
+    ['National Defence – unit name', 'Ministry of Defence – unit name'],
+  ],
+};
+
+/** A template's text in a language, for the norm chosen (Canada or International). */
+export function letterText(tpl: { fr: string; en: string; world?: { fr: string; en: string } }, lang: 'fr' | 'en', region: LetterRegion = 'ca') {
+  if (region === 'ca') return tpl[lang];
+  let s = tpl.world?.[lang] ?? tpl[lang];
+  for (const [from, to] of WORLD[lang]) s = typeof from === 'string' ? s.split(from).join(to) : s.replace(from, to);
+  return s;
+}

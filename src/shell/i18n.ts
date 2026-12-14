@@ -1069,6 +1069,8 @@ const en = {
   'letter.group.fill': "Fill in",
   'letter.group.docAi': "With AI",
   'letter.group.docLang': "Template language",
+  'letter.group.docNorm': "Template standard",
+  'letter.docs.normWorld': "International",
   'letter.docs.admin': "Administrative",
   'letter.docs.gov': "Government",
   'letter.docs.mil': "Military",

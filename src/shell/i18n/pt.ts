@@ -1071,6 +1071,8 @@ const pt: Messages = {
   'letter.group.fill': "Preencher",
   'letter.group.docAi': "Com IA",
   'letter.group.docLang': "Idioma do modelo",
+  'letter.group.docNorm': "Norma do modelo",
+  'letter.docs.normWorld': "Internacional",
   'letter.docs.admin': "Administrativas",
   'letter.docs.gov': "Governo",
   'letter.docs.mil': "Militares",

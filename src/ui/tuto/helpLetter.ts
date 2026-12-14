@@ -123,5 +123,6 @@ export const HELP_LETTER: Record<string, HelpText> = {
   'letter.share': ['Shares the document by e-mail, messaging or another app.', 'Partage le document par courriel, messagerie ou une autre app.'],
   'tuto.indent': ['Moves the paragraph in from the margin by the inches or centimetres you type.', 'Décale le paragraphe de la marge de la valeur tapée.'],
   'tuto.spacing': ['Space before or after the paragraph, in points (12 pt ≈ one line).', 'Espace avant ou après le paragraphe, en points (12 pt ≈ une ligne).'],
+  'tuto.templateNorm': ['Canada: Government of Canada and Canadian Armed Forces norms. International: the general layout for every other country.', 'Canada : normes du gouvernement du Canada et des Forces armées canadiennes. International : la présentation générale pour tous les autres pays.'],
   'tuto.templateLang': ['Shows the ready letters in this language.', 'Affiche les lettres prêtes dans cette langue.'],
 };

@@ -24,7 +24,7 @@ import { CALLOUTS, CALLOUT_KINDS, CLEAN_UPS, TABLE_STYLES, applyTableStyle, type
 import { LETTER_PARTS, type LetterPart } from './templates/parts';
 import { SPACING, THEMES, type SpacingId, type Theme } from './themes';
 import { CASE_MODES, PASTE_KINDS, changeCase, type PasteKind } from './textTools';
-import { LETTERS, type LetterCat } from './templates/letters';
+import { LETTERS, type LetterCat, type LetterRegion } from './templates/letters';
 import { CV_TEMPLATES } from './templates/cv';
 import {
   BIBLIOGRAPHY_TITLES, CAPTION_LABELS, CITATION_STYLES, CITATION_STYLE_IDS, REF_FORMS,
@@ -130,6 +130,7 @@ export interface RibbonActions {
   /** A school or university norm: the whole work takes shape (see templates/works.ts). */
   workLayout: (id: string) => void;
   docLang: (lang: 'fr' | 'en') => void;
+  docRegion: (region: LetterRegion) => void;
   fillFields: () => void;
   nextField: () => void;
   profile: () => void;
@@ -156,6 +157,7 @@ export interface SuiteState {
   footnotes: number;
   copilot: boolean;
   docLang: 'fr' | 'en';
+  docRegion: LetterRegion;
   fields: number;
 }
 
@@ -929,6 +931,12 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             <div className="stack">
               <Btn icon="language" title="Français" label="Français" help="tuto.templateLang" text active={suite.docLang === 'fr'} onClick={() => actions.docLang('fr')} />
               <Btn icon="language" title="English" label="English" help="tuto.templateLang" text active={suite.docLang === 'en'} onClick={() => actions.docLang('en')} />
+            </div>
+          </Group>
+          <Group label="letter.group.docNorm">
+            <div className="stack">
+              <Btn icon="flag" title="Canada" label="Canada" help="tuto.templateNorm" text active={suite.docRegion === 'ca'} onClick={() => actions.docRegion('ca')} />
+              <Btn icon="language" title="letter.docs.normWorld" help="tuto.templateNorm" text active={suite.docRegion === 'world'} onClick={() => actions.docRegion('world')} />
             </div>
           </Group>
         </>}

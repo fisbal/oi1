@@ -1071,6 +1071,8 @@ const fr: Messages = {
   'letter.group.fill': "Remplir",
   'letter.group.docAi': "Avec l'IA",
   'letter.group.docLang': "Langue du modèle",
+  'letter.group.docNorm': "Norme du modèle",
+  'letter.docs.normWorld': "International",
   'letter.docs.admin': "Administratives",
   'letter.docs.gov': "Gouvernementales",
   'letter.docs.mil': "Militaires",

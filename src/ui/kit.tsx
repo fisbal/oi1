@@ -52,6 +52,7 @@ const ICONS: Record<string, ReactNode> = {
   pagecolor: <>{P('M3 1h10v14H3z')}{P('M6 9c0-2 2-4 2-4s2 2 2 4a2 2 0 0 1-4 0')}</>,
   pageborder: <>{P('M2 1h12v14H2zM4 3h8v10H4z')}</>,
   spell: <>{P('M2 9 4.5 3 7 9M3 7h3M2 13l2 2 5-5M9 3h2.5a1.5 1.5 0 0 1 0 3H9V3zm0 3h3a1.5 1.5 0 0 1 0 3H9')}</>,
+  flag: <>{P('M3 15V1M3 2h10l-2.5 3L13 8H3')}</>,
   language: <>{P('M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zM1 8h14M8 1c3 3 3 11 0 14M8 1c-3 3-3 11 0 14')}</>,
   count: <>{P('M2 4h9M2 8h12M2 12h7M13 11l1 1 2-2')}</>,
   print: <>{P('M4 6V1h8v5M4 12H2V6h12v6h-2M4 9h8v6H4z')}</>,
