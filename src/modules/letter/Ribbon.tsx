@@ -69,6 +69,8 @@ export interface RibbonActions {
   readAloud: () => void;
   outline: () => void;
   focus: () => void;
+  /** In 1 Track: drives In 1 Letter on the course and shows its score. */
+  testTrack: () => void;
   theme: (theme: Theme) => void;
   spacing: (id: SpacingId) => void;
   toc: () => void;
@@ -797,6 +799,9 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             <Btn big icon="zoomin" title="letter.zoom100" onClick={() => setView({ zoom: 1 })} active={view.zoom === 1} />
             <Btn big icon="onepage" title="letter.onePage" onClick={() => setView({ zoom: 'page' })} active={view.zoom === 'page'} disabled={view.layout === 'web'} />
             <Btn big icon="width" title="letter.pageWidth" onClick={() => setView({ zoom: 'width' })} active={view.zoom === 'width'} />
+          </Group>
+          <Group label="letter.group.quality">
+            <Btn big icon="gauge" title="letter.testTrack" onClick={actions.testTrack} />
           </Group>
         </>}
 
