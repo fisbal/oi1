@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/core';
 import { letterExtensions } from '../setup';
 import { CV_TEMPLATES } from '../templates/cv';
 import { LETTERS, LETTER_CATS } from '../templates/letters';
-import { FIELD_COLOR, fieldList, fieldsIn, fillFields, isEmptyDoc, markupToDoc, selectNextField } from '../templates/markup';
+import { FIELD_COLOR, fieldList, milDate, fieldsIn, fillFields, isEmptyDoc, markupToDoc, selectNextField } from '../templates/markup';
 import { loadProfile, profileKeyOf, profileValues, rememberValues } from '../templates/profile';
 import { THEMES } from '../themes';
 import { loadAllLanguages } from '../../../shell/i18n';
@@ -41,9 +41,47 @@ describe('letter templates', () => {
         const ed = editorWith(tpl[lang]);
         expect(ed.getText().length, `${tpl.id} ${lang}`).toBeGreaterThan(40);
         expect(ed.getText(), `${tpl.id} ${lang}`).not.toContain('{date}');
+        expect(ed.getText(), `${tpl.id} ${lang}`).not.toContain('{mdate}');
         ed.destroy();
       }
     }
+  });
+});
+
+describe('military letters (DND/CAF norms)', () => {
+  const mil = LETTERS.filter(l => l.cat === 'mil');
+  it('mark the security classification at the top and the bottom (A-AD-121-C01/FP-000)', () => {
+    for (const l of mil.filter(x => x.id !== 'unitThanks')) {
+      expect(l.fr.startsWith('[NON CLASSIFIÉ'), l.id).toBe(true);
+      expect(l.fr.trimEnd().endsWith('PROTÉGÉ B]'), l.id).toBe(true);
+      expect(l.en.startsWith('[UNCLASSIFIED'), l.id).toBe(true);
+      expect(l.en.trimEnd().endsWith('PROTECTED B]'), l.id).toBe(true);
+    }
+  });
+  it('write memos with a file number, the short date, the subject in capitals and a distribution list', () => {
+    const memo = LETTERS.find(l => l.id === 'memo')!;
+    expect(memo.fr).toMatch(/\[Numéro de dossier\] \(\[suffixe du rédacteur\]\)\n\{mdate\}/);
+    expect(memo.fr).toContain('! OBJET : [Objet]');
+    expect(LETTERS.find(l => l.id === 'leaveSick')!.fr).toContain('! OBJET : DEMANDE – CONGÉ DE MALADIE – [Grade Nom], [NM]');
+    expect(memo.fr).toContain('Réf. : A. ');
+    expect(memo.fr).toMatch(/Liste de distr\.\n\nExécution\n/);
+    expect(memo.en).toMatch(/Refs: A\. /);
+    expect(memo.en).toMatch(/Distribution List\n\nAction\n/);
+    expect(memo.en).not.toMatch(/From:|Expéditeur/);
+  });
+  it('offer at least 20 kinds of leave, each citing the CF Leave Policy Manual and the CF 100', () => {
+    const leave = mil.filter(l => l.group === 'leave');
+    expect(leave.length).toBeGreaterThanOrEqual(20);
+    for (const l of leave) {
+      expect(l.fr, l.id).toContain('A-PP-005-LVE/AG-001');
+      expect(l.en, l.id).toContain('CF 100');
+    }
+    expect(leave.map(l => l.title.fr).join(' ')).toMatch(/maladie.*/i);
+  });
+  it('dates memos the DND way: 14 Dec 26, 5 déc 26', () => {
+    expect(milDate('en', new Date(2026, 11, 14))).toBe('14 Dec 26');
+    expect(milDate('fr', new Date(2026, 11, 5))).toBe('5 déc 26');
+    expect(milDate('fr-CA', new Date(2030, 7, 1))).toBe('1 août 30');
   });
 });
 

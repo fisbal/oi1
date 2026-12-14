@@ -1072,6 +1072,7 @@ const en = {
   'letter.docs.admin': "Administrative",
   'letter.docs.gov': "Government",
   'letter.docs.mil': "Military",
+  'letter.docs.leave': "Leave requests",
   'letter.docs.perso': "Personal",
   'letter.docs.cv': "CV templates",
   'letter.docs.fill': "Fill fields",

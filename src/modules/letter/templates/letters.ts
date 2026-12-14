@@ -1,6 +1,6 @@
 // Ready-to-fill letters for In 1 Letter's "Doc adm/Mil" tab: administrative, government and military letters
 // (professional) and everyday letters (normal), in French and English. Words in [brackets] are fields to fill;
-// {date} becomes today's date. A small markup keeps them short (see markup.ts):
+// {date} becomes today's date ({mdate}: the military memo date, 14 Dec 26). A small markup keeps them short (see markup.ts):
 //   # title   ## heading   ! bold line   > right-aligned line   - bullet   --- signature line   blank line = space
 
 export type LetterCat = 'admin' | 'gov' | 'mil' | 'perso';
@@ -8,6 +8,8 @@ export type LetterCat = 'admin' | 'gov' | 'mil' | 'perso';
 export interface LetterTemplate {
   id: string;
   cat: LetterCat;
+  /** A sub-list inside the category's menu (the military leave requests). */
+  group?: 'leave';
   title: Record<'en' | 'fr' | 'es' | 'pt' | 'de', string>;
   fr: string;
   en: string;
@@ -33,23 +35,6 @@ const SIGN_EN = `Yours sincerely,
 
 ---
 [First and last name]`;
-const MIL_SIGN_FR = `
-
-
----
-[Prénom Nom]
-[Grade]
-[Poste]
-[Téléphone] · [Courriel]`;
-const MIL_SIGN_EN = `
-
-
----
-[First and last name]
-[Rank]
-[Position]
-[Phone] · [Email]`;
-
 const letter = (sender: string, to: string, subject: string, body: string, sign: string, date = '{date}') =>
   `${sender}\n\n> ${date}\n\n${to}\n\n! ${subject}\n\n${body}\n\n${sign}`;
 const fr = (to: string, subject: string, body: string) => letter(SENDER_FR, to, `Objet : ${subject}`, body, SIGN_FR, '[Ville], le {date}');
@@ -63,39 +48,246 @@ const TO_EN = `[Recipient's name]
 [Organization]
 [Recipient's address]`;
 
-/** A military memorandum: file number, distribution, subject, references and numbered paragraphs. */
-const memoFr = (subject: string, refs: string, paras: string) => `# MÉMORANDUM
+// ---------- military (Canadian Armed Forces / DND) ----------
+// The military letters follow the official DND/CAF norms (layouts only; no text is copied from them):
+//  - A-AD-121-C01/FP-000, Staff and Writing Procedures for the Department of National Defence and the Canadian
+//    Forces / Procédures d'état-major et de correspondance du MDN et des FC (CFP 121), ch. 3 (format) and ch. 4
+//    (letter, memorandum): security marking flush left at the top and bottom of every page; file number with the
+//    drafter's suffix in brackets; memo date "14 Dec 26" (day, abbreviated month, two-digit year), letter date in
+//    full; addressee by appointment, never by name ("through"/"via" for the chain); SUBJECT in capitals;
+//    "Refs:"/"Réf. :" lettered A., B.; numbered paragraphs 1., a., (1); signature block (name, rank, appointment,
+//    phone); "Encl:"/"Pièce jointe :"; Distribution List with Action / Information (Exécution / Information).
+//    Public letters: letterhead, full address, salutation, unnumbered paragraphs, "Yours truly," and c.c.
+//  - A-PP-005-LVE/AG-001, Canadian Forces Leave Policy Manual / Manuel de la politique des congés des FC (1 April
+//    2025), QR&O / ORFC Vol. I ch. 16 (Leave / Congé) and DAOD / DOAD 5060-0 (Leave / Congés): leave types, chapters
+//    and the CF 100 leave request/authorization form, cited in each leave request.
+//  - B-GL-331-002/FP-001, Staff Duties for Land Operations, and DTG format (DDHHMMZ MON YY, e.g. 141200Z DEC 26)
+//    for the SITREP and the five-paragraph order.
+// {mdate} becomes today's date in the memo form (14 Dec 26 / 14 déc 26).
 
-[Numéro de dossier]
-> {date}
+const MARK_FR = '[NON CLASSIFIÉ / PROTÉGÉ A / PROTÉGÉ B]';
+const MARK_EN = '[UNCLASSIFIED / PROTECTED A / PROTECTED B]';
+const MIL_SIGN_FR = `
 
-! Destinataire : [Destinataire]
-! Expéditeur : [Grade Prénom Nom], [Unité]
 
-! OBJET : ${subject.toUpperCase()}
+---
+[Initiales et nom]
+[Grade]
+[Poste (titre abrégé)]
+[Téléphone]`;
+const MIL_SIGN_EN = `
 
-Références : ${refs}
 
-${paras}
+---
+[Initials and last name]
+[Rank]
+[Appointment (short title)]
+[Phone]`;
+
+/** A subject line in capitals (A-AD-121-C01/FP-000), leaving the [fields] as they are so "My info" still fills them. */
+const caps = (s: string) => s.split(/(\[[^\]]*\])/).map(p => (p.startsWith('[') ? p : p.toUpperCase())).join('');
+
+/** What a memo can carry after the paragraphs: enclosures and annexes. */
+interface MemoOpts { encl?: string; annex?: string }
+
+/** A DND/CAF memorandum (A-AD-121-C01/FP-000 ch. 4): marking, originator, file number, short date, addressee by
+ *  appointment, subject in capitals, lettered references, numbered paragraphs, signature block, distribution. */
+const memoFr = (subject: string, refs: string[], paras: string, o: MemoOpts = {}) => `${MARK_FR}
+
+# MÉMORANDUM
+
+[Unité et adresse, ou poste de l'expéditeur]
+
+[Numéro de dossier] ([suffixe du rédacteur])
+{mdate}
+
+[Poste du destinataire] (via [poste intermédiaire])
+
+! OBJET : ${caps(subject)}
+
+${refs.length ? `Réf. : ${refs.length === 1 ? refs[0] : refs.map((r, i) => `${'ABCDEFGH'[i]}. ${r}`).join('\n')}\n\n` : ''}${paras}
 ${MIL_SIGN_FR}
+${o.annex ? `\nAnnexe : ${o.annex}` : ''}${o.encl ? `\nPièce jointe : ${o.encl}` : ''}
 
-Distribution : [Liste de distribution]`;
-const memoEn = (subject: string, refs: string, paras: string) => `# MEMORANDUM
+Liste de distr.
 
-[File number]
-> {date}
+Exécution
+[Poste]
 
-! To: [Addressee]
-! From: [Rank First and last name], [Unit]
+Information
+[Poste]
 
-! SUBJECT: ${subject.toUpperCase()}
+${MARK_FR}`;
+const memoEn = (subject: string, refs: string[], paras: string, o: MemoOpts = {}) => `${MARK_EN}
 
-References: ${refs}
+# MEMORANDUM
 
-${paras}
+[Unit and address, or originator's appointment]
+
+[File number] ([drafter's suffix])
+{mdate}
+
+[Addressee's appointment] (through [intermediate appointment])
+
+! SUBJECT: ${caps(subject)}
+
+${refs.length ? `Refs: ${refs.length === 1 ? refs[0] : refs.map((r, i) => `${'ABCDEFGH'[i]}. ${r}`).join('\n')}\n\n` : ''}${paras}
 ${MIL_SIGN_EN}
+${o.annex ? `\nAnnex: ${o.annex}` : ''}${o.encl ? `\nEncl: ${o.encl}` : ''}
 
-Distribution: [Distribution list]`;
+Distribution List
+
+Action
+[Appointment]
+
+Information
+[Appointment]
+
+${MARK_EN}`;
+
+const LPM_FR = 'A-PP-005-LVE/AG-001, Manuel de la politique des congés des Forces canadiennes';
+const LPM_EN = 'A-PP-005-LVE/AG-001, Canadian Forces Leave Policy Manual';
+
+/** One kind of leave from the CF Leave Policy Manual: its names, where the manual and the QR&O set it, and what a
+ *  request for it must say (paragraph 2: the reason and the papers to attach). */
+interface Leave {
+  id: string;
+  title: Record<'en' | 'fr' | 'es' | 'pt' | 'de', string>;
+  /** The manual's chapter or section and the QR&O article. */
+  ch: string; qro?: string;
+  /** How the period is counted: working days, calendar days, or hours (short leave). */
+  unit: 'work' | 'cal' | 'short' | 'none';
+  fr: string; en: string;
+  /** Enclosures the request needs, if any. */
+  enclFr?: string; enclEn?: string;
+}
+
+const LEAVES: Leave[] = [
+  { id: 'milLeave', ch: '3', qro: '16.14', unit: 'work',
+    title: { fr: 'Congé annuel', en: 'Annual leave', es: 'Permiso anual', pt: 'Licença anual', de: 'Jahresurlaub' },
+    fr: `Ce congé sera imputé à mes droits de l'année financière [AF]. Solde actuel : [nombre] jours ouvrables.`,
+    en: `This leave is to be charged to my [FY] entitlement. Current balance: [number] working days.` },
+  { id: 'leaveShort', ch: '9.1', qro: '16.30', unit: 'short',
+    title: { fr: 'Permission (fin de semaine, courte durée)', en: 'Short leave (weekend, short absence)', es: 'Permiso corto (fin de semana)', pt: 'Licença curta (fim de semana)', de: 'Kurzurlaub (Wochenende)' },
+    fr: `Motif : [motif]. Lieu de séjour : [ville, province]. [Déplacement hors du lieu de service : oui / non.]`,
+    en: `Reason: [reason]. Location during leave: [city, province]. [Travel outside the place of duty: yes / no.]` },
+  { id: 'leaveSick', ch: '6', qro: '16.16', unit: 'cal',
+    title: { fr: 'Congé de maladie', en: 'Sick leave', es: 'Baja por enfermedad', pt: 'Licença por doença', de: 'Krankheitsurlaub' },
+    fr: `Ce congé est recommandé par [médecin militaire / clinique de la base], le [date de la consultation]. Le billet médical (CF 100 ou attestation) est joint.`,
+    en: `This leave is recommended by [medical officer / base clinic], seen on [date of visit]. The sick chit (CF 100 or medical note) is enclosed.`,
+    enclFr: 'billet médical', enclEn: 'sick chit' },
+  { id: 'leaveCompassionate', ch: '7', qro: '16.17', unit: 'cal',
+    title: { fr: 'Congé pour raisons personnelles ou de famille', en: 'Compassionate leave', es: 'Permiso por motivos familiares', pt: 'Licença por motivos familiares', de: 'Sonderurlaub aus familiären Gründen' },
+    fr: `Cette demande est motivée par une situation urgente : [décès, maladie grave d'un proche, autre motif]. Les pièces justificatives [sont jointes / seront fournies à mon retour].`,
+    en: `This request is due to an urgent situation: [death, serious illness of a family member, other reason]. Supporting documents [are enclosed / will be provided on my return].`,
+    enclFr: '[pièces justificatives]', enclEn: '[supporting documents]' },
+  { id: 'leaveFamily', ch: '9.3', qro: '16.30', unit: 'short',
+    title: { fr: 'Permission pour obligations familiales', en: 'Short leave for family-related obligations', es: 'Permiso por obligaciones familiares', pt: 'Licença por obrigações familiares', de: 'Kurzurlaub für familiäre Verpflichtungen' },
+    fr: `Motif : [rendez-vous médical d'un enfant, soins à un proche, fermeture d'école, autre obligation familiale].`,
+    en: `Reason: [child's medical appointment, care of a family member, school closure, other family obligation].` },
+  { id: 'leaveReligious', ch: '9.2', qro: '16.30', unit: 'short',
+    title: { fr: 'Permission pour observance religieuse ou spirituelle', en: 'Short leave for religious or spiritual observance', es: 'Permiso por celebración religiosa', pt: 'Licença por observância religiosa', de: 'Kurzurlaub für religiöse Feiertage' },
+    fr: `Motif : observance de [fête ou célébration], le [date].`,
+    en: `Reason: observance of [holy day or celebration] on [date].` },
+  { id: 'leaveAccumulated', ch: '4.1', qro: '16.15', unit: 'none',
+    title: { fr: 'Report de congé (congé accumulé)', en: 'Leave carry-over (accumulated leave)', es: 'Traspaso de permiso acumulado', pt: 'Transferência de licença acumulada', de: 'Übertrag von Resturlaub' },
+    fr: `Je demande le report de [nombre] jours ouvrables de congé annuel non utilisés à l'AF [AF suivante], parce que [raisons du service qui ont empêché de les prendre]. Le formulaire DND 2393 est joint.`,
+    en: `I request that [number] unused working days of annual leave be carried over to FY [next FY], because [service reasons that prevented taking them]. Form DND 2393 is enclosed.`,
+    enclFr: 'DND 2393', enclEn: 'DND 2393' },
+  { id: 'leaveCommunity', ch: '5.3', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (affaires communautaires)', en: 'Special leave (community affairs)', es: 'Permiso especial (asuntos comunitarios)', pt: 'Licença especial (assuntos comunitários)', de: 'Sonderurlaub (Gemeinwesen)' },
+    fr: `Ce congé me permettra de [fonction ou activité communautaire : élection municipale, organisme, autre] auprès de [organisme].`,
+    en: `This leave will allow me to [community role or activity: municipal election, organization, other] with [organization].` },
+  { id: 'leaveAcademic', ch: '5.4', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (poursuite des études)', en: 'Special leave (academic advancement)', es: 'Permiso especial (estudios)', pt: 'Licença especial (estudos)', de: 'Sonderurlaub (Weiterbildung)' },
+    fr: `Ce congé me permettra de [passer un examen / suivre une session] du programme [nom du programme] à [établissement]. La preuve d'inscription est jointe.`,
+    en: `This leave will allow me to [write an exam / attend a session] of [program name] at [institution]. Proof of enrolment is enclosed.`,
+    enclFr: "preuve d'inscription", enclEn: 'proof of enrolment' },
+  { id: 'leaveCourse', ch: '5.5', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (pendant un cours militaire)', en: 'Special leave (while on a military course)', es: 'Permiso especial (durante un curso militar)', pt: 'Licença especial (durante curso militar)', de: 'Sonderurlaub (während eines Lehrgangs)' },
+    fr: `Je suis stagiaire au cours [nom et numéro du cours] à [école]. Ce congé est demandé pour [raison indépendante de ma volonté], et aucun autre type de congé ne convient.`,
+    en: `I am a student on [course name and number] at [school]. This leave is requested for [reason beyond my control], and no other type of leave is appropriate.` },
+  { id: 'leaveXmas', ch: '5.9', qro: '16.20', unit: 'work',
+    title: { fr: 'Congé spécial (Noël ou jour de l\'An)', en: 'Special leave (Christmas or New Year\'s)', es: 'Permiso especial (Navidad o Año Nuevo)', pt: 'Licença especial (Natal ou Ano Novo)', de: 'Sonderurlaub (Weihnachten oder Neujahr)' },
+    fr: `Je demande les deux jours de congé spécial pour la période [de Noël / du jour de l'An], les [dates].`,
+    en: `I request the two days of special leave for the [Christmas / New Year's] period, on [dates].` },
+  { id: 'leaveRelocation', ch: '5.10', qro: '16.20', unit: 'work',
+    title: { fr: 'Congé spécial (réinstallation)', en: 'Special leave (relocation)', es: 'Permiso especial (traslado de domicilio)', pt: 'Licença especial (mudança)', de: 'Sonderurlaub (Umzug)' },
+    fr: `Ce congé est lié à mon affectation à [nouvelle unité], message d'affectation [numéro]. Éléments demandés : [administration personnelle / déménagement des articles ménagers / embarquement / débarquement].`,
+    en: `This leave is for my posting to [new unit], posting message [number]. Elements requested: [personal administration / HG&E move / embarkation / disembarkation].` },
+  { id: 'leaveIsolated', ch: '5.7', qro: '16.20', unit: 'work',
+    title: { fr: 'Congé spécial (transport – poste isolé)', en: 'Special leave (isolated post travel)', es: 'Permiso especial (viaje desde puesto aislado)', pt: 'Licença especial (viagem de posto isolado)', de: 'Sonderurlaub (Reise von abgelegenem Standort)' },
+    fr: `Je suis affecté(e) à [poste isolé, niveau] et je bénéficie de l'aide au transport en poste isolé. Le congé couvre le temps de déplacement vers [destination].`,
+    en: `I am posted to [isolated post, level] and receive the isolated post travel assistance. The leave covers travel time to [destination].` },
+  { id: 'leaveMission', ch: '5.11', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (mission)', en: 'Special leave (mission)', es: 'Permiso especial (misión)', pt: 'Licença especial (missão)', de: 'Sonderurlaub (Einsatz)' },
+    fr: `J'ai servi dans le théâtre de l'opération [nom de l'opération] du [date] au [date], soit [nombre] jours continus.`,
+    en: `I served in the theatre of Operation [name] from [date] to [date], [number] continuous days.` },
+  { id: 'leaveCourt', ch: '5.15', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (procès)', en: 'Special leave (judicial proceedings)', es: 'Permiso especial (procedimiento judicial)', pt: 'Licença especial (processo judicial)', de: 'Sonderurlaub (Gerichtsverfahren)' },
+    fr: `Je suis [assigné(e) comme témoin / convoqué(e) comme juré(e)] devant [tribunal] le [date]. L'assignation est jointe.`,
+    en: `I have been [subpoenaed as a witness / summoned for jury duty] before [court] on [date]. The summons is enclosed.`,
+    enclFr: 'assignation', enclEn: 'summons' },
+  { id: 'leaveMaternity', ch: '8.3', qro: '16.26', unit: 'cal',
+    title: { fr: 'Congé de maternité', en: 'Maternity leave', es: 'Permiso de maternidad', pt: 'Licença de maternidade', de: 'Mutterschaftsurlaub' },
+    fr: `La date prévue de l'accouchement est le [date]. Le certificat médical est joint. [Je demande aussi un congé parental à la suite de ce congé.]`,
+    en: `The expected date of delivery is [date]. The medical certificate is enclosed. [I also request parental leave following this leave.]`,
+    enclFr: 'certificat médical', enclEn: 'medical certificate' },
+  { id: 'leaveParental', ch: '8.3', qro: '16.27', unit: 'cal',
+    title: { fr: 'Congé parental', en: 'Parental leave', es: 'Permiso parental', pt: 'Licença parental', de: 'Elternurlaub' },
+    fr: `Cette demande fait suite à [la naissance / l'adoption] de [mon enfant] le [date]. [Option : standard / prolongée.] La preuve [de naissance / d'adoption] est jointe.`,
+    en: `This request follows the [birth / adoption] of [my child] on [date]. [Option: standard / extended.] Proof of [birth / adoption] is enclosed.`,
+    enclFr: '[preuve de naissance / d\'adoption]', enclEn: '[proof of birth / adoption]' },
+  { id: 'leaveLwop', ch: '8', qro: '16.25', unit: 'cal',
+    title: { fr: 'Congé sans solde ni indemnités', en: 'Leave without pay and allowances', es: 'Permiso sin sueldo', pt: 'Licença sem vencimento', de: 'Unbezahlter Urlaub' },
+    fr: `Motif : [accompagnement du conjoint, études, raisons personnelles, autre]. Je comprends les conséquences de ce congé sur ma solde, mes avantages et mes années de service.`,
+    en: `Reason: [spousal accompaniment, studies, personal reasons, other]. I understand the effects of this leave on my pay, benefits and years of service.` },
+  { id: 'leaveRetirement', ch: '10', qro: '16.18', unit: 'work',
+    title: { fr: 'Congé de fin de service', en: 'Retirement leave', es: 'Permiso de fin de servicio', pt: 'Licença de fim de serviço', de: 'Urlaub vor Dienstzeitende' },
+    fr: `Ma date de libération est le [date] (message de libération [numéro]). Le congé de fin de service comprend [nombre] jours de congé annuel, [nombre] jours de congé accumulé et [nombre] jours de congé de fin de service.`,
+    en: `My release date is [date] (release message [number]). Retirement leave comprises [number] days of annual leave, [number] days of accumulated leave and [number] days of retirement leave.` },
+  { id: 'leavePayInLieu', ch: '3.4', unit: 'none',
+    title: { fr: 'Paiement en remplacement du congé annuel', en: 'Payment in lieu of annual leave', es: 'Pago en lugar del permiso anual', pt: 'Pagamento em vez de licença anual', de: 'Auszahlung statt Jahresurlaub' },
+    fr: `Je demande le paiement de [nombre] jours de congé annuel que les exigences du service ne m'ont pas permis de prendre, parce que [raisons]. Le formulaire DND 2393 est joint.`,
+    en: `I request payment for [number] days of annual leave that service requirements did not allow me to take, because [reasons]. Form DND 2393 is enclosed.`,
+    enclFr: 'DND 2393', enclEn: 'DND 2393' },
+];
+
+/** A leave request memo for one kind of leave, citing the manual's chapter and the QR&O article. */
+function leaveTemplate(l: Leave): LetterTemplate {
+  const refsFr = [`${LPM_FR}, chap. ${l.ch}`, ...(l.qro ? [`ORFC, vol. I, art. ${l.qro}`] : []), 'DOAD 5060-0, Congés'];
+  const refsEn = [`${LPM_EN}, ch. ${l.ch}`, ...(l.qro ? [`QR&O, Vol. I, art. ${l.qro}`] : []), 'DAOD 5060-0, Leave'];
+  const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+  const whenFr = l.unit === 'none' ? `ce qui suit (${low(l.title.fr)})`
+    : l.unit === 'short' ? `une permission du [jour et date] à [heure] au [jour et date] à [heure]`
+    : `[nombre] jours ${l.unit === 'work' ? 'ouvrables' : 'civils'} de ${low(l.title.fr)} du [date de début] au [date de fin] inclusivement`;
+  const whenEn = l.unit === 'none' ? `the following (${low(l.title.en)})`
+    : l.unit === 'short' ? `short leave from [day and date] at [time] to [day and date] at [time]`
+    : `[number] ${l.unit === 'work' ? 'working' : 'calendar'} days of ${low(l.title.en)} from [start date] to [end date] inclusive`;
+  const annual = l.id === 'milLeave';
+  return {
+    id: l.id, cat: 'mil', group: 'leave',
+    title: { fr: `Demande : ${l.title.fr}`, en: `Request: ${l.title.en}`, es: `Solicitud: ${l.title.es}`, pt: `Pedido: ${l.title.pt}`, de: `Antrag: ${l.title.de}` },
+    fr: memoFr(`Demande – ${l.title.fr} – [Grade Nom], [NM]`, refsFr, `1. Conformément à la réf. A, je demande ${whenFr}.
+
+2. ${l.fr}
+
+3. Pendant ${annual || l.unit === 'short' ? 'mon absence' : 'ce congé'}, je serai joignable au [téléphone] et à l'adresse suivante : [adresse]. [Voyage à l'étranger : pays visités, avis d'intention de voyager joint.]
+
+4. Mes tâches seront assurées par [Grade Nom], qui a été informé(e) des dossiers en cours.
+
+5. Une fois la demande approuvée, je vous saurais gré de saisir le congé dans le système (formulaire CF 100, Demande/autorisation de congé des FC).`, { encl: l.enclFr }),
+    en: memoEn(`Request – ${l.title.en} – [Rank Name], [SN]`, refsEn, `1. In accordance with Ref A, I request ${whenEn}.
+
+2. ${l.en}
+
+3. During ${annual || l.unit === 'short' ? 'my absence' : 'this leave'}, I can be reached at [phone] and at the following address: [address]. [Travel abroad: countries to be visited, notification of intent to travel enclosed.]
+
+4. My duties will be covered by [Rank Name], who has been briefed on current files.
+
+5. Once approved, please record the leave in the system (form CF 100, Canadian Forces Leave Request/Authorization).`, { encl: l.enclEn }),
+  };
+}
 
 export const LETTERS: LetterTemplate[] = [
   // ---------- administrative ----------
@@ -500,52 +692,38 @@ Under [applicable access to information act], I request copies of the following 
 I would like to receive them in [electronic / paper] form at [email or postal address]. [The application fee is enclosed, if any.]`),
   },
 
-  // ---------- military ----------
+  // ---------- military (DND/CAF norms: see the note above memoFr) ----------
   {
     id: 'memo', cat: 'mil',
     title: { en: 'Memorandum', fr: 'Note de service (mémorandum)', es: 'Memorándum', pt: 'Memorando', de: 'Dienstliche Mitteilung' },
-    fr: memoFr('[Objet]', '[A. Référence / aucune]', `1. [Contexte : pourquoi cette note.]
+    fr: memoFr('[Objet]', ['[Référence : numéro de dossier, suffixe et date / publication]', '[Référence]'], `1. [Contexte : pourquoi ce mémorandum.]
 
 2. [Information ou demande principale.]
+a. [premier point;]
+b. [deuxième point.]
 
-3. [Action attendue, responsable et échéance.]`),
-    en: memoEn('[Subject]', '[A. Reference / none]', `1. [Background: why this memo.]
+3. [Action attendue, par qui et pour quand.]`),
+    en: memoEn('[Subject]', ['[Reference: file number, suffix and date / publication]', '[Reference]'], `1. [Background: why this memo.]
 
 2. [Main information or request.]
+a. [first point;]
+b. [second point.]
 
 3. [Action required, by whom and by when.]`),
   },
   {
-    id: 'milLeave', cat: 'mil',
-    title: { en: 'Leave request (military)', fr: 'Demande de congé (militaire)', es: 'Solicitud de permiso (militar)', pt: 'Pedido de licença (militar)', de: 'Urlaubsgesuch (militärisch)' },
-    fr: memoFr('Demande de congé annuel – [Grade Nom]', 'A. [Directive sur les congés]', `1. Je demande respectueusement [nombre] jours de congé [annuel / spécial] du [date de début] au [date de fin] inclusivement.
-
-2. Pendant mon absence, je serai joignable au [téléphone] et à l'adresse suivante : [adresse pendant le congé].
-
-3. Mes tâches seront assurées par [Grade Nom du remplaçant], qui a été informé(e) des dossiers en cours.
-
-4. Solde de congés actuel : [nombre] jours.`),
-    en: memoEn('Annual leave request – [Rank Name]', 'A. [Leave policy]', `1. I respectfully request [number] days of [annual / special] leave from [start date] to [end date] inclusive.
-
-2. During my absence I can be reached at [phone] and at the following address: [leave address].
-
-3. My duties will be covered by [Rank Name of replacement], who has been briefed on current files.
-
-4. Current leave balance: [number] days.`),
-  },
-  {
     id: 'posting', cat: 'mil',
     title: { en: 'Posting request', fr: 'Demande de mutation', es: 'Solicitud de traslado', pt: 'Pedido de transferência', de: 'Versetzungsgesuch' },
-    fr: memoFr('Demande de mutation – [Grade Nom]', 'A. [Directive sur les affectations]', `1. Je demande respectueusement à être muté(e) à [unité ou base souhaitée] à compter de la période d'affectation [année].
+    fr: memoFr('Demande de mutation – [Grade Nom], [NM]', ['[Instructions de la période d\'affectation active / directive applicable]', '[Préférences d\'affectation inscrites au système]'], `1. Je demande à être muté(e) à [unité ou base souhaitée] lors de la période d'affectation active [année].
 
-2. Cette demande est motivée par [motifs : familiaux, professionnels, formation, conjoint militaire].
+2. Cette demande est motivée par [motifs : familiaux, professionnels, formation, conjoint militaire, situation médicale].
 
 3. Mon expérience en [domaine] et mes qualifications [qualifications] correspondent aux besoins de [unité souhaitée].
 
-4. Je suis disponible pour une entrevue avec le gestionnaire de carrière à sa convenance.`),
-    en: memoEn('Posting request – [Rank Name]', 'A. [Posting policy]', `1. I respectfully request a posting to [desired unit or base] for the [year] posting season.
+4. Je suis disponible pour un entretien avec le gestionnaire des carrières à sa convenance.`),
+    en: memoEn('Posting request – [Rank Name], [SN]', ['[Active posting season instructions / applicable directive]', '[Posting preferences recorded in the system]'], `1. I request a posting to [desired unit or base] for the [year] active posting season.
 
-2. The request is based on [reasons: family, career, training, military spouse].
+2. The request is based on [reasons: family, career, training, military spouse, medical situation].
 
 3. My experience in [field] and my qualifications [qualifications] match the needs of [desired unit].
 
@@ -554,7 +732,7 @@ I would like to receive them in [electronic / paper] form at [email or postal ad
   {
     id: 'incident', cat: 'mil',
     title: { en: 'Incident report', fr: 'Rapport d\'incident', es: 'Informe de incidente', pt: 'Relatório de incidente', de: 'Vorfallsbericht' },
-    fr: memoFr('Rapport d\'incident – [nature de l\'incident]', 'A. [Ordre permanent applicable]', `1. Date, heure et lieu : [date], [heure], [lieu précis].
+    fr: memoFr('Rapport d\'incident – [nature de l\'incident]', ['[Ordre permanent ou instruction applicable]'], `1. Date, heure et lieu : [date], [heure], [lieu précis].
 
 2. Personnes impliquées : [grades, noms, unités].
 
@@ -564,8 +742,8 @@ I would like to receive them in [electronic / paper] form at [email or postal ad
 
 5. Mesures prises : [premiers soins, sécurisation, autorités avisées et heure].
 
-6. Recommandations : [mesures pour éviter que cela se reproduise].`),
-    en: memoEn('Incident report – [type of incident]', 'A. [Applicable standing order]', `1. Date, time and place: [date], [time], [exact location].
+6. Recommandations : [mesures pour éviter que cela se reproduise].`, { annex: '[A – Déclarations des témoins]' }),
+    en: memoEn('Incident report – [type of incident]', ['[Applicable standing order or instruction]'], `1. Date, time and place: [date], [time], [exact location].
 
 2. Persons involved: [ranks, names, units].
 
@@ -575,35 +753,35 @@ I would like to receive them in [electronic / paper] form at [email or postal ad
 
 5. Actions taken: [first aid, securing the area, authorities notified and when].
 
-6. Recommendations: [measures to prevent it happening again].`),
+6. Recommendations: [measures to prevent it happening again].`, { annex: '[A – Witness statements]' }),
   },
   {
     id: 'release', cat: 'mil',
     title: { en: 'Release / retirement request', fr: 'Demande de libération', es: 'Solicitud de baja', pt: 'Pedido de passagem à reserva', de: 'Antrag auf Entlassung' },
-    fr: memoFr('Demande de libération volontaire – [Grade Nom], [matricule]', 'A. [Directive sur les libérations]', `1. Je demande respectueusement ma libération volontaire des Forces, avec une date de libération souhaitée au [date].
+    fr: memoFr('Demande de libération volontaire – [Grade Nom], [NM]', ['ORFC, vol. I, chap. 15, Libération', '[Directive applicable sur les libérations]'], `1. Je demande ma libération volontaire des Forces armées canadiennes, à compter du [date souhaitée].
 
 2. Cette décision fait suite à [motif : retraite, nouvelle carrière, raisons familiales].
 
-3. Je souhaite bénéficier de [congé de fin de service, programme de transition, cours de préparation à la retraite].
+3. Je souhaite bénéficier de [congé de fin de service, services de transition, cours de préparation à une seconde carrière].
 
 4. Je remercie la chaîne de commandement pour le soutien reçu durant mes [nombre] années de service.`),
-    en: memoEn('Voluntary release request – [Rank Name], [service number]', 'A. [Release policy]', `1. I respectfully request a voluntary release from the Forces, with a requested release date of [date].
+    en: memoEn('Voluntary release request – [Rank Name], [SN]', ['QR&O, Vol. I, ch. 15, Release', '[Applicable release directive]'], `1. I request a voluntary release from the Canadian Armed Forces, effective [requested date].
 
 2. This decision follows [reason: retirement, new career, family reasons].
 
-3. I would like to use [retirement leave, the transition program, the second career assistance course].
+3. I would like to use [retirement leave, transition services, the second career assistance course].
 
 4. I thank the chain of command for the support I received over my [number] years of service.`),
   },
   {
     id: 'milReference', cat: 'mil',
     title: { en: 'Letter of appreciation', fr: 'Lettre d\'appréciation', es: 'Carta de reconocimiento', pt: 'Carta de louvor', de: 'Anerkennungsschreiben' },
-    fr: memoFr('Lettre d\'appréciation – [Grade Nom]', 'aucune', `1. Je tiens à souligner le travail remarquable de [Grade Nom] lors de [opération, exercice ou tâche], du [date de début] au [date de fin].
+    fr: memoFr('Lettre d\'appréciation – [Grade Nom]', [], `1. Je tiens à souligner le travail remarquable de [Grade Nom] lors de [opération, exercice ou tâche], du [date de début] au [date de fin].
 
 2. [Grade Nom] a [réalisations concrètes : responsabilités, résultats, initiative].
 
 3. Son professionnalisme et son dévouement reflètent les plus hautes traditions de [unité ou Forces]. Je lui adresse mes plus sincères félicitations.`),
-    en: memoEn('Letter of appreciation – [Rank Name]', 'none', `1. I wish to recognize the outstanding work of [Rank Name] during [operation, exercise or task], from [start date] to [end date].
+    en: memoEn('Letter of appreciation – [Rank Name]', [], `1. I wish to recognize the outstanding work of [Rank Name] during [operation, exercise or task], from [start date] to [end date].
 
 2. [Rank Name] [concrete achievements: responsibilities, results, initiative].
 
@@ -612,74 +790,85 @@ I would like to receive them in [electronic / paper] form at [email or postal ad
   {
     id: 'sitrep', cat: 'mil',
     title: { en: 'Situation report (SITREP)', fr: 'Compte rendu de situation (SITREP)', es: 'Informe de situación (SITREP)', pt: 'Relatório de situação (SITREP)', de: 'Lagebericht (SITREP)' },
-    fr: `# COMPTE RENDU DE SITUATION (SITREP) N° [numéro]
+    fr: `${MARK_FR}
 
-! De : [Grade Nom], [Unité]
-! À : [Destinataire]
-! Groupe date-heure : [GDH]
+# COMPTE RENDU DE SITUATION (SITREP) N° [numéro]
+
+! De : [Unité – poste de l'expéditeur]
+! À : [Poste du destinataire]
+! Info : [Postes pour information]
+! GDH : [JJHHMMZ MMM AA, p. ex. 141200Z DÉC 26]
 ! Période couverte : du [GDH de début] au [GDH de fin]
 
-## 1. Situation générale
-[Résumé en deux ou trois phrases.]
+Réf. : [Ordre ou SITREP précédent]
 
-## 2. Activités amies
-[Ce que l'unité a accompli.]
+1. Situation générale : [résumé en deux ou trois phrases].
 
-## 3. Activités adverses / environnement
-[Observations, menaces, météo, population.]
+2. Activités amies : [ce que l'unité a accompli].
 
-## 4. Personnel
-[Effectif, pertes, blessés, moral.]
+3. Activités adverses / environnement : [observations, menaces, météo, population].
 
-## 5. Logistique
-[Carburant, munitions, vivres, matériel, besoins.]
+4. Personnel : [effectif, pertes, blessés, moral].
 
-## 6. Intentions
-[Prochaines actions prévues.]
+5. Logistique : [carburant, munitions, vivres, matériel, besoins].
 
-## 7. Demandes au commandement
-[Soutien demandé / aucune.]
-${MIL_SIGN_FR}`,
-    en: `# SITUATION REPORT (SITREP) NO. [number]
+6. Intentions : [prochaines actions prévues].
 
-! From: [Rank Name], [Unit]
-! To: [Addressee]
-! Date-time group: [DTG]
+7. Demandes au commandement : [soutien demandé / aucune].
+${MIL_SIGN_FR}
+
+${MARK_FR}`,
+    en: `${MARK_EN}
+
+# SITUATION REPORT (SITREP) NO. [number]
+
+! From: [Unit – originator's appointment]
+! To: [Addressee's appointment]
+! Info: [Information addressees]
+! DTG: [DDHHMMZ MON YY, e.g. 141200Z DEC 26]
 ! Period covered: from [start DTG] to [end DTG]
 
-## 1. General situation
-[Two or three sentence summary.]
+Ref: [Order or previous SITREP]
 
-## 2. Own activities
-[What the unit achieved.]
+1. General situation: [two or three sentence summary].
 
-## 3. Enemy activity / environment
-[Observations, threats, weather, population.]
+2. Own activities: [what the unit achieved].
 
-## 4. Personnel
-[Strength, casualties, morale.]
+3. Enemy activity / environment: [observations, threats, weather, population].
 
-## 5. Logistics
-[Fuel, ammunition, rations, equipment, needs.]
+4. Personnel: [strength, casualties, morale].
 
-## 6. Intentions
-[Next planned actions.]
+5. Logistics: [fuel, ammunition, rations, equipment, needs].
 
-## 7. Requests to higher
-[Support requested / none.]
-${MIL_SIGN_EN}`,
+6. Intentions: [next planned actions].
+
+7. Requests to higher: [support requested / none].
+${MIL_SIGN_EN}
+
+${MARK_EN}`,
   },
   {
     id: 'order', cat: 'mil',
     title: { en: 'Five-paragraph order (SMEAC)', fr: 'Ordre en cinq paragraphes (SMEAC)', es: 'Orden de cinco párrafos', pt: 'Ordem em cinco parágrafos', de: 'Befehl in fünf Absätzen' },
-    fr: `# ORDRE D'OPÉRATION [nom de l'opération]
+    fr: `${MARK_FR}
 
-! Groupe date-heure : [GDH] · Référence carte : [carte, échelle]
-! Fuseau horaire : [fuseau]
+> Exemplaire n° [n] de [n]
+> [Unité]
+> [Lieu]
+> [GDH : JJHHMMZ MMM AA]
+
+# ORDRE D'OPÉRATION [numéro] – [nom de l'opération]
+
+Réf. : A. [Carte : série, feuille, échelle]
+B. [Ordre de l'échelon supérieur]
+
+Fuseau horaire utilisé dans l'ordre : [fuseau, p. ex. Z]
+
+Organisation pour la tâche : [sous-unités et rattachements, ou voir l'annexe A]
 
 ## 1. Situation
-a. Forces adverses : [description].
-b. Forces amies : [unités voisines, appuis].
+a. Forces ennemies : [description].
+b. Forces amies : [mission de l'échelon supérieur, unités voisines, appuis].
 c. Rattachements et détachements : [s'il y a lieu].
 
 ## 2. Mission
@@ -691,22 +880,40 @@ b. Concept de l'opération : [phases].
 c. Tâches aux sous-unités : [unité : tâche].
 d. Instructions de coordination : [horaires, mesures de contrôle].
 
-## 4. Soutien
+## 4. Soutien du service
 [Logistique, ravitaillement, soins médicaux, transport.]
 
 ## 5. Commandement et transmissions
-[Emplacement du commandant, chaîne de commandement, fréquences, mots de passe.]
+a. Commandement : [emplacement du commandant et du PC, succession au commandement].
+b. Transmissions : [fréquences, indicatifs, mots de passe, IEC].
 
 Accusé de réception : [moyen].
-${MIL_SIGN_FR}`,
-    en: `# OPERATION ORDER [operation name]
+${MIL_SIGN_FR}
 
-! Date-time group: [DTG] · Map reference: [map, scale]
-! Time zone: [time zone]
+Annexe : [A – Organisation pour la tâche]
+
+Liste de distr.
+
+${MARK_FR}`,
+    en: `${MARK_EN}
+
+> Copy no. [n] of [n] copies
+> [Unit]
+> [Location]
+> [DTG: DDHHMMZ MON YY]
+
+# OPERATION ORDER [number] – [operation name]
+
+Refs: A. [Map: series, sheet, scale]
+B. [Higher formation's order]
+
+Time zone used throughout the order: [time zone, e.g. Z]
+
+Task organization: [sub-units and attachments, or see Annex A]
 
 ## 1. Situation
 a. Enemy forces: [description].
-b. Friendly forces: [neighbouring units, support].
+b. Friendly forces: [higher formation's mission, neighbouring units, support].
 c. Attachments and detachments: [if any].
 
 ## 2. Mission
@@ -722,20 +929,27 @@ d. Coordinating instructions: [timings, control measures].
 [Logistics, resupply, medical, transport.]
 
 ## 5. Command and signal
-[Commander's location, chain of command, frequencies, passwords.]
+a. Command: [commander's and HQ location, succession of command].
+b. Signal: [frequencies, call signs, passwords, CEI].
 
 Acknowledge: [means].
-${MIL_SIGN_EN}`,
+${MIL_SIGN_EN}
+
+Annex: [A – Task organization]
+
+Distribution List
+
+${MARK_EN}`,
   },
   {
     id: 'course', cat: 'mil',
     title: { en: 'Training / course request', fr: 'Demande de cours ou de formation', es: 'Solicitud de curso', pt: 'Pedido de formação', de: 'Lehrgangsantrag' },
-    fr: memoFr('Demande de cours – [nom du cours], [Grade Nom]', 'A. [Calendrier des cours / message de sélection]', `1. Je demande respectueusement à être inscrit(e) au cours [nom et numéro du cours] prévu du [date de début] au [date de fin] à [lieu].
+    fr: memoFr('Demande de cours – [nom du cours], [Grade Nom]', ['[Calendrier des cours / message de sélection]', '[Plan d\'instruction individuelle de l\'unité]'], `1. Je demande à être inscrit(e) au cours [nom et numéro du cours] prévu du [date de début] au [date de fin] à [lieu].
 
 2. Ce cours est requis pour [qualification, promotion, poste visé] et contribuera directement à [bénéfice pour l'unité].
 
 3. Je satisfais aux préalables : [préalables]. Mon superviseur, [Grade Nom], appuie cette demande.`),
-    en: memoEn('Course request – [course name], [Rank Name]', 'A. [Course calendar / selection message]', `1. I respectfully request a seat on [course name and number], scheduled from [start date] to [end date] at [location].
+    en: memoEn('Course request – [course name], [Rank Name]', ['[Course calendar / selection message]', '[Unit individual training plan]'], `1. I request a seat on [course name and number], scheduled from [start date] to [end date] at [location].
 
 2. The course is required for [qualification, promotion, target position] and will directly benefit [the unit, how].
 
@@ -744,14 +958,16 @@ ${MIL_SIGN_EN}`,
   {
     id: 'unitThanks', cat: 'mil',
     title: { en: 'Unit thank-you letter', fr: 'Lettre de remerciement d\'unité', es: 'Carta de agradecimiento de unidad', pt: 'Carta de agradecimento da unidade', de: 'Dankschreiben der Einheit' },
-    fr: `[Insigne ou nom de l'unité]
+    fr: `# [Défense nationale – nom de l'unité]
 [Adresse de l'unité]
 
-> {date}
+[Numéro de dossier] ([suffixe])
+
+{date}
 
 [Nom du destinataire]
 [Organisme]
-[Adresse]
+[Adresse complète]
 
 ! Objet : Remerciements de [nom de l'unité]
 
@@ -761,29 +977,36 @@ Au nom de tous les membres de [nom de l'unité], je tiens à vous remercier chal
 
 Votre contribution a permis de [résultat concret]. Elle témoigne du lien précieux qui unit [la communauté / votre organisme] et nos militaires.
 
-Veuillez agréer, [Madame, Monsieur], l'expression de ma haute considération.
-${MIL_SIGN_FR}`,
-    en: `[Unit badge or name]
+Je vous prie d'agréer, [Madame, Monsieur], l'expression de mes sentiments distingués.
+${MIL_SIGN_FR}
+
+c.c. : [Nom et adresse complète]`,
+    en: `# [National Defence – unit name]
 [Unit address]
 
-> {date}
+[File number] ([suffix])
+
+{date}
 
 [Recipient's name]
 [Organization]
-[Address]
+[Full address]
 
 ! Subject: Thank you from [unit name]
 
-Dear [Mr./Ms. Last name],
+Dear [Mr./Ms. Last name]:
 
 On behalf of every member of [unit name], I want to thank you warmly for [help, welcome, support] during [event or operation].
 
-Your contribution made it possible to [concrete result]. It shows the strong bond between [the community / your organization] and our soldiers.
+Your contribution made it possible to [concrete result]. It shows the strong bond between [the community / your organization] and our military members.
 
-Yours sincerely,
-${MIL_SIGN_EN}`,
+Yours truly,
+${MIL_SIGN_EN}
+
+c.c.: [Name and full address]`,
   },
-
+  // Leave requests, one for each kind of leave in the CF Leave Policy Manual (Martin, 2026-12-14: "le plus de choix").
+  ...LEAVES.map(leaveTemplate),
   // ---------- everyday (normal) ----------
   {
     id: 'thanks', cat: 'perso',

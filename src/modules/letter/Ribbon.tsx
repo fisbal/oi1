@@ -1010,9 +1010,18 @@ function WorkDrop({ actions }: { actions: RibbonActions }) {
 function TemplateDrop({ cat, icon, actions }: { cat: LetterCat; icon: string; suite: SuiteState; actions: RibbonActions }) {
   return (
     <Drop big icon={icon} title={`letter.docs.${cat}` as MessageKey}>
-      {close => LETTERS.filter(l => l.cat === cat).map(l => (
-        <MenuItem key={l.id} label={l.title[getLanguage()]} onClick={() => { actions.docTemplate(l.id); close(); }} />
-      ))}
+      {close => {
+        const item = (l: typeof LETTERS[number]) => (
+          <MenuItem key={l.id} label={l.title[getLanguage()]} onClick={() => { actions.docTemplate(l.id); close(); }} />
+        );
+        const mine = LETTERS.filter(l => l.cat === cat);
+        const leave = mine.filter(l => l.group === 'leave');
+        return <>
+          {mine.filter(l => !l.group).map(item)}
+          {leave.length > 0 && <><hr /><span className="kicker">{t('letter.docs.leave')}</span></>}
+          {leave.map(item)}
+        </>;
+      }}
     </Drop>
   );
 }

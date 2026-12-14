@@ -1074,6 +1074,7 @@ const es: Messages = {
   'letter.docs.admin': "Administrativas",
   'letter.docs.gov': "Gobierno",
   'letter.docs.mil': "Militares",
+  'letter.docs.leave': "Solicitudes de permiso",
   'letter.docs.perso': "Personales",
   'letter.docs.cv': "Plantillas de CV",
   'letter.docs.fill': "Rellenar campos",

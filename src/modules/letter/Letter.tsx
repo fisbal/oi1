@@ -49,7 +49,7 @@ import { CslDialog } from './cslDialog';
 import { cslBibliographyJson, loadLocale, loadStyle, makeEngine, type CslStyle } from './csl';
 import { RefCheckDialog, RefModelsDialog } from './refModels';
 import { LETTERS } from './templates/letters';
-import { fieldList, fieldsIn, fillFields, isEmptyDoc, longDate, markupToDoc, selectNextField } from './templates/markup';
+import { fieldList, fieldsIn, fillFields, isEmptyDoc, longDate, markupToDoc, milDate, selectNextField } from './templates/markup';
 import { TOC_MARK, WORK_LAYOUTS, knownTitle, lookOnly, reorganizeDoc, workDoc, workMargins, workStyles, type WorkLayout } from './templates/works';
 import { modelDoc } from './templates/models';
 import { AnalysisPanel, type AnalysisHost } from './AnalysisPanel';
@@ -1157,7 +1157,7 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
     docTemplate: (id: string) => {
       const tpl = LETTERS.find(l => l.id === id) ?? CV_TEMPLATES.find(c => c.id === id);
       if (!tpl || !body) return;
-      const content = markupToDoc(tpl[docLang], longDate(docLang === 'fr' ? 'fr-CA' : 'en-CA'));
+      const content = markupToDoc(tpl[docLang], longDate(docLang === 'fr' ? 'fr-CA' : 'en-CA'), milDate(docLang));
       const replace = isEmptyDoc(body) || confirm(t('letter.docs.replaceAsk'));
       if (replace) body.commands.setContent({ type: 'doc', content });
       else body.chain().focus().insertContent(content).run();
