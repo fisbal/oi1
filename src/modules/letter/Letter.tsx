@@ -48,8 +48,8 @@ import { SourceDialog } from './sourceDialog';
 import { CslDialog } from './cslDialog';
 import { cslBibliographyJson, loadLocale, loadStyle, makeEngine, type CslStyle } from './csl';
 import { RefCheckDialog, RefModelsDialog } from './refModels';
-import { LETTERS } from './templates/letters';
-import { fieldList, fieldsIn, fillFields, isEmptyDoc, longDate, markupToDoc, selectNextField } from './templates/markup';
+import { LETTERS, letterText, type LetterRegion } from './templates/letters';
+import { fieldList, fieldsIn, fillFields, isEmptyDoc, longDate, markupToDoc, milDate, selectNextField } from './templates/markup';
 import { TOC_MARK, WORK_LAYOUTS, knownTitle, lookOnly, reorganizeDoc, workDoc, workMargins, workStyles, type WorkLayout } from './templates/works';
 import { modelDoc } from './templates/models';
 import { AnalysisPanel, type AnalysisHost } from './AnalysisPanel';
@@ -147,6 +147,8 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   const [copilotStart, setCopilotStart] = useState<{ id: string; n: number }>();
   const textMenu = useTextMenu();
   const lastPointer = useRef('mouse');
+  // Canada (Government of Canada, DND/CAF norms) by default for French and English Canada, else International.
+  const [docRegion, setDocRegion] = useState<LetterRegion>(() => (shell.storage.get('docRegion') as LetterRegion | null) || (/-CA$/i.test(navigator.language) ? 'ca' : 'world'));
   const [docLang, setDocLang] = useState<'fr' | 'en'>(() => (shell.storage.get('docLang') as 'fr' | 'en' | null) || (getLanguage() === 'fr' ? 'fr' : 'en'));
   const [outline, setOutline] = useState(() => window.innerWidth >= 1200 && shell.storage.get('outline') === '1');
   const [focusMode, setFocusMode] = useState(false);
@@ -1157,7 +1159,8 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
     docTemplate: (id: string) => {
       const tpl = LETTERS.find(l => l.id === id) ?? CV_TEMPLATES.find(c => c.id === id);
       if (!tpl || !body) return;
-      const content = markupToDoc(tpl[docLang], longDate(docLang === 'fr' ? 'fr-CA' : 'en-CA'));
+      const loc = docLang === 'fr' ? (docRegion === 'ca' ? 'fr-CA' : 'fr-FR') : (docRegion === 'ca' ? 'en-CA' : 'en-GB');
+      const content = markupToDoc('cat' in tpl && tpl.cat !== 'cv' ? letterText(tpl, docLang, docRegion) : tpl[docLang], longDate(loc), milDate(docLang));
       const replace = isEmptyDoc(body) || confirm(t('letter.docs.replaceAsk'));
       if (replace) body.commands.setContent({ type: 'doc', content });
       else body.chain().focus().insertContent(content).run();
@@ -1173,6 +1176,7 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
       shell.notify(n ? t('letter.docs.autoFilled', { n }) : t('letter.docs.inserted'));
     },
     docLang: (l: 'fr' | 'en') => { setDocLang(l); shell.storage.set('docLang', l); },
+    docRegion: (r: LetterRegion) => { setDocRegion(r); shell.storage.set('docRegion', r); },
     // "Mise en page des travaux": the page, the text and the headings follow the norm; an empty document (or one the
     // person agrees to replace) also gets the parts in order, with yellow [fields] to fill.
     workLayout: (id: string) => {
@@ -1363,7 +1367,7 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
     apps: shell.apps(), sheets: shell.tabs('class'), dictating, speaking, outline, linkedTable, themeId,
     tracking, markup, commentsOpen, analysisOpen, commentHere: !!reviewHere?.comments.length, changeHere: !!reviewHere?.change,
     changes: reviewHere?.changes ?? 0, footnoteHere: !!reviewHere?.footnote, footnotes: reviewHere?.footnotes.length ?? 0, copilot,
-    docLang, fields,
+    docLang, docRegion, fields,
   };
   const liveComments = new Set(reviewHere ? [...commentRanges(body.state.doc).keys()] : []);
   const openComments = comments.filter(c => liveComments.has(c.id) && !c.resolved).length;

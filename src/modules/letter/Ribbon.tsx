@@ -24,7 +24,7 @@ import { CALLOUTS, CALLOUT_KINDS, CLEAN_UPS, TABLE_STYLES, applyTableStyle, type
 import { LETTER_PARTS, type LetterPart } from './templates/parts';
 import { SPACING, THEMES, type SpacingId, type Theme } from './themes';
 import { CASE_MODES, PASTE_KINDS, changeCase, type PasteKind } from './textTools';
-import { LETTERS, type LetterCat } from './templates/letters';
+import { LETTERS, type LetterCat, type LetterRegion } from './templates/letters';
 import { CV_TEMPLATES } from './templates/cv';
 import {
   BIBLIOGRAPHY_TITLES, CAPTION_LABELS, CITATION_STYLES, CITATION_STYLE_IDS, REF_FORMS,
@@ -130,6 +130,7 @@ export interface RibbonActions {
   /** A school or university norm: the whole work takes shape (see templates/works.ts). */
   workLayout: (id: string) => void;
   docLang: (lang: 'fr' | 'en') => void;
+  docRegion: (region: LetterRegion) => void;
   fillFields: () => void;
   nextField: () => void;
   profile: () => void;
@@ -156,6 +157,7 @@ export interface SuiteState {
   footnotes: number;
   copilot: boolean;
   docLang: 'fr' | 'en';
+  docRegion: LetterRegion;
   fields: number;
 }
 
@@ -931,6 +933,12 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
               <Btn icon="language" title="English" label="English" help="tuto.templateLang" text active={suite.docLang === 'en'} onClick={() => actions.docLang('en')} />
             </div>
           </Group>
+          <Group label="letter.group.docNorm">
+            <div className="stack">
+              <Btn icon="flag" title="Canada" label="Canada" help="tuto.templateNorm" text active={suite.docRegion === 'ca'} onClick={() => actions.docRegion('ca')} />
+              <Btn icon="language" title="letter.docs.normWorld" help="tuto.templateNorm" text active={suite.docRegion === 'world'} onClick={() => actions.docRegion('world')} />
+            </div>
+          </Group>
         </>}
 
         {shownTab === 'convert' && convertPanel}
@@ -1010,9 +1018,18 @@ function WorkDrop({ actions }: { actions: RibbonActions }) {
 function TemplateDrop({ cat, icon, actions }: { cat: LetterCat; icon: string; suite: SuiteState; actions: RibbonActions }) {
   return (
     <Drop big icon={icon} title={`letter.docs.${cat}` as MessageKey}>
-      {close => LETTERS.filter(l => l.cat === cat).map(l => (
-        <MenuItem key={l.id} label={l.title[getLanguage()]} onClick={() => { actions.docTemplate(l.id); close(); }} />
-      ))}
+      {close => {
+        const item = (l: typeof LETTERS[number]) => (
+          <MenuItem key={l.id} label={l.title[getLanguage()]} onClick={() => { actions.docTemplate(l.id); close(); }} />
+        );
+        const mine = LETTERS.filter(l => l.cat === cat);
+        const leave = mine.filter(l => l.group === 'leave');
+        return <>
+          {mine.filter(l => !l.group).map(item)}
+          {leave.length > 0 && <><hr /><span className="kicker">{t('letter.docs.leave')}</span></>}
+          {leave.map(item)}
+        </>;
+      }}
     </Drop>
   );
 }

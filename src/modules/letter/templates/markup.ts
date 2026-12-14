@@ -18,12 +18,23 @@ export function longDate(lang: string, d = new Date()) {
   return d.toLocaleDateString(lang, { dateStyle: 'long' });
 }
 
+const MIL_MONTHS: Record<'fr' | 'en', string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  fr: ['jan', 'fév', 'mar', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'],
+};
+/** Today's date as DND/CAF memos write it (A-AD-121-C01/FP-000): day, abbreviated month, two-digit year,
+ *  no leading zero and never the month as a number: "14 Dec 26", "14 déc 26". */
+export function milDate(lang: string, d = new Date()) {
+  const m = MIL_MONTHS[lang.startsWith('fr') ? 'fr' : 'en'][d.getMonth()];
+  return `${d.getDate()} ${m} ${String(d.getFullYear() % 100).padStart(2, '0')}`;
+}
+
 /** A line's text with its fields highlighted and {date} filled in. */
-function inline(text: string, date: string, bold = false): JSONContent[] {
+function inline(text: string, date: string, bold = false, mdate = date): JSONContent[] {
   const out: JSONContent[] = [];
   const marks = bold ? [{ type: 'bold' }] : [];
   let at = 0;
-  const s = text.replace(/\{date\}/g, date);
+  const s = text.replace(/\{date\}/g, date).replace(/\{mdate\}/g, mdate);
   for (const m of s.matchAll(FIELD)) {
     if (m.index > at) out.push({ type: 'text', text: s.slice(at, m.index), ...(bold ? { marks } : {}) });
     out.push({ type: 'text', text: m[0], marks: [...marks, { type: 'highlight', attrs: { color: FIELD_COLOR } }] });
@@ -34,12 +45,12 @@ function inline(text: string, date: string, bold = false): JSONContent[] {
 }
 
 /** The document content for a template, ready for `setContent` or `insertContent`. */
-export function markupToDoc(src: string, date: string): JSONContent[] {
+export function markupToDoc(src: string, date: string, mdate = date): JSONContent[] {
   const out: JSONContent[] = [];
   let bullets: JSONContent | null = null;
   let signature = false;
   const para = (text: string, attrs: Record<string, unknown> = {}, bold = false): JSONContent => {
-    const content = inline(text, date, bold);
+    const content = inline(text, date, bold, mdate);
     return { type: 'paragraph', attrs: { spaceAfter: 0, ...attrs }, ...(content.length ? { content } : {}) };
   };
   for (const raw of src.split('\n')) {
@@ -54,8 +65,8 @@ export function markupToDoc(src: string, date: string): JSONContent[] {
     if (signature) {
       signature = false;
       out.push(para(line, { borders: { top: { w: 0.75, color: '#7F7F7F', space: 1 } }, indentRight: 260 }));
-    } else if (line.startsWith('## ')) out.push({ type: 'heading', attrs: { level: 2 }, content: inline(line.slice(3), date) });
-    else if (line.startsWith('# ')) out.push({ type: 'heading', attrs: { level: 1 }, content: inline(line.slice(2), date) });
+    } else if (line.startsWith('## ')) out.push({ type: 'heading', attrs: { level: 2 }, content: inline(line.slice(3), date, false, mdate) });
+    else if (line.startsWith('# ')) out.push({ type: 'heading', attrs: { level: 1 }, content: inline(line.slice(2), date, false, mdate) });
     else if (line.startsWith('~ ')) out.push(para(line.slice(2), { styleId: 'subtitle', textAlign: 'left' }));
     else if (line.startsWith('! ')) out.push(para(line.slice(2), {}, true));
     else if (line.startsWith('> ')) out.push(para(line.slice(2), { textAlign: 'right' }));

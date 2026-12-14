@@ -249,3 +249,17 @@ Generated with `npx license-checker-rseidelsohn --production`. Run it again afte
 - Citation Style Language styles and locales (citationstyles.org, github.com/citation-style-language/styles and /locales): CC BY-SA 3.0. Downloaded when a person picks a CSL style in In 1 Letter, kept on their device, not changed.
 - Crossref, Open Library and Google Books answer DOI and ISBN look-ups (only the identifier is sent).
 - The shield's daily list of dangerous sites (https://fisbal.github.io/oi1/shield/) is built from HaGeZi's Threat Intelligence Feeds (github.com/hagezi/dns-blocklists, GPL-3.0), Phishing.Database (MIT) and the Block List Project (Unlicense). Only SHA-256 fingerprints of the site names are published; the lists are not shipped inside the app.
+
+## Norms followed by In 1 Letter's ready letters (Doc adm/Mil tab)
+
+The templates follow the layouts of these official publications. No text is copied from them, except the
+statutory wording of the solemn declaration (Canada Evidence Act, s. 41), which the Reproduction of Federal Law
+Order allows anyone to reproduce.
+
+- Department of National Defence, A-AD-121-C01/FP-000, Staff and Writing Procedures for DND and the CF
+  (CFP 121): memoranda, letters, security markings, references, signature blocks, distribution lists.
+- DND, A-PP-005-LVE/AG-001, Canadian Forces Leave Policy Manual (1 April 2025); QR&O Vol. I ch. 16; DAOD 5060-0, Leave.
+- DND, B-GL-331-002/FP-001, Staff Duties for Land Operations (SITREP, operation order, DTG).
+- Translation Bureau, Language Portal of Canada: Writing Tips Plus (business letters) and Clés de la rédaction.
+- Office québécois de la langue française, Banque de dépannage linguistique (la lettre).
+- Canadian Heritage, Styles of address / Formules épistolaires.
