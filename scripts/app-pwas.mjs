@@ -39,7 +39,9 @@ export function fileHandlers(app) {
     const type = MIME[ext] ?? `application/x-oi1-${ext.slice(1)}`;
     (accept[type] ??= []).push(ext);
   }
-  return Object.keys(accept).length ? [{ action: './', accept }] : [];
+  // icons: the file-type icon Windows shows on these files (scripts/file-icons.mjs; Martin 2026-12-14 "icone est tout petit").
+  const icons = [256, 512, 48].map(px => ({ src: `file-${px}.png`, sizes: `${px}x${px}`, type: 'image/png' }));
+  return Object.keys(accept).length ? [{ action: './', accept, icons }] : [];
 }
 
 export function appManifest(app, main) {
@@ -83,8 +85,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const app of apps) {
     const dir = join(dist, 'apps', app.id);
     mkdirSync(dir, { recursive: true });
-    for (const icon of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'])
-      if (!existsSync(join(dir, icon))) throw new Error(`missing public/apps/${app.id}/${icon}: run node scripts/app-icons.mjs`);
+    for (const icon of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', ...(fileHandlers(app).length ? ['file-48.png', 'file-256.png', 'file-512.png'] : [])])
+      if (!existsSync(join(dir, icon))) throw new Error(`missing public/apps/${app.id}/${icon}: run node scripts/app-icons.mjs (file-*.png: scripts/file-icons.mjs)`);
     writeFileSync(join(dir, 'index.html'), appPage(html, app));
     writeFileSync(join(dir, 'manifest.webmanifest'), JSON.stringify(appManifest(app, main), null, 2) + '\n');
   }
