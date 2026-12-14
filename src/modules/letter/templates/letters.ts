@@ -185,6 +185,8 @@ interface Leave {
   fr: string; en: string;
   /** Enclosures the request needs, if any. */
   enclFr?: string; enclEn?: string;
+  /** The form the manual asks for (2.1, 4.1.04, 8.1.05): CF 100 unless said otherwise. */
+  form?: string;
 }
 
 const LEAVES: Leave[] = [
@@ -214,11 +216,11 @@ const LEAVES: Leave[] = [
     title: { fr: 'Permission pour observance religieuse ou spirituelle', en: 'Short leave for religious or spiritual observance', es: 'Permiso por celebración religiosa', pt: 'Licença por observância religiosa', de: 'Kurzurlaub für religiöse Feiertage' },
     fr: `Motif : observance de [fête ou célébration], le [date].`,
     en: `Reason: observance of [holy day or celebration] on [date].` },
-  { id: 'leaveAccumulated', ch: '4.1', qro: '16.15', unit: 'none',
+  { id: 'leaveAccumulated', ch: '4.1', qro: '16.15', unit: 'none', form: 'DND 2393',
     title: { fr: 'Report de congé (congé accumulé)', en: 'Leave carry-over (accumulated leave)', es: 'Traspaso de permiso acumulado', pt: 'Transferência de licença acumulada', de: 'Übertrag von Resturlaub' },
-    fr: `Je demande le report de [nombre] jours ouvrables de congé annuel non utilisés à l'AF [AF suivante], parce que [raisons du service qui ont empêché de les prendre]. Le formulaire DND 2393 est joint.`,
-    en: `I request that [number] unused working days of annual leave be carried over to FY [next FY], because [service reasons that prevented taking them]. Form DND 2393 is enclosed.`,
-    enclFr: 'DND 2393', enclEn: 'DND 2393' },
+    fr: `Je demande le report de [nombre] jours ouvrables de congé annuel non utilisés à l'AF [AF suivante], parce que [raisons du service qui ont empêché de les prendre].`,
+    en: `I request that [number] unused working days of annual leave be carried over to FY [next FY], because [service reasons that prevented taking them].`,
+  },
   { id: 'leaveCommunity', ch: '5.3', qro: '16.20', unit: 'cal',
     title: { fr: 'Congé spécial (affaires communautaires)', en: 'Special leave (community affairs)', es: 'Permiso especial (asuntos comunitarios)', pt: 'Licença especial (assuntos comunitários)', de: 'Sonderurlaub (Gemeinwesen)' },
     fr: `Ce congé me permettra de [fonction ou activité communautaire : élection municipale, organisme, autre] auprès de [organisme].`,
@@ -253,17 +255,17 @@ const LEAVES: Leave[] = [
     fr: `Je suis [assigné(e) comme témoin / convoqué(e) comme juré(e)] devant [tribunal] le [date]. L'assignation est jointe.`,
     en: `I have been [subpoenaed as a witness / summoned for jury duty] before [court] on [date]. The summons is enclosed.`,
     enclFr: 'assignation', enclEn: 'summons' },
-  { id: 'leaveMaternity', ch: '8.3', qro: '16.26', unit: 'cal',
+  { id: 'leaveMaternity', ch: '8.3', qro: '16.26', unit: 'cal', form: 'DND 2268',
     title: { fr: 'Congé de maternité', en: 'Maternity leave', es: 'Permiso de maternidad', pt: 'Licença de maternidade', de: 'Mutterschaftsurlaub' },
     fr: `La date prévue de l'accouchement est le [date]. Le certificat médical est joint. [Je demande aussi un congé parental à la suite de ce congé.]`,
     en: `The expected date of delivery is [date]. The medical certificate is enclosed. [I also request parental leave following this leave.]`,
     enclFr: 'certificat médical', enclEn: 'medical certificate' },
-  { id: 'leaveParental', ch: '8.3', qro: '16.27', unit: 'cal',
+  { id: 'leaveParental', ch: '8.3', qro: '16.27', unit: 'cal', form: 'DND 2268',
     title: { fr: 'Congé parental', en: 'Parental leave', es: 'Permiso parental', pt: 'Licença parental', de: 'Elternurlaub' },
     fr: `Cette demande fait suite à [la naissance / l'adoption] de [mon enfant] le [date]. [Option : standard / prolongée.] La preuve [de naissance / d'adoption] est jointe.`,
     en: `This request follows the [birth / adoption] of [my child] on [date]. [Option: standard / extended.] Proof of [birth / adoption] is enclosed.`,
     enclFr: '[preuve de naissance / d\'adoption]', enclEn: '[proof of birth / adoption]' },
-  { id: 'leaveLwop', ch: '8', qro: '16.25', unit: 'cal',
+  { id: 'leaveLwop', ch: '8.1', qro: '16.25', unit: 'cal', form: 'DND 6029',
     title: { fr: 'Congé sans solde ni indemnités', en: 'Leave without pay and allowances', es: 'Permiso sin sueldo', pt: 'Licença sem vencimento', de: 'Unbezahlter Urlaub' },
     fr: `Motif : [accompagnement du conjoint, études, raisons personnelles, autre]. Je comprends les conséquences de ce congé sur ma solde, mes avantages et mes années de service.`,
     en: `Reason: [spousal accompaniment, studies, personal reasons, other]. I understand the effects of this leave on my pay, benefits and years of service.` },
@@ -271,46 +273,147 @@ const LEAVES: Leave[] = [
     title: { fr: 'Congé de fin de service', en: 'Retirement leave', es: 'Permiso de fin de servicio', pt: 'Licença de fim de serviço', de: 'Urlaub vor Dienstzeitende' },
     fr: `Ma date de libération est le [date] (message de libération [numéro]). Le congé de fin de service comprend [nombre] jours de congé annuel, [nombre] jours de congé accumulé et [nombre] jours de congé de fin de service.`,
     en: `My release date is [date] (release message [number]). Retirement leave comprises [number] days of annual leave, [number] days of accumulated leave and [number] days of retirement leave.` },
-  { id: 'leavePayInLieu', ch: '3.4', unit: 'none',
+  { id: 'leavePayInLieu', ch: '3.4', unit: 'none', form: 'DND 2393',
     title: { fr: 'Paiement en remplacement du congé annuel', en: 'Payment in lieu of annual leave', es: 'Pago en lugar del permiso anual', pt: 'Pagamento em vez de licença anual', de: 'Auszahlung statt Jahresurlaub' },
-    fr: `Je demande le paiement de [nombre] jours de congé annuel que les exigences du service ne m'ont pas permis de prendre, parce que [raisons]. Le formulaire DND 2393 est joint.`,
-    en: `I request payment for [number] days of annual leave that service requirements did not allow me to take, because [reasons]. Form DND 2393 is enclosed.`,
-    enclFr: 'DND 2393', enclEn: 'DND 2393' },
+    fr: `Je demande le paiement de [nombre] jours de congé annuel que les exigences du service ne m'ont pas permis de prendre, parce que [raisons].`,
+    en: `I request payment for [number] days of annual leave that service requirements did not allow me to take, because [reasons].`,
+  },
+  { id: 'leaveEducation', ch: '5.6', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (études)', en: 'Special leave (education)', es: 'Permiso especial (formación a cargo del servicio)', pt: 'Licença especial (formação pelo serviço)', de: 'Sonderurlaub (Ausbildung auf Staatskosten)' },
+    fr: `Je suis inscrit(e) au programme [nom du programme] à [établissement] aux frais de l'État. Tous mes congés annuels et accumulés ont déjà été accordés.`,
+    en: `I am enrolled in [program name] at [institution] at public expense. All my annual and accumulated leave has already been granted.` },
+  { id: 'leaveAlert', ch: '5.8', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (SFC Alert)', en: 'Special leave (CFS Alert)', es: 'Permiso especial (CFS Alert)', pt: 'Licença especial (CFS Alert)', de: 'Sonderurlaub (CFS Alert)' },
+    fr: `J'ai servi à la SFC Alert du [date] au [date], soit [nombre] jours consécutifs.`,
+    en: `I served at CFS Alert from [date] to [date], [number] consecutive days.` },
+  { id: 'leaveInLieuMission', ch: '5.12', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (tenant lieu de congé de mission)', en: 'Special leave (in lieu of mission leave)', es: 'Permiso especial (en lugar del permiso de misión)', pt: 'Licença especial (em vez de licença de missão)', de: 'Sonderurlaub (anstelle von Einsatzurlaub)' },
+    fr: `Les exigences opérationnelles de l'opération [nom] ne m'ont pas permis de prendre [nombre] jours de congé de mission, du [date] au [date]. Je demande leur conversion selon la référence A.`,
+    en: `Operational requirements of Operation [name] did not allow me to take [number] days of mission leave, from [date] to [date]. I request their conversion under Reference A.` },
+  { id: 'leaveMissionTravel', ch: '5.13', qro: '16.20', unit: 'cal',
+    title: { fr: 'Congé spécial (transport – mission)', en: 'Special leave (mission travel)', es: 'Permiso especial (viaje de misión)', pt: 'Licença especial (viagem de missão)', de: 'Sonderurlaub (Einsatzreise)' },
+    fr: `Ce congé couvre le temps de déplacement entre le théâtre de l'opération [nom] et [destination du congé de mission].`,
+    en: `This leave covers travel time between the theatre of Operation [name] and [mission leave destination].` },
+  { id: 'leavePregnancyLoss', ch: '7.2', qro: '16.17', unit: 'cal',
+    title: { fr: 'Congé pour raisons familiales (perte d\'une grossesse ou d\'une adoption)', en: 'Compassionate leave (pregnancy or adoption loss)', es: 'Permiso por pérdida de embarazo o adopción', pt: 'Licença por perda de gravidez ou adoção', de: 'Sonderurlaub (Verlust einer Schwangerschaft oder Adoption)' },
+    fr: `Cette demande fait suite à [la perte d'une grossesse / la perte d'une adoption] survenue le [date]. Les pièces justificatives [sont jointes / seront fournies à mon retour].`,
+    en: `This request follows [a pregnancy loss / an adoption loss] on [date]. Supporting documents [are enclosed / will be provided on my return].` },
+  { id: 'leaveFamilyViolence', ch: '7.3', qro: '16.17', unit: 'cal',
+    title: { fr: 'Congé pour raisons familiales (victime de violence familiale)', en: 'Compassionate leave (victim of family violence)', es: 'Permiso por violencia familiar', pt: 'Licença por violência familiar', de: 'Sonderurlaub (Opfer häuslicher Gewalt)' },
+    fr: `Ce congé m'est nécessaire pour [obtenir des soins, des services d'aide aux victimes, un logement sûr, des conseils juridiques, me présenter au tribunal]. Je souhaite que cette demande reste confidentielle.`,
+    en: `I need this leave to [seek medical care, victim services, safe housing, legal advice, attend court]. I ask that this request be kept confidential.` },
+  { id: 'leaveCrimeVictim', ch: '7.4', qro: '16.17', unit: 'cal',
+    title: { fr: 'Congé pour raisons familiales (parent d\'un jeune victime d\'un crime)', en: 'Compassionate leave (parent of a young victim of crime)', es: 'Permiso por hijo víctima de un delito', pt: 'Licença por filho vítima de crime', de: 'Sonderurlaub (Kind Opfer einer Straftat)' },
+    fr: `Mon enfant, [prénom], a été victime d'un crime le [date]. Ce congé me permettra de l'accompagner et de répondre aux démarches nécessaires.`,
+    en: `My child, [first name], was the victim of a crime on [date]. This leave will allow me to support them and attend to the necessary steps.` },
+  { id: 'leaveSpousal', ch: '8.4', qro: '16.25', unit: 'cal', form: 'DND 6029',
+    title: { fr: 'Congé sans solde (accompagnement du conjoint)', en: 'LWOP (spousal accompaniment)', es: 'Permiso sin sueldo (acompañar al cónyuge)', pt: 'Licença sem vencimento (acompanhar o cônjuge)', de: 'Unbezahlter Urlaub (Begleitung des Ehepartners)' },
+    fr: `Mon conjoint, [Grade Nom], [NM], est affecté à [lieu] à compter du [date]. Je demande ce congé pour l'accompagner pendant cette affectation.`,
+    en: `My spouse, [Rank Name], [SN], is posted to [location] effective [date]. I request this leave to accompany them during this posting.` },
+  { id: 'leaveLwopTraining', ch: '8.6', qro: '16.25', unit: 'cal', form: 'DND 6029',
+    title: { fr: 'Congé sans solde (formation ou raisons personnelles)', en: 'LWOP (training or personal reasons)', es: 'Permiso sin sueldo (formación o motivos personales)', pt: 'Licença sem vencimento (formação ou motivos pessoais)', de: 'Unbezahlter Urlaub (Ausbildung oder persönliche Gründe)' },
+    fr: `Ce congé me permettra de [suivre une formation à temps plein à (établissement) / motif personnel]. Je comprends les conséquences de ce congé sur ma solde, mes avantages et mes années de service.`,
+    en: `This leave will allow me to [attend full-time training at (institution) / personal reason]. I understand the effects of this leave on my pay, benefits and years of service.` },
+  { id: 'leavePayAccumulated', ch: '4.2', unit: 'none', form: 'DND 2393',
+    title: { fr: 'Paiement en remplacement du congé accumulé', en: 'Payment in lieu of accumulated leave', es: 'Pago en lugar del permiso acumulado', pt: 'Pagamento em vez de licença acumulada', de: 'Auszahlung statt Resturlaub' },
+    fr: `Je demande le paiement de [nombre] jours de congé accumulé, parce que [motif : libération, exigences du service].`,
+    en: `I request payment for [number] days of accumulated leave, because [reason: release, service requirements].` },
 ];
 
 /** A leave request memo for one kind of leave, citing the manual's chapter and the QR&O article. */
 function leaveTemplate(l: Leave): LetterTemplate {
+  const form = l.form ?? 'CF 100';
   const refsFr = [`${LPM_FR}, chap. ${l.ch}`, ...(l.qro ? [`ORFC, vol. I, art. ${l.qro}`] : []), 'DOAD 5060-0, Congés'];
   const refsEn = [`${LPM_EN}, ch. ${l.ch}`, ...(l.qro ? [`QR&O, Vol. I, art. ${l.qro}`] : []), 'DAOD 5060-0, Leave'];
+  const lettered = (r: string[]) => r.map((x, i) => `${'ABCD'[i]}. ${x}`).join('\n');
   const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
   const whenFr = l.unit === 'none' ? `ce qui suit (${low(l.title.fr)})`
     : l.unit === 'short' ? `une permission du [jour et date] à [heure] au [jour et date] à [heure]`
-    : `[nombre] jours ${l.unit === 'work' ? 'ouvrables' : 'civils'} de ${low(l.title.fr)} du [date de début] au [date de fin] inclusivement`;
+    : `${/^Congé/.test(l.title.fr) ? `un ${low(l.title.fr)}` : `un congé (${low(l.title.fr)})`} de [nombre] jours ${l.unit === 'work' ? 'ouvrables' : 'civils'}, soit du [date de début] au [date de fin] inclusivement`;
   const whenEn = l.unit === 'none' ? `the following (${low(l.title.en)})`
     : l.unit === 'short' ? `short leave from [day and date] at [time] to [day and date] at [time]`
-    : `[number] ${l.unit === 'work' ? 'working' : 'calendar'} days of ${low(l.title.en)} from [start date] to [end date] inclusive`;
-  const annual = l.id === 'milLeave';
+    : `${low(l.title.en)} for [number] ${l.unit === 'work' ? 'working' : 'calendar'} days, from [start date] to [end date] inclusive`;
+  const pjFr = `P. j. : Formulaire ${form}${l.enclFr ? `, ${l.enclFr}` : ''}`;
+  const pjEn = `Encl: Form ${form}${l.enclEn ? `, ${l.enclEn}` : ''}`;
+  // The layout of a CAF leave request memo (Martin's model, 2026-12-14; A-AD-121-C01/FP-000): file 5060 (DAOD
+  // 5060, Leave), headed paragraphs (reason, continuity of operations, emergency contact), the form enclosed.
   return {
     id: l.id, cat: 'mil', group: 'leave',
     title: { fr: `Demande : ${l.title.fr}`, en: `Request: ${l.title.en}`, es: `Solicitud: ${l.title.es}`, pt: `Pedido: ${l.title.pt}`, de: `Antrag: ${l.title.de}` },
-    fr: memoFr(`Demande – ${l.title.fr} – [Grade Nom], [NM]`, refsFr, `1. Conformément à la réf. A, je demande ${whenFr}.
+    fr: `${MARK_FR}
 
-2. ${l.fr}
+5060-1 ([section ou poste])
+{mdate}
 
-3. Pendant ${annual || l.unit === 'short' ? 'mon absence' : 'ce congé'}, je serai joignable au [téléphone] et à l'adresse suivante : [adresse]. [Voyage à l'étranger : pays visités, avis d'intention de voyager joint.]
+[Cmdt] (par la chaîne de commandement)
 
-4. Mes tâches seront assurées par [Grade Nom], qui a été informé(e) des dossiers en cours.
+! DEMANDE DE CONGÉ – ${caps(l.title.fr)} – [Grade, initiales, nom, NM]
 
-5. Une fois la demande approuvée, je vous saurais gré de saisir le congé dans le système (formulaire CF 100, Demande/autorisation de congé des FC).`, { encl: l.enclFr }),
-    en: memoEn(`Request – ${l.title.en} – [Rank Name], [SN]`, refsEn, `1. In accordance with Ref A, I request ${whenEn}.
+Réf. : ${lettered(refsFr)}
 
-2. ${l.en}
+1. Conformément à la référence A, je demande ${whenFr}.
 
-3. During ${annual || l.unit === 'short' ? 'my absence' : 'this leave'}, I can be reached at [phone] and at the following address: [address]. [Travel abroad: countries to be visited, notification of intent to travel enclosed.]
+2. Motif de la demande. ${l.fr}
 
-4. My duties will be covered by [Rank Name], who has been briefed on current files.
+3. Continuité des opérations. Durant mon absence, mes responsabilités courantes et mes dossiers en cours seront pris en charge par [Grade et nom du remplaçant]. Je me suis assuré(e) que les tâches urgentes seront terminées avant mon départ.
 
-5. Once approved, please record the leave in the system (form CF 100, Canadian Forces Leave Request/Authorization).`, { encl: l.enclEn }),
+4. Coordonnées en cas d'urgence. Pendant la période visée, je serai joignable :
+- Adresse : [adresse complète durant le congé]
+- Téléphone : [numéro de téléphone]
+- Courriel : [adresse courriel personnelle]
+[Voyage à l'étranger : pays visités; avis d'intention de voyager joint.]
+
+5. Le formulaire ${form} dûment rempli est joint pour approbation. Je demeure disponible pour fournir tout renseignement complémentaire.
+${MIL_SIGN_FR}
+
+${pjFr}
+
+Liste de distr.
+
+Exécution
+[Cmdt]
+
+Information
+[Superviseur immédiat]
+
+${MARK_FR}`,
+    en: `${MARK_EN}
+
+5060-1 ([section or appointment])
+{mdate}
+
+[CO] (through the chain of command)
+
+! LEAVE REQUEST – ${caps(l.title.en)} – [Rank, initials, name, SN]
+
+Refs: ${lettered(refsEn)}
+
+1. In accordance with Reference A, I request ${whenEn}.
+
+2. Reason for the request. ${l.en}
+
+3. Continuity of operations. During my absence, my routine duties and current files will be handled by [Rank and name of replacement]. I have made sure that urgent tasks will be completed before I leave.
+
+4. Emergency contact. During this period I can be reached at:
+- Address: [full address during leave]
+- Phone: [phone number]
+- Email: [personal email address]
+[Travel abroad: countries to be visited; notification of intent to travel enclosed.]
+
+5. The completed form ${form} is enclosed for approval. I remain available to provide any further information.
+${MIL_SIGN_EN}
+
+${pjEn}
+
+Distribution List
+
+Action
+[CO]
+
+Information
+[Immediate supervisor]
+
+${MARK_EN}`,
   };
 }
 
@@ -1153,6 +1256,166 @@ ${MIL_SIGN_EN}
 
 c.c.: [Name and full address]`,
   },
+  {
+    // The official DND grievance template (canada.ca, "Modèle de grief", NDA s. 29, QR&O ch. 7), in memo form.
+    id: 'grievance', cat: 'mil',
+    title: { en: 'Grievance (request for redress)', fr: 'Grief (demande de redressement)', es: 'Queja formal (solicitud de reparación)', pt: 'Queixa (pedido de reparação)', de: 'Beschwerde (Antrag auf Abhilfe)' },
+    fr: `PROTÉGÉ B (une fois rempli)
+
+5080-1 ([NM du militaire])
+{mdate}
+
+Commandant
+
+! DEMANDE DE REDRESSEMENT DE GRIEF – [OBJET] – [NM], [GRADE], [INITIALES], [NOM]
+
+Réf. : A. Loi sur la défense nationale, art. 29
+B. ORFC, vol. I, chap. 7
+C. [Référence propre au grief : politique, DOAD, ordre, message]
+
+1. Je soussigné(e), [grade, initiales, nom, NM], présente ce mémorandum à titre de demande de redressement de grief en vertu de la référence A.
+
+2. Question. [Décision, acte ou omission contesté, sa date, et la façon dont il me lèse.]
+
+3. Renseignements à l'appui. [Preuves, politiques, documents ou témoignages, s'il y a lieu.]
+
+4. Redressement demandé. [Les mesures qui régleraient ce grief.]
+${MIL_SIGN_FR}
+
+Pièce(s) jointe(s) : [s'il y a lieu]
+
+## Points importants
+- Le grief doit être signé par le militaire qui le dépose (ORFC 7.04).
+- Un grief peut porter sur plus d'une question : décrire et documenter chacune séparément.
+- Le grief peut être tapé ou écrit à la main, de façon lisible.
+- Déposé après le délai de trois mois, il doit expliquer la raison du retard.
+
+PROTÉGÉ B (une fois rempli)`,
+    en: `PROTECTED B (when completed)
+
+5080-1 ([member's SN])
+{mdate}
+
+Commanding Officer
+
+! REQUEST FOR REDRESS OF GRIEVANCE – [SUBJECT] – [SN], [RANK], [INITIALS], [NAME]
+
+Refs: A. National Defence Act, s. 29
+B. QR&O, Vol. I, ch. 7
+C. [Reference specific to the grievance: policy, DAOD, order, message]
+
+1. I, [rank, initials, name, SN], submit this memorandum as a request for redress of grievance under Reference A.
+
+2. Issue. [Decision, act or omission being grieved, its date, and how it harms me.]
+
+3. Supporting information. [Evidence, policies, documents or statements, if any.]
+
+4. Redress sought. [The measures that would resolve this grievance.]
+${MIL_SIGN_EN}
+
+Encl: [if any]
+
+## Important points
+- The grievance must be signed by the member submitting it (QR&O 7.04).
+- A grievance may cover more than one issue: describe and document each one separately.
+- It may be typed or handwritten, legibly.
+- If submitted after the three-month time limit, it must explain the reason for the delay.
+
+PROTECTED B (when completed)`,
+  },
+  {
+    // DND Reservist Assistance Program letters to employers (canada.ca): written request with start and end dates,
+    // reason, and the skills it brings to the job; ideally more than one month's notice.
+    id: 'reservistLeave', cat: 'mil',
+    title: { en: 'Reservist: military leave request to employer', fr: 'Réserviste : demande de congé à l\'employeur', es: 'Reservista: permiso militar al empleador', pt: 'Reservista: pedido de licença ao empregador', de: 'Reservist: Freistellungsantrag beim Arbeitgeber' },
+    fr: fr(TO_FR, 'Demande de congé pour service militaire du [date de début] au [date de fin]', `[Madame, Monsieur],
+
+À titre de membre de la Force de réserve au sein de [nom de l'unité], je vous demande un congé pour service militaire du [date de début] au [date de fin] inclusivement, afin de [suivre le cours (nom) / participer à l'exercice (nom) / participer à l'opération (nom)].
+
+Cette expérience me permettra de développer [leadership, travail d'équipe, gestion du stress, compétence technique], que je mettrai au service de [nom de l'organisme] à mon retour. Conformément à [la politique de congé pour service militaire / la convention collective], je vous transmets cette demande le plus tôt possible et je prendrai les dispositions nécessaires pour que mes dossiers soient pris en charge pendant mon absence.
+
+Une lettre de mon commandant peut vous être remise sur demande. Pour un congé de 30 jours consécutifs ou plus, votre organisme pourrait être admissible au Programme de dédommagement des employeurs de réservistes.
+
+Je vous remercie de votre appui.`),
+    en: en(TO_EN, 'Military leave request from [start date] to [end date]', `Dear [Ms./Mr. Last name]:
+
+As a member of the Reserve Force with [unit name], I am requesting military leave from [start date] to [end date] inclusive, to [attend the (name) course / take part in Exercise (name) / take part in Operation (name)].
+
+This experience will build my [leadership, teamwork, stress management, technical skills], which I will bring back to [organization]. In line with [the military leave policy / the collective agreement], I am sending this request as early as possible and will make sure my work is covered while I am away.
+
+A letter from my commanding officer is available on request. For leave of 30 consecutive days or more, your organization may be eligible for the Compensation for Employers of Reservists Program.
+
+Thank you for your support.`),
+  },
+  {
+    id: 'reservistThanks', cat: 'mil',
+    title: { en: 'Reservist: thank-you to employer', fr: 'Réserviste : remerciement à l\'employeur', es: 'Reservista: agradecimiento al empleador', pt: 'Reservista: agradecimento ao empregador', de: 'Reservist: Dank an den Arbeitgeber' },
+    fr: fr(TO_FR, 'Remerciements pour le congé accordé', `[Madame, Monsieur],
+
+Je tiens à vous remercier de m'avoir accordé un congé du [date de début] au [date de fin] pour [cours, exercice ou opération] avec [nom de l'unité].
+
+Grâce à votre appui, j'ai pu [réalisation ou compétence acquise]. Je suis heureux(se) de reprendre mes fonctions et de mettre cette expérience au service de notre équipe.`),
+    en: en(TO_EN, 'Thank you for the leave granted', `Dear [Ms./Mr. Last name]:
+
+Thank you for granting me leave from [start date] to [end date] for [course, exercise or operation] with [unit name].
+
+With your support I was able to [achievement or skill gained]. I am glad to be back and to bring this experience to our team.`),
+  },
+  {
+    // Sent only with the reservist's consent (DND Reservist Assistance Program note).
+    id: 'coEmployer', cat: 'mil',
+    title: { en: 'Commanding officer to a reservist\'s employer', fr: 'Commandant à l\'employeur d\'un réserviste', es: 'Comandante al empleador de un reservista', pt: 'Comandante ao empregador de um reservista', de: 'Kommandeur an den Arbeitgeber eines Reservisten' },
+    fr: `# [Défense nationale – nom de l'unité]
+[Adresse de l'unité]
+
+[Numéro de dossier] ([suffixe])
+
+{date}
+
+[Madame / Monsieur] [Prénom Nom]
+[Fonction]
+[Organisme]
+[Numéro et rue]
+[Ville] ([Province])  [Code postal]
+
+! Objet : Demande de congé pour [Grade Prénom Nom]
+
+[Madame, Monsieur],
+
+[Grade Nom], qui fait partie de votre personnel, sert dans la Force de réserve au sein de [nom de l'unité]. [Il / Elle] a été choisi(e) pour [suivre le cours (nom) / participer à l'exercice (nom) / participer à l'opération (nom)] du [date de début] au [date de fin].
+
+Je vous saurais gré de lui accorder un congé pour cette période. Cette expérience développera [compétences] qui profiteront aussi à votre organisme. Pour un congé de 30 jours consécutifs ou plus, vous pourriez être admissible au Programme de dédommagement des employeurs de réservistes.
+
+Je vous remercie de votre appui envers nos réservistes.
+
+Je vous prie d'agréer, [Madame, Monsieur], l'assurance de ma considération distinguée.
+${MIL_SIGN_FR}`,
+    en: `# [National Defence – unit name]
+[Unit address]
+
+[File number] ([suffix])
+
+{date}
+
+[Ms./Mr. First and last name]
+[Job title]
+[Organization]
+[Street address]
+[City], [Prov.]  [Postal code]
+
+Dear [Ms./Mr. Last name]:
+
+! Subject: Leave request for [Rank First and last name]
+
+[Rank Name], a member of your staff, serves in the Reserve Force with [unit name] and has been selected to [attend the (name) course / take part in Exercise (name) / take part in Operation (name)] from [start date] to [end date].
+
+I would be grateful if you could grant leave for this period. This experience will build [skills] that will also benefit your organization. For leave of 30 consecutive days or more, you may be eligible for the Compensation for Employers of Reservists Program.
+
+Thank you for supporting our reservists.
+
+Yours sincerely,
+${MIL_SIGN_EN}`,
+  },
   // Leave requests, one for each kind of leave in the CF Leave Policy Manual (Martin, 2026-12-14: "le plus de choix").
   ...LEAVES.map(leaveTemplate),
   // ---------- everyday (normal) ----------
@@ -1303,11 +1566,19 @@ const WORLD: Record<'fr' | 'en', [RegExp | string, string][]> = {
     [/\nB\. ORFC, vol\. I, art\. [\d.]+(\nC\. DOAD 5060-0, Congés)?|\nB\. DOAD 5060-0, Congés/g, ''],
     [/(Réf\. : )A\. (\[Règlement ou directive applicable sur les congés\])\n/g, '$1$2\n'],
     ['(formulaire CF 100, Demande/autorisation de congé des FC)', '([formulaire de congé de l\'unité])'],
-    [/DND 2393/g, '[formulaire applicable]'],
     ['(CF 100 ou attestation)', '(attestation médicale)'],
     ['ORFC, vol. I, chap. 15, Libération', '[Règlement applicable sur la libération]'],
-    ['Conformément à la réf. A, je', 'Conformément à la référence, je'],
+    ['Conformément à la référence A, je', 'Conformément à la référence, je'],
+    ['selon la référence A.', 'selon la référence.'],
+    [/5060-1 \(\[section ou poste\]\)/g, '[Numéro de dossier] ([section ou poste])'],
+    [/[Ff]ormulaire (CF 100|DND \d+)/g, 'formulaire de congé [de l\'unité]'],
     ['Forces armées canadiennes', '[forces armées]'],
+    [/PROTÉGÉ B \(une fois rempli\)/g, '[CONFIDENTIEL] (une fois rempli)'],
+    ['5080-1 ([NM du militaire])', '[Numéro de dossier] ([NM du militaire])'],
+    ['Réf. : A. Loi sur la défense nationale, art. 29\nB. ORFC, vol. I, chap. 7\nC. ', 'Réf. : A. [Loi ou règlement applicable sur les griefs]\nB. '],
+    [' (ORFC 7.04)', ''],
+    ['politique, DOAD, ordre, message', 'politique, directive, ordre, message'],
+    [/ Pour un congé de 30 jours consécutifs ou plus, (votre organisme pourrait|vous pourriez) être admissible au Programme de dédommagement des employeurs de réservistes\./g, ''],
     ['Défense nationale – nom de l\'unité', 'Ministère de la Défense – nom de l\'unité'],
     ['les Instructions de la période d\'affectation active', 'les instructions sur les affectations'],
   ],
@@ -1320,11 +1591,19 @@ const WORLD: Record<'fr' | 'en', [RegExp | string, string][]> = {
     [/\nB\. QR&O, Vol\. I, art\. [\d.]+(\nC\. DAOD 5060-0, Leave)?|\nB\. DAOD 5060-0, Leave/g, ''],
     [/(Refs: )A\. (\[Applicable leave regulation or directive\])\n/g, 'Ref: $2\n'],
     ['(form CF 100, Canadian Forces Leave Request/Authorization)', '([unit leave form])'],
-    [/DND 2393/g, '[applicable form]'],
     ['(CF 100 or medical note)', '(medical note)'],
     ['QR&O, Vol. I, ch. 15, Release', '[Applicable release regulation]'],
-    ['In accordance with Ref A, I', 'In accordance with the reference, I'],
+    ['In accordance with Reference A, I', 'In accordance with the reference, I'],
+    ['under Reference A.', 'under the reference.'],
+    [/5060-1 \(\[section or appointment\]\)/g, '[File number] ([section or appointment])'],
+    [/[Ff]orm (CF 100|DND \d+)/g, 'leave form [of the unit]'],
     ['Canadian Armed Forces', '[armed forces]'],
+    [/PROTECTED B \(when completed\)/g, '[CONFIDENTIAL] (when completed)'],
+    ['5080-1 ([member\'s SN])', '[File number] ([member\'s SN])'],
+    ['Refs: A. National Defence Act, s. 29\nB. QR&O, Vol. I, ch. 7\nC. ', 'Refs: A. [Applicable grievance act or regulation]\nB. '],
+    [' (QR&O 7.04)', ''],
+    ['policy, DAOD, order, message', 'policy, directive, order, message'],
+    [/ For leave of 30 consecutive days or more, (your organization|you) may be eligible for the Compensation for Employers of Reservists Program\./g, ''],
     ['National Defence – unit name', 'Ministry of Defence – unit name'],
   ],
 };
