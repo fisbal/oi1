@@ -9,7 +9,8 @@
 
 import { Extension, Mark, Node, mergeAttributes, type Editor } from '@tiptap/core';
 import type { Mark as PmMark, Node as PmNode } from '@tiptap/pm/model';
-import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 import {
   applySuggestion, applySuggestions, isSuggestChangesEnabled, revertSuggestion, revertSuggestions,
   suggestChanges, suggestChangesKey, transformToSuggestionTransaction,
@@ -219,6 +220,16 @@ export const TrackChanges = Extension.create<object, TrackStorage>({
       return;
     }
     const tracked = transformToSuggestionTransaction(transaction, state);
+    // A key typed over a selection the editor has not taken in yet (the word was selected a few milliseconds ago:
+    // Ctrl+Shift+Arrow or a double-click, then a letter at once) reaches here as "replace this range with a letter"
+    // while the state still holds a caret. The library then takes it for a Backspace and leaves the cursor before the
+    // struck-out word, so the next letters went in front of the first one ("Shipping" became "hippingS"). The cursor
+    // goes where the edit itself put it: after what was typed.
+    const only = transaction.steps.length === 1 ? transaction.steps[0] : null;
+    if (state.selection.empty && only instanceof ReplaceStep && only.from !== only.to && only.slice.size > 0 && only.slice.openStart === 0 && only.slice.openEnd === 0) {
+      // The typed text is put right after the struck-out range: the end of that range, carried past what was inserted.
+      tracked.setSelection(TextSelection.near(tracked.doc.resolve(tracked.mapping.map(only.to, 1))));
+    }
     stampAuthors(tracked, this.storage.author());
     next(tracked);
   },

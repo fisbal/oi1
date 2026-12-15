@@ -69,6 +69,26 @@ describe('older letters', () => {
 });
 
 describe('track changes', () => {
+  it('keeps the letters in order when a key replaces a word the editor has not yet seen as selected', async () => {
+    // Martin's suite, 2026-12-15: with tracking on, a word selected and replaced at once read "hippingS" for "Shipping".
+    // The browser replaces the selected range itself; the editor's state can still hold a caret at that moment.
+    const { Editor } = await import('@tiptap/core');
+    const { setTracking } = await import('../review');
+    const editor = new Editor({ extensions: letterExtensions('body'), content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Delivery of classroom furniture' }] }] } });
+    setTracking(editor, true);
+    editor.commands.setTextSelection(13); // a caret before "classroom": the selection 13-22 is only in the page so far
+    editor.view.dispatch(editor.state.tr.insertText('S', 13, 22));
+    expect(editor.state.selection.from).toBe(23); // after the S, which comes after the struck-out word
+    for (const ch of 'hipping') { const { from, to } = editor.state.selection; editor.view.dispatch(editor.state.tr.insertText(ch, from, to)); }
+    const parts: string[] = [];
+    editor.state.doc.descendants(n => { if (n.isText) parts.push(`${n.marks.map(m => m.type.name).join('+') || 'plain'}:${n.text}`); return true; });
+    expect(parts).toEqual(['plain:Delivery of ', 'deletion:classroom', 'insertion:Shipping', 'plain: furniture']);
+    // Backspace over a word keeps its own cursor rule: the cursor goes to the start of what was struck out.
+    editor.commands.setTextSelection(31);
+    editor.view.dispatch(editor.state.tr.delete(31, 40));
+    expect(editor.state.selection.from).toBe(31);
+    editor.destroy();
+  });
   it('turns edits into suggestions at the cursor, then accepts them', async () => {
     const { Editor } = await import('@tiptap/core');
     const { listChanges, resolveChange, setTracking } = await import('../review');
