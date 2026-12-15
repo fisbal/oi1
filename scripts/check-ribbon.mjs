@@ -22,6 +22,16 @@ for (const [name,vp] of [['pc',{width:1440,height:900}],['phone',{width:390,heig
     if (name==='phone') ok(`${name} ${app} starts folded`, await min());
     if (await min()) { await host.locator('.ribbon-toggle').click(); await p.waitForTimeout(200); }
     ok(`${name} ${app} open shows panel`, await vis());
+    // The cloud ribbon (Martin, 2026-12-15): every group is a cloud with puffs on top, and the puffs never reach the tabs.
+    const cloud = await host.evaluate(h => {
+      const head = h.querySelector('.ribbon-head, .ribbon-tabs')?.getBoundingClientRect();
+      return [...h.querySelectorAll('.ribbon-panel .rgroup')].filter(g => g.getBoundingClientRect().width > 0).map(g => {
+        const a = getComputedStyle(g, '::after'), r = g.getBoundingClientRect();
+        return { drawn: a.content !== 'none' && a.backgroundImage.includes('radial-gradient'), clear: !head || r.top + parseFloat(a.top) >= head.bottom - 1 };
+      });
+    });
+    ok(`${name} ${app} cloud groups drawn`, cloud.length > 0 && cloud.every(c => c.drawn));
+    ok(`${name} ${app} cloud puffs clear of the tabs`, cloud.every(c => c.clear));
     await host.locator('.ribbon-toggle').click(); await p.waitForTimeout(250);
     ok(`${name} ${app} toggle hides panel`, !(await vis()));
     const tabs = host.locator('.ribbon-tabs [role=tab]');
