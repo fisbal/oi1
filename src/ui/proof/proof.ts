@@ -156,8 +156,18 @@ export const proofing = {
 
 const GRAMMAR_KEY = 'oi1.proof.grammar';
 /** Grammar goes online (LanguageTool), so it can be turned off; spelling stays on the device either way. */
+let held = 0;
+/**
+ * Holds grammar back while a test document is on the screen (In 1 Track drives a 300-page file: it is not the person's
+ * text and must not be sent anywhere). The setting itself is not changed. Call what it returns to let go.
+ */
+export function holdGrammar(): () => void {
+  held++;
+  let done = false;
+  return () => { if (!done) { done = true; held--; } };
+}
 export const grammarSettings = {
-  on: () => { if (confidentialOn()) return false; try { return localStorage.getItem(GRAMMAR_KEY) !== '0'; } catch { return true; } },
+  on: () => { if (held || confidentialOn()) return false; try { return localStorage.getItem(GRAMMAR_KEY) !== '0'; } catch { return true; } },
   /** Off and greyed out in confidential mode: the text would be sent to LanguageTool. */
   blocked: () => confidentialOn(),
   set(on: boolean) { try { localStorage.setItem(GRAMMAR_KEY, on ? '1' : '0'); } catch { /* private window */ } changed(); },

@@ -1,0 +1,111 @@
+/* In 1 Track: the proving ground. A full screen over the app: the top bar, the bay where the app is driven, the scoreboard. */
+.track { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--scene-gradient, var(--bg)); color: var(--ink); font-family: var(--sans); }
+.track-top { flex: none; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; padding-top: max(6px, env(safe-area-inset-top)); background: var(--bar-gradient, var(--panel)); border-bottom: 1px solid var(--hair); }
+.track-name { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.track-name b { font-family: var(--display); font-size: 18px; color: var(--gold-light, var(--gold)); white-space: nowrap; }
+.track-name span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.track-now { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; text-align: center; }
+.track-lapno { font-size: 12px; color: var(--muted); }
+.track-step { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.track-top > button { margin-left: auto; flex: none; }
+.track-x { width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--line); background: rgba(var(--fg-rgb), .05); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.track-btn, .track-go { height: 38px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: rgba(var(--fg-rgb), .05); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.track-go { background: var(--gold-gradient); border-color: rgba(var(--fg-rgb), .35); color: var(--on-gold); }
+.track-go:disabled { opacity: .5; cursor: default; }
+.track-progress { flex: none; height: 4px; background: rgba(var(--fg-rgb), .08); }
+.track-progress i { display: block; height: 100%; background: var(--gold-gradient); transition: width .4s var(--ease, ease); }
+
+/* The bay holds the real app at its real size, so the lap is driven as a person would see it. */
+.track-bay { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; pointer-events: none; }
+.track-bay[hidden] { display: none; }
+.track-bay > .letter { flex: 1; min-height: 0; }
+
+.track-main { flex: 1; min-height: 0; overflow-y: auto; padding: 22px max(16px, calc((100vw - 1080px) / 2)) max(22px, env(safe-area-inset-bottom)); }
+.track-main h2 { margin: 0 0 8px; font-family: var(--display); font-size: 26px; line-height: 1.2; }
+.track-lead { margin: 0 0 16px; font-size: 16px; line-height: 1.5; max-width: 70ch; }
+.track-note { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); max-width: 80ch; }
+.track-fail { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #E0655A; overflow-wrap: anywhere; }
+.track-startline .track-go { margin-top: 20px; height: 46px; padding: 0 28px; font-size: 16px; }
+.track-course { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 70ch; }
+.track-course li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass, rgba(var(--fg-rgb), .04)); }
+.track-course li b { font-size: 15px; }
+.track-course li span { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+.track-total { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+.track-total p { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.track-delta.up { color: #3FAE78; font-weight: 600; }
+.track-delta.down { color: #E0655A; font-weight: 600; }
+.track-dial { position: relative; flex: none; display: grid; place-items: center; }
+.track-dial svg { position: absolute; inset: 0; }
+.track-dial circle { fill: none; stroke-width: 9; }
+.track-dial .rail { stroke: rgba(var(--fg-rgb), .1); }
+.track-dial .arc { stroke: var(--g); stroke-linecap: round; }
+.track-dial b { font-family: var(--display); font-size: 40px; line-height: 1; margin-top: -6px; }
+.track-dial small { position: absolute; bottom: 26%; font-size: 11px; color: var(--muted); }
+
+/* Green, amber, red: the same in the dark and the light theme. */
+.g-excellent { --g: #3FAE78; }
+.g-good { --g: #7DB84A; }
+.g-fair { --g: #E0A93A; }
+.g-weak { --g: #E0655A; }
+
+.track-laps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.track-lap { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--glass, rgba(var(--fg-rgb), .04)); min-width: 0; }
+.track-lap header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.track-lap h3 { margin: 0; font-size: 17px; }
+.track-lap header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.track-pill { flex: none; min-width: 44px; height: 32px; padding: 0 10px; display: grid; place-items: center; border-radius: 99px; background: var(--g); color: #14140F; font-weight: 700; font-size: 16px; }
+.track-bar { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 2.2em; align-items: center; gap: 8px; font-size: 13px; }
+.track-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-bar i { height: 8px; border-radius: 99px; background: rgba(var(--fg-rgb), .1); overflow: hidden; }
+.track-bar u { display: block; height: 100%; border-radius: 99px; background: var(--g); }
+.track-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.track-lap table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+.track-lap th { text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 4px 6px 4px 0; }
+.track-lap td { padding: 5px 6px 5px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; vertical-align: top; }
+.track-lap td:first-child { overflow-wrap: anywhere; }
+.track-lap th:not(:first-child), .track-lap td:not(:first-child) { text-align: right; white-space: nowrap; padding-right: 0; padding-left: 6px; }
+.track-lap td:last-child { color: var(--muted); }
+.track-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--g); margin-right: 7px; }
+.track-lost { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.track-link { align-self: flex-start; margin-top: auto; padding: 6px 0 0; border: 0; background: none; color: var(--gold-light, var(--gold)); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+:root[data-theme="light"] .track-link, :root[data-theme="light"] .track-name b, :root[data-theme="light"] .track-rival-file a { color: var(--gold-dark, var(--gold)); }
+
+.track-rivals { margin-top: 18px; padding: 16px; border-radius: 18px; border: 1px solid var(--hair); background: var(--glass, rgba(var(--fg-rgb), .04)); }
+.track-rivals h3 { margin: 0 0 4px; font-family: var(--display); font-size: 20px; }
+.track-rivals > p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--muted); max-width: 90ch; }
+.track-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.track-pick select { height: 36px; max-width: 100%; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+.track-rival-grid { display: grid; gap: 8px; }
+.track-rival-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.track-rival-file { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.track-rival-file a { color: var(--gold-light, var(--gold)); font-size: 13px; font-weight: 600; }
+.track-rival-cell { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-width: 0; }
+.track-rival-cell > span:first-child { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+.track-rival-cell .theirs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.track-seconds { display: inline-flex; align-items: center; gap: 4px; }
+.track-seconds input { width: 5.2em; height: 34px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.track-seconds button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: rgba(var(--fg-rgb), .05); color: var(--ink); font-size: 15px; line-height: 1; cursor: pointer; }
+.track-seconds button.on { background: #E0655A; border-color: transparent; color: #fff; }
+.track-vs { font-weight: 700; }
+.track-vs.ahead { color: #3FAE78; }
+.track-vs.behind { color: #E0655A; }
+.track-sources { margin-top: 14px; }
+.track-owner { margin-top: 14px; }
+.track-owner .track-link { display: inline; padding: 0; font-size: inherit; text-decoration: underline; }
+.track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 900px) {
+  .track-laps { grid-template-columns: minmax(0, 1fr); }
+  .track-rival-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .track-top { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .track-name b { font-size: 15px; }
+  .track-main { padding-top: 16px; }
+  .track-main h2 { font-size: 21px; }
+  .track-total { gap: 14px; align-items: flex-start; }
+  .track-dial { transform: scale(.82); transform-origin: top left; margin: 0 -22px -22px 0; }
+  .track-actions > * { flex: 1 1 auto; }
+}
+@media print { .track { display: none !important; } }
