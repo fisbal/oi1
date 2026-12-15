@@ -1,5 +1,5 @@
 // Strips that scroll sideways (Martin, 2026-10-31: "le dernier onglet est impossible à ouvrir car caché, il faudrait une
-// petite flèche… le faire pour tout Office"), and the language bubble ("mieux fait, reflètera la beauté d'Office In 1").
+// petite flèche… le faire pour tout Office"), and the language bubble ("mieux fait, reflètera la beauté d'In 1 Suite").
 // Checks like a person, on PC and phone: with 7 documents open the last tab is reached with the › arrow and opens, the ‹
 // arrow then appears, the "all open documents" list opens any of them, the ribbon shows its arrows, no arrow shows
 // through an open list or window, and the language bubble fits the screen with its three choices.
@@ -85,12 +85,12 @@ for (const [name, viewport, mobile] of [['PC', { width: 1280, height: 800 }, fal
   const tb = await page.locator('.tabs').boundingBox();
   check(!!ab && !!tb && Math.abs(ab.x - tb.x) <= 40 || (ab.x >= tb.x - 1 && ab.x + ab.width <= tb.x + tb.width + 1), `${name}: the opened document's tab slides into view (${ab?.x}..${ab && ab.x + ab.width} in ${tb?.x}..${tb && tb.x + tb.width})`);
 
-  // Every app has the same "Every app" group in its Office In 1 tab: soft capsules with the launcher's pictures.
+  // Every app has the same "Every app" group in its In 1 Suite tab: soft capsules with the launcher's pictures.
   for (const i of [0, 1, 2]) {
     await tabs.nth(i).click();
     await page.waitForTimeout(500);
     const H = '.module-host:not([hidden])';
-    await page.locator(`${H} .ribbon-tabs [role=tab]`).filter({ hasText: 'Office In 1' }).first().click();
+    await page.locator(`${H} .ribbon-tabs [role=tab]`).filter({ hasText: 'In 1 Suite' }).first().click();
     await page.waitForTimeout(400);
     const g = page.locator(`${H} .rgroup[aria-label="Every app"]`);
     const keys = await g.locator('.app-key').count();

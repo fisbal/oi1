@@ -1,4 +1,4 @@
-// Checks the ways files and shortcuts reach Office In 1 from outside (src/shell/launch.ts, manifest, public/sw.js):
+// Checks the ways files and shortcuts reach In 1 Suite from outside (src/shell/launch.ts, manifest, public/sw.js):
 //  - the manifest declares file handlers (docx, xlsx, csv, pptx), a share target and shortcuts, and keeps the
 //    Store identity (id, start_url, scope, name) unchanged (rule 14);
 //  - a shortcut (?new=letter, ?new=class) opens that app, and the address goes back to the plain one;
@@ -28,7 +28,7 @@ const check = (ok, what) => { results.push(ok); console.log(`${ok ? 'ok ' : 'BAD
 
 // 1. The manifest.
 const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
-check(m.id === '/oi1/' && m.start_url === './' && m.scope === './' && m.name === 'Office In 1', 'the Store identity is unchanged (id, start_url, scope, name)');
+check(m.id === '/oi1/' && m.start_url === './' && m.scope === './' && m.name === 'In 1 Suite', 'the Store identity is unchanged (id, start_url, scope, name)');
 const exts = (m.file_handlers ?? []).flatMap(h => Object.values(h.accept).flat());
 check(['.docx', '.xlsx', '.csv', '.pptx'].every(e => exts.includes(e)), `file handlers for Word, Excel, CSV, PowerPoint (${exts.join(' ')})`);
 // File-type icons (Martin 2026-12-14: Windows showed a tiny logo on a blank page): each handler has its own action, so
@@ -50,7 +50,7 @@ for (const [id, name, ext] of [['letter', 'In 1 Letter', '.docx'], ['class', 'In
     && a.icons.every(i => existsSync(`dist/apps/${id}/${i.src}`)) && a.file_handlers.every(h => iconOk(h, `dist/apps/${id}`)), `${name} installs alone: own id, name, icons, file icon, opens ${ext}`);
 }
 const page0 = readFileSync('dist/apps/letter/index.html', 'utf8');
-check(page0.includes('<base href="../../">') && page0.includes('href="apps/letter/manifest.webmanifest"') && !page0.includes('href="manifest.webmanifest"'), 'the In 1 Letter page links its own manifest and Office In 1\'s files');
+check(page0.includes('<base href="../../">') && page0.includes('href="apps/letter/manifest.webmanifest"') && !page0.includes('href="manifest.webmanifest"'), 'the In 1 Letter page links its own manifest and In 1 Suite\'s files');
 
 // A tiny real Word file, made like Word makes it.
 async function docx(text) {
@@ -114,7 +114,7 @@ try {
     check(!(await p3.evaluate(() => location.search)), `${name}: after a double-click the address goes back to the plain one`);
     await ctx3.close();
     // 5. Each app installs alone (apps/<id>/, Windows "Open with" shows "In 1 Class"): its page opens that app,
-    //    with Office In 1's own files and service worker.
+    //    with In 1 Suite's own files and service worker.
     const ctx4 = await browser.newContext({ ...opts, locale: 'en-US' });
     const p4 = await ctx4.newPage();
     p4.on('pageerror', e => errors.push(e.message));
@@ -122,7 +122,7 @@ try {
     p4.on('response', r => { if (r.status() >= 400 && r.url().startsWith(url)) missing.push(r.url()); });
     await p4.goto(`${url}apps/class/`);
     check(await p4.locator('.module-host:not([hidden]) [role=grid], .module-host:not([hidden]) .grid').first().waitFor({ timeout: 20000 }).then(() => true, () => false), `${name}: In 1 Class installed alone opens on In 1 Class`);
-    check(await p4.evaluate(async () => { const r = await navigator.serviceWorker.register('sw.js'); return new URL(r.scope).pathname; }) === '/', `${name}: the app alone uses Office In 1's service worker`);
+    check(await p4.evaluate(async () => { const r = await navigator.serviceWorker.register('sw.js'); return new URL(r.scope).pathname; }) === '/', `${name}: the app alone uses In 1 Suite's service worker`);
     check(!missing.length, `${name}: every file of the app alone loads${missing.length ? `: ${missing.join(' ')}` : ''}`);
     const p5 = await ctx4.newPage();
     await p5.addInitScript(b => {
@@ -141,5 +141,5 @@ try {
   server.close();
 }
 const failed = results.filter(r => !r).length;
-console.log(failed ? `\n${failed} problems` : `\nFiles and shortcuts reach Office In 1: ${results.length} checks passed.`);
+console.log(failed ? `\n${failed} problems` : `\nFiles and shortcuts reach In 1 Suite: ${results.length} checks passed.`);
 process.exit(failed ? 1 : 0);

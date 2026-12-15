@@ -1,6 +1,6 @@
-// The right-click menu on text (Martin, 2026-11-06: "dans tout Office In 1 le menu clic droit doit avoir non seulement les
+// The right-click menu on text (Martin, 2026-11-06: "dans tout In 1 Suite le menu clic droit doit avoir non seulement les
 // outils de base comme copier coller mais plus"). Checks like a person in In 1 Letter, on PC, Mac, tablet and phone, both
-// ways: a right click on the text opens Office In 1's menu (not the browser's), it fits the screen with no cut text and has
+// ways: a right click on the text opens In 1 Suite's menu (not the browser's), it fits the screen with no cut text and has
 // at least 20 choices; Copy then Paste from the menu works, Paste as plain text works, Bold from the Text list works, a
 // table gets its own list, Shift+F10 opens the menu at the caret, and the spelling bubble still answers on a wrong word.
 // Run after `npm run build`:
@@ -77,7 +77,7 @@ for (const [name, viewport, touch] of DEVICES) {
   let p = await select('breeze');
   await page.waitForTimeout(200);
   await rightClick(p);
-  check(await menu.isVisible(), `${name}: a right click on the text opens the Office In 1 menu`);
+  check(await menu.isVisible(), `${name}: a right click on the text opens the In 1 Suite menu`);
   const mb = await menu.boundingBox({ timeout: 2000 }).catch(() => null);
   check(!!mb && mb.x >= 0 && mb.y >= 0 && mb.x + mb.width <= viewport.width + 1 && mb.y + mb.height <= viewport.height + 1, `${name}: the menu fits the screen`);
   const n = mb ? await menu.locator('.cm-item').count() : 0;
@@ -199,7 +199,7 @@ for (const [name, viewport, touch] of DEVICES.filter(d => d[0] === 'PC' || d[0] 
     if (!p) { check(false, `${app} ${name}: the typed text is there`); await ctx.close(); continue; }
     await page.mouse.click(p.x, p.y, { button: 'right' });
     await page.waitForTimeout(300);
-    check(await menu.isVisible(), `${app} ${name}: a right click on the text opens the Office In 1 menu`);
+    check(await menu.isVisible(), `${app} ${name}: a right click on the text opens the In 1 Suite menu`);
     const mb = await menu.boundingBox({ timeout: 2000 }).catch(() => null);
     check(!!mb && mb.x >= 0 && mb.y >= 0 && mb.x + mb.width <= viewport.width + 1 && mb.y + mb.height <= viewport.height + 1, `${app} ${name}: the menu fits the screen`);
     const cut = mb ? await menu.evaluate(m => [...m.querySelectorAll('.cm-label, kbd')].filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2).map(el => el.textContent)) : ['no menu'];

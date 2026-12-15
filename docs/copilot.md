@@ -1,6 +1,6 @@
 # The Copilot (Claude) in every app
 
-Rule for the suite: every Office In 1 app has Claude built in, for help and for correcting text, tables and code.
+Rule for the suite: every In 1 Suite app has Claude built in, for help and for correcting text, tables and code.
 
 ## How an app adds it
 

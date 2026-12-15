@@ -467,7 +467,7 @@ function paragraphStyle(def: StyleDef) {
   };
 }
 
-export async function letterToDocx(letter: LetterDoc, title: string, author = 'Office In 1'): Promise<ArrayBuffer> {
+export async function letterToDocx(letter: LetterDoc, title: string, author = 'In 1 Suite'): Promise<ArrayBuffer> {
   const { page, styles } = letter;
   const inches = pageInches(page);
   const portrait = PAGE_SIZES[page.size] ?? PAGE_SIZES.letter;
@@ -491,7 +491,7 @@ export async function letterToDocx(letter: LetterDoc, title: string, author = 'O
 
   const document = new Document({
     title,
-    creator: 'Office In 1',
+    creator: 'In 1 Suite',
     comments: notes.comments.length ? { children: notes.comments } : undefined,
     footnotes: Object.keys(notes.footnotes).length ? notes.footnotes : undefined,
     features: letter.track ? { trackRevisions: true } : undefined,

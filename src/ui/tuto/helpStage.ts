@@ -54,7 +54,7 @@ export const HELP_STAGE: Record<string, HelpText> = {
   // View
   'stage.notes': ['Shows or hides the notes under the slide: what you want to say, seen only by you.', 'Affiche ou cache les notes sous la diapositive : ce que vous voulez dire, vu par vous seul.'],
   'stage.fit': ['Zooms so the whole slide fits the window.', 'Zoome pour que toute la diapositive tienne dans la fenêtre.'],
-  // Office In 1
+  // In 1 Suite
   'stage.toLetter': ['Writes the outline of the presentation (titles, points and notes) into a Letter document.', 'Écrit le plan de la présentation (titres, points et notes) dans un document Letter.'],
   'stage.tableToClass': ['Opens the selected table in In 1 Class to work on its numbers, then bring it back.', 'Ouvre le tableau choisi dans In 1 Class pour travailler ses chiffres, puis le ramener.'],
 };

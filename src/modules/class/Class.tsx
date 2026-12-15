@@ -661,7 +661,7 @@ function ClassEditor({ shell, file, handoff, initial }: { shell: ShellApi; file?
     keepCopy(text);
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([tableToHtml(table)], { type: 'text/html' }) })]);
-    } catch { try { await navigator.clipboard.writeText(text); } catch { /* the copy inside Office In 1 still works */ } }
+    } catch { try { await navigator.clipboard.writeText(text); } catch { /* the copy inside In 1 Suite still works */ } }
     if (cut) clearRange();
   };
   /** Cells from another program (Excel, Google Sheets, Word, a web page…) with their look, the way the person chose. */
@@ -2185,7 +2185,7 @@ function ClassEditor({ shell, file, handoff, initial }: { shell: ShellApi; file?
         <div className="ribbon-tabs" role="tablist">
           <button type="button" className="ribbon-file" onClick={() => setPanel('file')}>{t('letter.tab.file')}</button>
           {tabs.map(x => <button key={x.id} type="button" role="tab" aria-selected={shownTab === x.id} className={shownTab === x.id ? 'on' : ''} onClick={() => setTab(x.id)}>{t(x.label)}</button>)}
-          <button type="button" role="tab" aria-selected={shownTab === 'oi1'} className={`ribbon-special${shownTab === 'oi1' ? ' on' : ''}`} onClick={() => setTab('oi1')}><span className="dot" />Office In 1</button>
+          <button type="button" role="tab" aria-selected={shownTab === 'oi1'} className={`ribbon-special${shownTab === 'oi1' ? ' on' : ''}`} onClick={() => setTab('oi1')}><span className="dot" />In 1 Suite</button>
           <button type="button" role="tab" aria-selected={shownTab === 'convert'} className={`ribbon-special ribbon-convert${shownTab === 'convert' ? ' on' : ''}`} onClick={() => setTab('convert')}>{t('convert.tab')}</button>
         <TutoTab />
         <RibbonToggle />

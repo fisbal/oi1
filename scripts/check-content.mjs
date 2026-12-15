@@ -1,4 +1,4 @@
-// Checks that every tab of every app has real content, like Martin's rule for all of Office In 1:
+// Checks that every tab of every app has real content, like Martin's rule for all of In 1 Suite:
 // each ribbon tab shows working buttons, every drop-down opens with choices, and every list or gallery
 // offers at least 20 of them, like Word, Excel and PowerPoint. Writes screens/content.json with the counts.
 // Run after `npm run build`:

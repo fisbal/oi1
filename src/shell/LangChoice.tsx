@@ -1,5 +1,5 @@
 // The window that opens when the language changes while a document is open: the interface, the document, or both.
-// Drawn in the Office In 1 scene look (Martin, 2026-10-31: "mieux fait, reflétera la beauté d'Office In 1").
+// Drawn in the In 1 Suite scene look (Martin, 2026-10-31: "mieux fait, reflétera la beauté d'In 1 Suite").
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LANGUAGES, getLanguage, t, type LanguageCode } from './i18n';

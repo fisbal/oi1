@@ -97,16 +97,16 @@
   /** Ready-to-paste texts for each network. {n} = number of ready apps, {apps} = their names, {get} = install page. */
   const CAPTIONS = {
     fr: {
-      facebook: 'Lettres, tableurs, présentations, PDF, notes, agenda… {n} applis dans une seule{soon} : Office In 1. 💛\n\nVos fichiers .docx, .xlsx et .pptx s’ouvrent tels quels, tout est lié (un tableau mis à jour dans votre lettre), et l’app se met à jour toute seule sur Windows, Android, Mac et le Web.\n\n👉 Installer : {get}\n🪟 Sur Windows : Microsoft Store\n\n#OfficeIn1 #Productivité #Bureautique #Québec',
-      instagram: '{n} applis. 1 seul endroit. ✨\nOffice In 1 réunit {apps}.\n\nOuvre vos .docx, .xlsx et .pptx, fonctionne hors ligne et se met à jour tout seul.\n\n🔗 Lien dans la bio · Microsoft Store\n\n#OfficeIn1 #productivité #bureautique #étudiants #entrepreneur #québec',
+      facebook: 'Lettres, tableurs, présentations, PDF, notes, agenda… {n} applis dans une seule{soon} : In 1 Suite. 💛\n\nVos fichiers .docx, .xlsx et .pptx s’ouvrent tels quels, tout est lié (un tableau mis à jour dans votre lettre), et l’app se met à jour toute seule sur Windows, Android, Mac et le Web.\n\n👉 Installer : {get}\n🪟 Sur Windows : Microsoft Store\n\n#OfficeIn1 #Productivité #Bureautique #Québec',
+      instagram: '{n} applis. 1 seul endroit. ✨\nIn 1 Suite réunit {apps}.\n\nOuvre vos .docx, .xlsx et .pptx, fonctionne hors ligne et se met à jour tout seul.\n\n🔗 Lien dans la bio · Microsoft Store\n\n#OfficeIn1 #productivité #bureautique #étudiants #entrepreneur #québec',
       tiktok: 'Toute ma bureautique dans UNE app 🤯 {n} applis en 1{soon} : lettres, tableurs, présentations, PDF… #OfficeIn1 #productivité #astuce #bureautique #québec',
-      whatsapp: '*Office In 1* — tout votre bureau dans une seule app 💛\nLettres, tableurs, présentations, PDF, notes et agenda, liés entre eux.\nWindows (Microsoft Store), Android, Mac et Web — mises à jour automatiques.\n\nInstaller : {get}',
+      whatsapp: '*In 1 Suite* — tout votre bureau dans une seule app 💛\nLettres, tableurs, présentations, PDF, notes et agenda, liés entre eux.\nWindows (Microsoft Store), Android, Mac et Web — mises à jour automatiques.\n\nInstaller : {get}',
     },
     en: {
-      facebook: 'Letters, spreadsheets, presentations, PDFs, notes, calendar… {n} apps in one{soon}: Office In 1. 💛\n\nYour .docx, .xlsx and .pptx files open as they are, everything is linked (a table that updates inside your letter), and the app updates itself on Windows, Android, Mac and the Web.\n\n👉 Install: {get}\n🪟 On Windows: Microsoft Store\n\n#OfficeIn1 #Productivity #Office',
-      instagram: '{n} apps. 1 place. ✨\nOffice In 1 brings together {apps}.\n\nOpens your .docx, .xlsx and .pptx, works offline and updates itself.\n\n🔗 Link in bio · Microsoft Store\n\n#OfficeIn1 #productivity #office #students #entrepreneur',
+      facebook: 'Letters, spreadsheets, presentations, PDFs, notes, calendar… {n} apps in one{soon}: In 1 Suite. 💛\n\nYour .docx, .xlsx and .pptx files open as they are, everything is linked (a table that updates inside your letter), and the app updates itself on Windows, Android, Mac and the Web.\n\n👉 Install: {get}\n🪟 On Windows: Microsoft Store\n\n#OfficeIn1 #Productivity #Office',
+      instagram: '{n} apps. 1 place. ✨\nIn 1 Suite brings together {apps}.\n\nOpens your .docx, .xlsx and .pptx, works offline and updates itself.\n\n🔗 Link in bio · Microsoft Store\n\n#OfficeIn1 #productivity #office #students #entrepreneur',
       tiktok: 'My whole office in ONE app 🤯 {n} apps in 1{soon}: letters, spreadsheets, slides, PDF… #OfficeIn1 #productivity #techtok #office',
-      whatsapp: '*Office In 1* — your whole office in one app 💛\nLetters, spreadsheets, presentations, PDFs, notes and calendar, all linked.\nWindows (Microsoft Store), Android, Mac and Web — updates itself.\n\nInstall: {get}',
+      whatsapp: '*In 1 Suite* — your whole office in one app 💛\nLetters, spreadsheets, presentations, PDFs, notes and calendar, all linked.\nWindows (Microsoft Store), Android, Mac and Web — updates itself.\n\nInstall: {get}',
     },
   };
 

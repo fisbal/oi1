@@ -1,6 +1,6 @@
 // Small helpers about Code+ file names and contents, kept apart from build.ts so that parts of the app that
 // only need them (like the GitHub sign-in used by the cloud button on every screen) do not load the
-// TypeScript compiler (Sucrase) when Office In 1 starts.
+// TypeScript compiler (Sucrase) when In 1 Suite starts.
 
 export const isBinary = (content: string) => content.startsWith('data:');
 export const extOf = (path: string) => (/\.([a-z0-9]+)$/i.exec(path)?.[1] ?? '').toLowerCase();

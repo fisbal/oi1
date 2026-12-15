@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
 /**
- * Office In 1 runs only its own scripts (OWASP CSP Cheat Sheet, "strict" script-src): a script slipped into a
+ * In 1 Suite runs only its own scripts (OWASP CSP Cheat Sheet, "strict" script-src): a script slipped into a
  * document, a pasted page or an AI answer cannot run and cannot read the keys kept on the device.
  * - 'self': the app's own files; the small inline theme script is allowed by its SHA-256, computed here at build.
  * - 'wasm-unsafe-eval': WebAssembly (spelling, PDF, on-device AI) without allowing eval().

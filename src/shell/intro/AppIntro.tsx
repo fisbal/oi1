@@ -1,4 +1,4 @@
-// The opening intro of every Office In 1 app (Martin, 2026-12-12): a short scene in the app's colors with its name in
+// The opening intro of every In 1 Suite app (Martin, 2026-12-12): a short scene in the app's colors with its name in
 // gold, about 1.5 s, the first time the app opens each day. The app loads underneath meanwhile, so opening is never
 // slower; a tap, a click or any key ends it at once. Sound only when the person turned it on (Intro switches in the
 // apps window). Nothing for people who ask their device for less motion, nor in automated browsers (prefs.ts).

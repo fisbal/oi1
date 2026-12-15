@@ -281,7 +281,7 @@ for (const [name, viewport, mobile] of [['PC', { width: 1440, height: 900 }, fal
 }
 
 // In 1 ProDFos (Martin, 2026-11-03: "Ctrl+P ne fonctionne pas sur ProDFos"): Ctrl+P on the ProDFos tab asks ProDFos to print
-// its open PDF, and never prints the Office In 1 window. ProDFos itself is a stand-in page here that records what it is told.
+// its open PDF, and never prints the In 1 Suite window. ProDFos itself is a stand-in page here that records what it is told.
 for (const [name, viewport, mobile] of [['PC', { width: 1440, height: 900 }, false], ['Phone', { width: 390, height: 844 }, true]]) {
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile });
   await ctx.route('https://fisbal.github.io/prodfos/**', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>ProDFos</title><body>PDF<script>window.addEventListener("message", e => { if (e.data && e.data.type === "oi1-print") { window.printed = (window.printed || 0) + 1; document.title = "printed " + window.printed; const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="; parent.postMessage({ type: "prodfos-print-pages", name: "test.pdf", pages: [png, png] }, "*"); } if (e.data && e.data.type === "oi1-hello") { window.hostSaves = e.data.save === true; } }); parent.postMessage({ type: "prodfos-hello" }, "*"); window.saveScan = () => parent.postMessage({ type: "prodfos-save", name: "Scan 1.pdf", mime: "application/pdf", bytes: new TextEncoder().encode("%PDF-1.4 scan") }, "*");</script>' }));
@@ -294,28 +294,28 @@ for (const [name, viewport, mobile] of [['PC', { width: 1440, height: 900 }, fal
   const frame = page.frameLocator(`${H} iframe.embed`);
   await frame.locator('body').waitFor({ timeout: 10000 }).catch(() => {});
   await page.locator(`${H} .embed-bar`).click().catch(() => {});
-  check(/[?&]host=oi1/.test(await page.locator(`${H} iframe.embed`).getAttribute('src') ?? ''), `${name} ProDFos: Office In 1 tells ProDFos it is inside (host=oi1)`);
+  check(/[?&]host=oi1/.test(await page.locator(`${H} iframe.embed`).getAttribute('src') ?? ''), `${name} ProDFos: In 1 Suite tells ProDFos it is inside (host=oi1)`);
   // ProDFos cannot print a PDF from inside the frame (Martin, 2026-11-03: "print still not working"): it sends its pages
-  // as pictures and Office In 1 prints them from its own window, one page per sheet.
+  // as pictures and In 1 Suite prints them from its own window, one page per sheet.
   const popup = page.waitForEvent('popup', { timeout: 5000 }).catch(() => null);
   await page.keyboard.press('Control+P');
   await page.waitForTimeout(500);
   const win = await popup;
   if (win) await win.waitForLoadState().catch(() => {});
   const shown = win ? await win.evaluate(() => ({ imgs: document.images.length, title: document.title })).catch(() => ({ imgs: 0, title: '' })) : { imgs: 0, title: '' };
-  check(shown.imgs === 2 && shown.title === 'test.pdf', `${name} ProDFos: the pages print from Office In 1's window (${shown.imgs} pages, "${shown.title}")`);
+  check(shown.imgs === 2 && shown.title === 'test.pdf', `${name} ProDFos: the pages print from In 1 Suite's window (${shown.imgs} pages, "${shown.title}")`);
   const printed = await page.frames().find(f => f.url().startsWith('https://fisbal.github.io/prodfos/'))?.evaluate(() => window.printed || 0).catch(() => 0);
   check(printed === 1, `${name} ProDFos: Ctrl+P asks ProDFos to print the open PDF (${printed})`);
-  check(!(await page.evaluate(() => window.__oi1Printed || 0)), `${name} ProDFos: Ctrl+P does not print the Office In 1 window`);
-  // The scanner's PDF (Martin, 2026-11-16: "ne fonctionne pas dans Office In 1"): a download made inside the frame is lost
-  // in the Android apps, so ProDFos hands the file to Office In 1, which saves it with its own Save.
+  check(!(await page.evaluate(() => window.__oi1Printed || 0)), `${name} ProDFos: Ctrl+P does not print the In 1 Suite window`);
+  // The scanner's PDF (Martin, 2026-11-16: "ne fonctionne pas dans In 1 Suite"): a download made inside the frame is lost
+  // in the Android apps, so ProDFos hands the file to In 1 Suite, which saves it with its own Save.
   const pf = page.frames().find(f => f.url().startsWith('https://fisbal.github.io/prodfos/'));
-  check(await pf?.evaluate(() => window.hostSaves === true).catch(() => false), `${name} ProDFos: Office In 1 tells ProDFos it saves its files`);
+  check(await pf?.evaluate(() => window.hostSaves === true).catch(() => false), `${name} ProDFos: In 1 Suite tells ProDFos it saves its files`);
   await page.evaluate(() => { window.showSaveFilePicker = undefined; });
   const dl = page.waitForEvent('download', { timeout: 5000 }).catch(() => null);
   await pf?.evaluate(() => window.saveScan()).catch(() => {});
   const got = await dl;
-  check(got?.suggestedFilename() === 'Scan 1.pdf', `${name} ProDFos: a scanned PDF is saved by Office In 1 (${got?.suggestedFilename() ?? 'nothing'})`);
+  check(got?.suggestedFilename() === 'Scan 1.pdf', `${name} ProDFos: a scanned PDF is saved by In 1 Suite (${got?.suggestedFilename() ?? 'nothing'})`);
   await ctx.close();
 }
 

@@ -1,4 +1,4 @@
-// Confidential mode (Martin, 2026-11-05: a health worker asked if patient notes are safe in Office In 1).
+// Confidential mode (Martin, 2026-11-05: a health worker asked if patient notes are safe in In 1 Suite).
 // This file only says whether the mode is on and whether it is unlocked. It has no imports, so any part of the app
 // (storage, grammar, AI, cloud, dictation) can ask it without import cycles. The keys live in vault.ts.
 

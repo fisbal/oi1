@@ -1,6 +1,6 @@
 # Builds, releases and updates
 
-Every merge to `main` ships Office In 1 everywhere at once (`.github/workflows/build.yml`):
+Every merge to `main` ships In 1 Suite everywhere at once (`.github/workflows/build.yml`):
 
 | Build | Where | Made with |
 |---|---|---|
@@ -33,7 +33,7 @@ Links that always point at the newest version (for DownloadOS and for sharing):
 ## Updates
 
 - **Windows and Mac** check `latest.json` on the newest release when it starts (and every 6 hours), shows
-  "Office In 1 x.y.z is ready", and on "Update now" downloads the signed installer, installs it and restarts.
+  "In 1 Suite x.y.z is ready", and on "Update now" downloads the signed installer, installs it and restarts.
 - **Android** asks GitHub for the newest release, shows the same message, and "Update now" downloads the new APK;
   opening it installs it over the old one (same signing key, higher version).
 - **Web** updates itself through the service worker.
@@ -53,7 +53,7 @@ Make them once, on any computer with Node.js and Java:
 
 ```sh
 npx @tauri-apps/cli signer generate -w oi1-updater.key
-keytool -genkeypair -keystore oi1-release.jks -alias oi1 -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Office In 1"
+keytool -genkeypair -keystore oi1-release.jks -alias oi1 -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=In 1 Suite"
 base64 -w0 oi1-release.jks        # on Windows PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes("oi1-release.jks"))
 ```
 

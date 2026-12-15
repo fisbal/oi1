@@ -1,4 +1,4 @@
-// Excel number format codes: what Office In 1 writes for a cell's format, and what it reads back from Excel's codes
+// Excel number format codes: what In 1 Suite writes for a cell's format, and what it reads back from Excel's codes
 // (in .xlsx files and in cells pasted from Excel). Kept apart from xlsx.ts so pasting needs no zip library.
 
 import { currencyOfCode, currencySymbol } from './currency';

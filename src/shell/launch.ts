@@ -1,4 +1,4 @@
-// Office In 1 as the place files open by themselves (critical review 2026-12-13, top recommendation):
+// In 1 Suite as the place files open by themselves (critical review 2026-12-13, top recommendation):
 //  - double-click a Word, Excel or PowerPoint file in Windows (or "Open with" on Mac/ChromeOS): the installed app
 //    receives it through the File Handling API (manifest "file_handlers" + window.launchQueue);
 //  - "Share" a file from another app on an Android phone: the service worker receives it (manifest "share_target",

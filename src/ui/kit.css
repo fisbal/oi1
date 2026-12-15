@@ -375,7 +375,7 @@
 /* A menu opened from a button of a faded strip must show whole: the fade (a mask) would cut it to the strip's height. */
 [data-sa]:has(.drop-panel, [aria-expanded='true']) { -webkit-mask-image: none; mask-image: none; }
 
-/* ---------- Office In 1 tab: "Every app", one soft key per app in its colour (same in every app) ---------- */
+/* ---------- In 1 Suite tab: "Every app", one soft key per app in its colour (same in every app) ---------- */
 .app-keys { display: grid; grid-template-columns: repeat(3, auto); gap: 5px 6px; align-content: start; padding-top: 2px; }
 .app-key {
   --soft: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -402,7 +402,7 @@
 .app-key:disabled { cursor: default; color: var(--muted); border-style: dashed; background: rgba(var(--fg-rgb), .02); }
 .app-key:disabled .app-key-art { opacity: .5; filter: saturate(.5); }
 @keyframes app-key-in { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
-/* The other buttons of the Office In 1 tab take the soft colour of the app they lead to. */
+/* The other buttons of the In 1 Suite tab take the soft colour of the app they lead to. */
 .rgroup.tinted .rb.big .key { color: color-mix(in srgb, var(--accent) 75%, var(--ink)); border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, var(--key-top)), var(--key-bottom)); }
 .rgroup.tinted .rb.big:hover:not(:disabled) .key { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, transparent);

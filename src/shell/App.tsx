@@ -524,7 +524,8 @@ export default function App() {
             <div className="hero">
               <div className="reveal">
                 <span className="kicker">{t('home.kicker')}</span>
-                <h1>{t('home.welcome').replace(/1\s*$/, '')}<span className="gold-text">1</span></h1>
+                {/* The suite's name keeps its 1 in gold wherever the language puts the name in the sentence. */}
+                <h1>{(() => { const [before, after = ''] = t('home.welcome').split('In 1 Suite'); return <>{before}<span style={{ whiteSpace: 'nowrap' }}>In <span className="gold-text">1</span> Suite</span>{after}</>; })()}</h1>
                 <p className="sub">{t('home.subtitle')}</p>
               </div>
               <div className="hero-actions reveal" style={{ '--i': 2 } as CSSProperties}>

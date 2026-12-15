@@ -43,7 +43,7 @@ try {
     await page.locator(BODY).first().click();
     await page.keyboard.type('My own letter stays as it is.');
 
-    // The track is Martin's own tool (2026-12-15: "just visible for me"): a person who installs Office In 1 sees no
+    // The track is Martin's own tool (2026-12-15: "just visible for me"): a person who installs In 1 Suite sees no
     // Test track button, and a plain click on the word count opens the word count as before.
     const viewTab = page.locator(`${H} .ribbon-tabs [role=tab]`, { hasText: /^View$/ }).first();
     const button = page.locator(`${H} .ribbon button[title="Test track"]`).first();

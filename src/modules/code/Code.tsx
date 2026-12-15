@@ -336,7 +336,7 @@ function CodeApp({ shell, initial, initialRef }: { shell: ShellApi; initial: Pro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.files, autoRun, page, showPreview, mobileView]);
 
-  // The preview runs on its own sandbox page (sandboxFrame.ts), never as srcdoc inside Office In 1: loaded when the
+  // The preview runs on its own sandbox page (sandboxFrame.ts), never as srcdoc inside In 1 Suite: loaded when the
   // frame appears (a new run, or the preview shown again) and when the page to show changes.
   const shownIn = useRef(new WeakMap<HTMLIFrameElement, string>());
   const previewHtml = useRef('');
@@ -895,7 +895,7 @@ function CodeApp({ shell, initial, initialRef }: { shell: ShellApi; initial: Pro
           {([['home', 'letter.tab.home'], ['run', 'code.tab.run'], ['tools', 'code.tab.tools'], ['corrector', 'code.tab.corrector'], ['training', 'code.tab.training'], ['github', 'code.tab.github']] as const).map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{t(label)}</button>
           ))}
-          <button type="button" role="tab" aria-selected={tab === 'oi1'} className={`ribbon-special${tab === 'oi1' ? ' on' : ''}`} onClick={() => setTab('oi1')}><span className="dot" />Office In 1</button>
+          <button type="button" role="tab" aria-selected={tab === 'oi1'} className={`ribbon-special${tab === 'oi1' ? ' on' : ''}`} onClick={() => setTab('oi1')}><span className="dot" />In 1 Suite</button>
           <button type="button" role="tab" aria-selected={tab === 'convert'} className={`ribbon-special ribbon-convert${tab === 'convert' ? ' on' : ''}`} onClick={() => setTab('convert')}>{t('convert.tab')}</button>
         <TutoTab />
         <RibbonToggle />

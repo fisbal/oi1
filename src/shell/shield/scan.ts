@@ -1,5 +1,5 @@
-// Bouclier, part 1: looks inside a file before Office In 1 opens it.
-// Office In 1 never runs macros, embedded programs or PDF scripts, so opening such a file here is already safe;
+// Bouclier, part 1: looks inside a file before In 1 Suite opens it.
+// In 1 Suite never runs macros, embedded programs or PDF scripts, so opening such a file here is already safe;
 // the point is to WARN the person, because the same file opened in Word, Excel, Acrobat or Windows could infect
 // the computer, and to refuse files that are not what their name says (a program renamed "facture.docx").
 // What is looked for follows the usual attack routes seen by CERTs and Microsoft: VBA macros (vbaProject.bin),
@@ -51,7 +51,7 @@ const RUNNABLE_EXT = [...BINARY_EXT, 'bat', 'cmd', 'ps1', 'vbs', 'vbe', 'jse', '
 
 async function scanZip(bytes: Uint8Array, name: string, out: Finding[]) {
   let zip: JSZip;
-  // Loaded only when a zip-based file is checked, not when Office In 1 starts.
+  // Loaded only when a zip-based file is checked, not when In 1 Suite starts.
   const { default: Zip } = await import('jszip');
   try { zip = await Zip.loadAsync(bytes); } catch { out.push({ level: 'warn', code: 'broken' }); return; }
   const files = Object.values(zip.files);

@@ -1,8 +1,8 @@
-// After the build: each app of Office In 1 also becomes an app that installs alone (Martin, 2026-12-13: In 1 Letter,
+// After the build: each app of In 1 Suite also becomes an app that installs alone (Martin, 2026-12-13: In 1 Letter,
 // In 1 Class... separately in Windows "Open with", like Word and Excel). See src/shell/InstallApps.tsx.
 // For every app in src/shell/modules.ts this writes dist/apps/<id>/:
-//   index.html             the same page as Office In 1, with <base href="../../"> so its files, service worker and
-//                          storage are Office In 1's own (one site, one set of documents), and its own manifest;
+//   index.html             the same page as In 1 Suite, with <base href="../../"> so its files, service worker and
+//                          storage are In 1 Suite's own (one site, one set of documents), and its own manifest;
 //   manifest.webmanifest   own id, name ("In 1 Letter", never translated: rule 15), icons and file_handlers.
 // Icons come from public/apps/<id>/ (made by scripts/app-icons.mjs; PNG only, the letter needs its font). The main manifest is not touched (rule 14).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -50,7 +50,7 @@ export function appManifest(app, main) {
     id: `/oi1/apps/${app.id}/`,
     name: app.name,
     short_name: app.name,
-    description: `${app.name}, part of Office In 1.`,
+    description: `${app.name}, part of In 1 Suite.`,
     lang: main.lang, dir: main.dir,
     start_url: './', scope: './',
     display: main.display, display_override: main.display_override, orientation: main.orientation,

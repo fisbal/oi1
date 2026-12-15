@@ -19,15 +19,15 @@ Pour les personnes qui écrivent des notes sensibles (note évolutive, dossier p
 ## Comment c'est protégé
 
 - Le NIP passe par PBKDF2-SHA-256 (600 000 tours, recommandation OWASP 2023), qui fabrique la clé protégeant une clé de données aléatoire de 256 bits. Le NIP n'est jamais enregistré.
-- Une **clé de secours** (24 caractères) est montrée une seule fois. Sans NIP ni clé de secours, personne ne peut relire les notes, même pas l'équipe d'Office In 1.
+- Une **clé de secours** (24 caractères) est montrée une seule fois. Sans NIP ni clé de secours, personne ne peut relire les notes, même pas l'équipe d'In 1 Suite.
 - Après 5 NIP faux, l'attente augmente (30 s, 1 min, 2 min… jusqu'à 15 min).
 - Quand c'est verrouillé, aucune app n'est ouverte : il n'y a rien à lire derrière l'écran.
 - Tout utilise la cryptographie du navigateur (Web Crypto), sans service extérieur.
 
 ## Les limites, à dire honnêtement
 
-- Un fichier qu'on enregistre soi-même hors de l'app (Word, PDF dans Téléchargements) n'est pas chiffré par Office In 1. Il faut le garder dans un endroit protégé (disque chiffré : BitLocker, FileVault ou téléphone avec code).
-- Le dossier officiel du patient doit rester dans le système certifié de la clinique ou de l'établissement. Office In 1 aide à rédiger, il ne le remplace pas.
+- Un fichier qu'on enregistre soi-même hors de l'app (Word, PDF dans Téléchargements) n'est pas chiffré par In 1 Suite. Il faut le garder dans un endroit protégé (disque chiffré : BitLocker, FileVault ou téléphone avec code).
+- Le dossier officiel du patient doit rester dans le système certifié de la clinique ou de l'établissement. In 1 Suite aide à rédiger, il ne le remplace pas.
 - Un appareil déjà infecté (logiciel espion) peut voir l'écran : l'antivirus de l'appareil reste nécessaire.
 - Au Québec, la Loi 25 et la Loi sur les renseignements de santé et de services sociaux s'appliquent à l'organisation : ce mode aide (confidentialité, journal des accès), mais il ne remplace pas ses règles et son responsable de la protection des renseignements personnels.
 

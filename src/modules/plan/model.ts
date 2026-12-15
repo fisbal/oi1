@@ -157,7 +157,7 @@ export function toIcs(p: Plan): string {
   const esc = (s: string) => s.replace(/[\\;,]/g, m => `\\${m}`).replace(/\n/g, '\\n');
   const d = (s: string) => s.replace(/-/g, '');
   const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Office In 1//In 1 Plan//EN', ...p.tasks.flatMap(t => [
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//In 1 Suite//In 1 Plan//EN', ...p.tasks.flatMap(t => [
     'BEGIN:VEVENT', `UID:${t.id}@in1plan`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${d(t.start)}`, `DTEND;VALUE=DATE:${d(addDays(t.due, 1))}`,
     `SUMMARY:${esc(t.title)}`, ...(t.notes ? [`DESCRIPTION:${esc(t.notes.slice(0, 1000))}`] : []), 'END:VEVENT',
   ]), 'END:VCALENDAR'].join('\r\n');

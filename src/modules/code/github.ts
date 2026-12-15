@@ -16,7 +16,7 @@ export class GitHubError extends Error {
 }
 
 /** A page where the user makes a token with the right access, filled in already. */
-export const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description=Office%20In%201%20Code%2B';
+export const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description=In%201%20Suite%20Code%2B';
 
 export function savedAccount(): Account | null {
   try { return JSON.parse(localStorage.getItem(SAVED) ?? 'null') as Account | null; } catch { return null; }
@@ -62,7 +62,7 @@ export async function ensureRepo(token: string, owner: string, repo: string, isP
   }
   const where = owner.toLowerCase() === login.toLowerCase() ? '/user/repos' : `/orgs/${owner}/repos`;
   const made = await gh<{ default_branch: string }>(token, 'POST', where, {
-    name: repo, private: isPrivate, auto_init: true, description: 'Made with In 1 Code+ (Office In 1)',
+    name: repo, private: isPrivate, auto_init: true, description: 'Made with In 1 Code+ (In 1 Suite)',
   });
   return made.default_branch || 'main';
 }

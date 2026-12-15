@@ -52,7 +52,7 @@ Les identifiants obtenus (« client ID ») ne sont pas secrets : envoie-les simp
 
 1. Active la **validation en deux étapes** sur ton compte Google (obligatoire pour les mots de passe d'application).
 2. Va sur https://myaccount.google.com/apppasswords → nom `In 1 Mail` → **Créer**. Google affiche 16 lettres (ex. `abcd efgh ijkl mnop`).
-3. Dans l'appli Office In 1 installée (Windows, Mac ou Android) : **In 1 Mail** → onglet **Envoi** → **Comptes** → partie « Gmail, Yahoo, iCloud et autres (IMAP) » → Fournisseur **Gmail**, ton adresse, colle les 16 lettres → **Connecter**. Puis **Recevoir**. Ne colle jamais ce mot de passe ailleurs (courriel, clavardage).
+3. Dans l'appli In 1 Suite installée (Windows, Mac ou Android) : **In 1 Mail** → onglet **Envoi** → **Comptes** → partie « Gmail, Yahoo, iCloud et autres (IMAP) » → Fournisseur **Gmail**, ton adresse, colle les 16 lettres → **Connecter**. Puis **Recevoir**. Ne colle jamais ce mot de passe ailleurs (courriel, clavardage).
 4. Pour couper l'accès : supprime le mot de passe d'application sur la même page Google (ou retire le compte dans In 1 Mail).
 
 Même chose pour Yahoo, iCloud, AOL, GMX, Zoho, Fastmail (le lien vers leur page « mot de passe d'application » est dans la fenêtre).

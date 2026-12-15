@@ -1,4 +1,4 @@
-// The right-click menu in In 1 Plan, Form and Code+ (Martin, 2026-11-06: "dans tout Office In 1 le menu clic droit doit
+// The right-click menu in In 1 Plan, Form and Code+ (Martin, 2026-11-06: "dans tout In 1 Suite le menu clic droit doit
 // avoir non seulement les outils de base comme copier coller mais plus"). Checks like a person, on PC, tablet and phone:
 // the menu opens on a task, a question and in the code, fits the screen with no cut text, and its choices work (a new
 // task, a task's priority, duplicate a question, select all and copy the code, comment a line).
