@@ -1,4 +1,4 @@
-// Renaming the tabs of Office In 1 (Martin, 2026-11-01: "rends possible renommer les onglets d'Office In 1"). On PC
+// Renaming the tabs of In 1 Suite (Martin, 2026-11-01: "rends possible renommer les onglets d'In 1 Suite"). On PC
 // and phone, in every app: a double-click (or a right-click / long press) on the tab opens a name box, Enter keeps the
 // new name and Escape cancels; the document takes the name (Class shows it in its status bar, so saving and exporting
 // use it), the name stays after a reload, and the ✎ button of the list of open documents renames too.

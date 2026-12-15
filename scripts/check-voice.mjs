@@ -1,4 +1,4 @@
-// "In 1", the voice of Office In 1 (Martin, 2026-11-03): the 🎙️ In 1 button in the top bar, used like a person would on
+// "In 1", the voice of In 1 Suite (Martin, 2026-11-03): the 🎙️ In 1 button in the top bar, used like a person would on
 // PC, phone and phone sideways. A pretend speech service says one phrase per listening: "In 1 ouvre Class" opens
 // In 1 Class, "In 1 nouvelle lettre" opens a letter, "In 1 dicte" starts dictation there, "In 1 annule" undoes, and a
 // free request goes to In 1 Assistant. The button is always on screen.

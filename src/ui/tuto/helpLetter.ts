@@ -117,7 +117,7 @@ export const HELP_LETTER: Record<string, HelpText> = {
   'letter.docs.profile': ['Saves your name, address and phone on this device to fill letters by themselves.', 'Enregistre vos nom, adresse et téléphone sur cet appareil pour remplir les lettres seules.'],
   'letter.docs.aiFill': ['Lets the AI fill the [fields] from what you tell it.', 'Laisse l’IA remplir les [champs] à partir de ce que vous lui dites.'],
   'letter.docs.aiWrite': ['Describe any letter and the AI writes it for you.', 'Décrivez n’importe quelle lettre et l’IA l’écrit pour vous.'],
-  // Office In 1
+  // In 1 Suite
   'letter.makeSlides': ['Turns the headings and paragraphs into an In 1 Stage presentation.', 'Transforme les titres et paragraphes en présentation In 1 Stage.'],
   'letter.savePdf': ['Saves the letter as a PDF file, ready to send.', 'Enregistre la lettre en PDF, prête à envoyer.'],
   'letter.openProdfos': ['Opens the document in ProDFos to sign, annotate or merge PDFs.', 'Ouvre le document dans ProDFos pour signer, annoter ou fusionner des PDF.'],

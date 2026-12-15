@@ -1,4 +1,4 @@
-// Little ‹ › arrows on every strip that scrolls sideways in Office In 1 (Martin, 2026-10-31: "le dernier onglet est
+// Little ‹ › arrows on every strip that scrolls sideways in In 1 Suite (Martin, 2026-10-31: "le dernier onglet est
 // impossible à ouvrir car caché, il faudrait une petite flèche… le faire pour tout Office"): the open documents, ribbon
 // tabs, ribbon panels, sheet tabs, Code+ file tabs, galleries. An arrow shows only on the side where something is
 // hidden; a click slides the strip, and the mouse wheel slides it too. The arrows float above the page (never inside

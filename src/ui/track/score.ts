@@ -1,9 +1,9 @@
-// In 1 Track: the proving ground of Office In 1 (Martin, 2026-12-14: "something we use to test a new car to see the
+// In 1 Track: the proving ground of In 1 Suite (Martin, 2026-12-14: "something we use to test a new car to see the
 // performance and the quality and to know if the product can satisfy the user... compared against what is already
 // done, Microsoft 365 and others. I want the best").
 //
 // An app is driven on a course of three files (everyday, heavy, extreme). Each lap measures six things, and each is
-// scored from 0 to 100 against the line the best apps are held to, not against Office In 1's own past:
+// scored from 0 to 100 against the line the best apps are held to, not against In 1 Suite's own past:
 //   - Typing: 0.1 s is the limit for feeling that the app reacts at once (Jakob Nielsen, "Response Times: The 3
 //     Important Limits", 1993, from Miller 1968 and Card, Robertson & Mackinlay 1991); Google's Core Web Vitals call an
 //     interaction good up to 200 ms and poor past 500 ms (web.dev, "Interaction to Next Paint").
@@ -162,7 +162,7 @@ export function showLine(id: MeasureId, level: Level): string {
   return id === 'open' || id === 'save' ? showTime(best) : id === 'typing' ? `${best} ms` : `${best} %`;
 }
 
-/** Office In 1 against another suite on one time: how many times faster (above 1) or slower (below 1). */
+/** In 1 Suite against another suite on one time: how many times faster (above 1) or slower (below 1). */
 export function versus(ours: number | undefined, theirSeconds: number | undefined): number | null {
   if (!ours || !theirSeconds || theirSeconds <= 0) return null;
   return Math.round((theirSeconds * 1000 / ours) * 10) / 10;

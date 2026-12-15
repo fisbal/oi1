@@ -1,4 +1,4 @@
-# Sécurité et droits d'auteur d'Office In 1
+# Sécurité et droits d'auteur d'In 1 Suite
 
 ## Ce que le code fait déjà
 
@@ -8,7 +8,7 @@
 | Lettres et classeurs importés (.docx, .xlsx, collage) | L'éditeur (ProseMirror/TipTap) ne garde que les éléments de son schéma ; les cellules sont du texte | `src/modules/letter`, `src/modules/class` |
 | Code de l'utilisateur dans Code+ | Aperçus dans des iframes `sandbox` sans `allow-same-origin` : ils ne peuvent pas lire les clés ni les documents | `src/modules/code` |
 | Injection de plug-ins ou de `<base>` | Content-Security-Policy `object-src 'none'; base-uri 'self'` | `index.html` |
-| Script glissé dans la page (XSS) qui volerait les clés | Content-Security-Policy stricte : `script-src 'self'` + empreinte SHA-256 du petit script du thème + WebAssembly + Puter, sans `unsafe-inline` ni `eval`. Le code des gens dans In 1 Code+ tourne sur sa propre page `preview.html`, dans un cadre « sandbox » sans accès à Office In 1 (comme CodePen), aussi hors ligne. Vérifié par `check:csp` (toutes les applis, injection bloquée, PC/tablette/téléphone) | `vite.config.ts`, `public/preview.html`, `src/modules/code/sandboxFrame.ts` |
+| Script glissé dans la page (XSS) qui volerait les clés | Content-Security-Policy stricte : `script-src 'self'` + empreinte SHA-256 du petit script du thème + WebAssembly + Puter, sans `unsafe-inline` ni `eval`. Le code des gens dans In 1 Code+ tourne sur sa propre page `preview.html`, dans un cadre « sandbox » sans accès à In 1 Suite (comme CodePen), aussi hors ligne. Vérifié par `check:csp` (toutes les applis, injection bloquée, PC/tablette/téléphone) | `vite.config.ts`, `public/preview.html`, `src/modules/code/sandboxFrame.ts` |
 | Bibliothèques avec failles connues | Dependabot (npm, Actions, Rust). `npm audit` signale seulement nanoid 2 dans le correcteur Hunspell : appelé avec une taille fixe (45), il n’est pas touché par ces failles ; la mise à jour casserait le correcteur | `.github/dependabot.yml` |
 | Erreurs de sécurité dans le code | CodeQL (security-extended) à chaque PR et chaque semaine | `.github/workflows/codeql.yml` |
 | Note globale de sécurité | OpenSSF Scorecard chaque semaine | `.github/workflows/scorecard.yml` |
@@ -46,7 +46,7 @@
   D'où l'importance du nom et de la marque.
 - Pour une preuve d'antériorité forte : l'historique Git daté sur GitHub en est déjà une ; on peut ajouter un enregistrement
   à l'OPIC (Canada, environ 50 à 65 $) ou une enveloppe e-Soleau à l'INPI (France, 15 €).
-- Le **nom** « Office In 1 » n'est protégé que par une marque déposée (OPIC/INPI/EUIPO). Attention : « Office » est une
+- Le **nom** « In 1 Suite » n'est protégé que par une marque déposée (OPIC/INPI/EUIPO). Attention : « Office » est une
   marque de Microsoft ; un avis d'un professionnel avant de déposer est conseillé.
 
 ## Sources
@@ -67,8 +67,8 @@ Bouton 🛡 sur l'accueil et dans la barre de chaque appli (sur PC). Il travaill
 | Vérifie chaque lien cliqué dans un document | Schémas dangereux (`javascript:`), astuce « @ », lettres sosies (punycode), marques imitées (paypa1, paypal.com.faux.xyz), texte du lien qui ment, raccourcisseurs, extensions à risque | `links.ts` |
 | Liste mondiale de sites dangereux, mise à jour chaque jour | ~850 000 sites (HaGeZi Threat Intelligence Feeds GPL-3.0, refaite plusieurs fois par jour à partir d'URLhaus, OpenPhish, PhishTank, ThreatFox…; Phishing.Database MIT; Block List Project). Si aucune liste vivante ne répond, le workflow échoue pour qu'on le voie, publiés en empreintes SHA-256 réparties en 256 petits fichiers : l'appli ne télécharge que celui dont elle a besoin, le site visité n'est jamais envoyé (comme Google Safe Browsing) | `feed.ts`, `.github/workflows/shield-feed.yml`, `scripts/shield-feed.py` |
 | Anti-arnaque du texte collé | 16 familles (cartes-cadeaux, crypto, « nouveau RIB », code SMS demandé, faux support technique, colis, héritage, sextorsion…) en 5 langues ; plusieurs signes ensemble, jamais un mot seul | `scam.ts` |
-| Vaccin | Toute menace « danger » devient un anticorps (empreinte du fichier ou nom du site) : bloquée tout de suite la prochaine fois, même hors ligne. « Partager avec tous » ouvre un ticket GitHub (empreinte seulement) ; quand Martin ajoute l'étiquette `approved`, l'antidote part dans la liste du lendemain pour tous les Office In 1 | `feed.ts`, onglet Vaccins |
+| Vaccin | Toute menace « danger » devient un anticorps (empreinte du fichier ou nom du site) : bloquée tout de suite la prochaine fois, même hors ligne. « Partager avec tous » ouvre un ticket GitHub (empreinte seulement) ; quand Martin ajoute l'étiquette `approved`, l'antidote part dans la liste du lendemain pour tous les In 1 Suite | `feed.ts`, onglet Vaccins |
 
-Limites honnêtes : ce n'est pas un antivirus système (une page web ou une appli Store ne peut pas analyser tout l'ordinateur). Garder Windows Defender / la protection du téléphone. Un PDF dont le JavaScript est caché dans un flux compressé peut échapper à l'analyse rapide, mais Office In 1 n'exécute jamais ce code.
+Limites honnêtes : ce n'est pas un antivirus système (une page web ou une appli Store ne peut pas analyser tout l'ordinateur). Garder Windows Defender / la protection du téléphone. Un PDF dont le JavaScript est caché dans un flux compressé peut échapper à l'analyse rapide, mais In 1 Suite n'exécute jamais ce code.
 
 Sources : MITRE ATT&CK (T1204.002, T1221, T1559.002), oletools (P. Lagadec), pdfid (D. Stevens), APWG, Unicode TR #39, FBI IC3 2024, Centre antifraude du Canada, cybermalveillance.gouv.fr, Forrest et al. 1994 (systèmes immunitaires artificiels).

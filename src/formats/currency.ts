@@ -1,6 +1,6 @@
-// The currencies a cell can show, whatever language Office In 1 speaks (Martin, 2026-11-06: "je devrais pouvoir changer
+// The currencies a cell can show, whatever language In 1 Suite speaks (Martin, 2026-11-06: "je devrais pouvoir changer
 // la monnaie quelque soit la langue… je voudrais utiliser $"). Each one has a symbol that tells it apart from the others,
-// so a sheet saved as .xlsx and opened again (in Office In 1 or Excel) keeps the same money.
+// so a sheet saved as .xlsx and opened again (in In 1 Suite or Excel) keeps the same money.
 
 /** ISO codes, most used first. */
 export const CURRENCIES = [
@@ -26,7 +26,7 @@ const DOLLAR_LCID: Record<string, string> = {
 const codes = new Set<string>(CURRENCIES);
 let ownSymbols: Map<string, string> | undefined;
 
-/** The symbol Office In 1 writes in an Excel format code: one per currency, so reading it back finds the same one. */
+/** The symbol In 1 Suite writes in an Excel format code: one per currency, so reading it back finds the same one. */
 export function currencySymbol(code: string): string {
   try {
     const part = new Intl.NumberFormat('en', { style: 'currency', currency: code }).formatToParts(1).find(p => p.type === 'currency')?.value;
@@ -54,7 +54,7 @@ export function currencyOfSymbol(sym: string): string | undefined {
   const up = s.toUpperCase();
   if (codes.has(up)) return up;
   if (BY_SYMBOL[s.replace(/\.$/, '')]) return BY_SYMBOL[s.replace(/\.$/, '')];
-  // The symbols Office In 1 writes itself ("F CFA", "MAD"…).
+  // The symbols In 1 Suite writes itself ("F CFA", "MAD"…).
   ownSymbols ??= new Map(CURRENCIES.map(c => [currencySymbol(c), c]));
   return ownSymbols.get(s);
 }

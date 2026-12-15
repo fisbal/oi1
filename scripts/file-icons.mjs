@@ -1,4 +1,4 @@
-// Makes the FILE icons (what Windows Explorer shows on a .xlsx, .docx, .pptx… that opens with Office In 1), one per app
+// Makes the FILE icons (what Windows Explorer shows on a .xlsx, .docx, .pptx… that opens with In 1 Suite), one per app
 // that opens files: public/apps/<id>/file-48.png, file-256.png, file-512.png.
 // Martin 2026-12-14 ("icone est tout petit"): without them Edge registers the file types with an empty Logo and Windows
 // draws the tiny 44 px app tile on a blank page. With file_handlers[].icons the OS can show a real file-type icon

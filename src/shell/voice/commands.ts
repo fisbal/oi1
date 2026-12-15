@@ -1,5 +1,5 @@
 /**
- * "In 1", the voice of Office In 1 (Martin, 2026-11-03): say "In 1, ouvre Class", "In 1, dicte", "In 1, annule"…
+ * "In 1", the voice of In 1 Suite (Martin, 2026-11-03): say "In 1, ouvre Class", "In 1, dicte", "In 1, annule"…
  * This file understands what was said, offline, in the 5 languages, with the many ways people say it.
  * Anything it does not know goes to In 1 Assistant as a free request.
  */

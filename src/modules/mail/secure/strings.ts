@@ -1,15 +1,15 @@
-// The words of In 1 Mail's accounts, phishing guard and encryption in the five languages of Office In 1
+// The words of In 1 Mail's accounts, phishing guard and encryption in the five languages of In 1 Suite
 // (kept here so the big i18n file only gets the ribbon names).
 import { getLanguage } from '../../../shell/i18n';
 
 type Row = [string, string, string, string, string]; // en, fr, es, pt, de
 const S = {
   title: ['Mail accounts', 'Comptes de courriel', 'Cuentas de correo', 'Contas de e-mail', 'E-Mail-Konten'],
-  lead: ['Receive and send your real mail here. You sign in at Microsoft or Google: Office In 1 never sees your password, and the sign-in keys are encrypted on this device.',
-    'Recevez et envoyez vos vrais courriels ici. Vous vous connectez chez Microsoft ou Google : Office In 1 ne voit jamais votre mot de passe, et les clés de connexion sont chiffrées sur cet appareil.',
-    'Reciba y envíe aquí su correo real. Inicia sesión en Microsoft o Google: Office In 1 nunca ve su contraseña y las claves de acceso se cifran en este dispositivo.',
-    'Receba e envie aqui seus e-mails reais. Você entra na Microsoft ou no Google: o Office In 1 nunca vê sua senha, e as chaves de acesso são criptografadas neste aparelho.',
-    'Empfangen und senden Sie hier Ihre echten E-Mails. Sie melden sich bei Microsoft oder Google an: Office In 1 sieht Ihr Passwort nie, und die Anmeldeschlüssel werden auf diesem Gerät verschlüsselt.'],
+  lead: ['Receive and send your real mail here. You sign in at Microsoft or Google: In 1 Suite never sees your password, and the sign-in keys are encrypted on this device.',
+    'Recevez et envoyez vos vrais courriels ici. Vous vous connectez chez Microsoft ou Google : In 1 Suite ne voit jamais votre mot de passe, et les clés de connexion sont chiffrées sur cet appareil.',
+    'Reciba y envíe aquí su correo real. Inicia sesión en Microsoft o Google: In 1 Suite nunca ve su contraseña y las claves de acceso se cifran en este dispositivo.',
+    'Receba e envie aqui seus e-mails reais. Você entra na Microsoft ou no Google: o In 1 Suite nunca vê sua senha, e as chaves de acesso são criptografadas neste aparelho.',
+    'Empfangen und senden Sie hier Ihre echten E-Mails. Sie melden sich bei Microsoft oder Google an: In 1 Suite sieht Ihr Passwort nie, und die Anmeldeschlüssel werden auf diesem Gerät verschlüsselt.'],
   outlook: ['Outlook.com, Hotmail, Live', 'Outlook.com, Hotmail, Live', 'Outlook.com, Hotmail, Live', 'Outlook.com, Hotmail, Live', 'Outlook.com, Hotmail, Live'],
   gmail: ['Gmail', 'Gmail', 'Gmail', 'Gmail', 'Gmail'],
   connect: ['Connect', 'Connecter', 'Conectar', 'Conectar', 'Verbinden'],

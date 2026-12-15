@@ -29,7 +29,7 @@ const prodfos: OI1Module = {
       frame.contentWindow?.postMessage({ type: 'oi1-lang', lang: getLanguage() }, new URL(PRODFOS_URL).origin);
     };
     label();
-    // Ctrl+P (⌘P) while this tab is on screen prints the open PDF in ProDFos, not the Office In 1 window.
+    // Ctrl+P (⌘P) while this tab is on screen prints the open PDF in ProDFos, not the In 1 Suite window.
     // When the PDF itself has the focus, ProDFos catches Ctrl+P on its own.
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 'p' || !el.offsetParent) return;
@@ -38,15 +38,15 @@ const prodfos: OI1Module = {
       frame.contentWindow?.postMessage({ type: 'oi1-print' }, new URL(PRODFOS_URL).origin);
     };
     window.addEventListener('keydown', onKey, true);
-    // Print from ProDFos (its button, Ctrl+P): a browser cannot print a PDF from a frame inside Office In 1 (Martin,
+    // Print from ProDFos (its button, Ctrl+P): a browser cannot print a PDF from a frame inside In 1 Suite (Martin,
     // 2026-11-03: "print still not working"), so ProDFos sends its pages as pictures and they print from here.
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== new URL(PRODFOS_URL).origin || e.source !== frame.contentWindow) return;
       const d = e.data as { type?: string; name?: unknown; pages?: unknown; mime?: unknown; bytes?: unknown };
-      // ProDFos asks who is around it: Office In 1 answers that it saves ProDFos' files (see below).
+      // ProDFos asks who is around it: In 1 Suite answers that it saves ProDFos' files (see below).
       if (d?.type === 'prodfos-hello') { hello(); return; }
       // Save from ProDFos (a scanned PDF, an edited PDF...): a download started inside the frame is lost in the Android
-      // apps (Martin, 2026-11-16: the scanner did not work in Office In 1), so Office In 1 saves it with its own Save.
+      // apps (Martin, 2026-11-16: the scanner did not work in In 1 Suite), so In 1 Suite saves it with its own Save.
       if (d?.type === 'prodfos-save') {
         if (!(d.bytes instanceof Uint8Array) || !d.bytes.length || d.bytes.length > 500 * 1024 * 1024) return;
         const name = (typeof d.name === 'string' && d.name.trim() ? d.name : 'ProDFos.pdf').replace(/[\\/:*?"<>|]/g, '_').slice(0, 200);

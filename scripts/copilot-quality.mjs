@@ -8,7 +8,7 @@ import { appendFileSync } from 'node:fs';
 
 const MODELS = (process.env.MODELS || 'onnx-community/Qwen2.5-0.5B-Instruct:q4f16,onnx-community/Qwen2.5-0.5B-Instruct:q8,onnx-community/Qwen2.5-1.5B-Instruct:q4f16').split(',');
 const SYSTEM = (app, role) => [
-  `You are the copilot built into ${app}, an app of the Office In 1 suite (Letter for documents, Class for spreadsheets, Stage for presentations, Code+ for code, ProDFos for PDFs).`,
+  `You are the copilot built into ${app}, an app of the In 1 Suite suite (Letter for documents, Class for spreadsheets, Stage for presentations, Code+ for code, ProDFos for PDFs).`,
   role,
   'The user\'s interface language is French. Write your explanations in French unless the user writes to you in another language.',
   'When you rewrite, correct, shorten or continue content, keep the language the content is written in (unless asked to translate) and reply with only the resulting content: no introduction, no quotes, no comments, so it can be applied as it is.',

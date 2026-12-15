@@ -7,10 +7,10 @@
 <title>In 1 Code+</title>
 <style>html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
 <!-- In 1 Code+'s sandbox page (src/modules/code/sandboxFrame.ts).
-     Office In 1 itself only runs its own scripts (Content-Security-Policy script-src 'self'), and a frame made with
+     In 1 Suite itself only runs its own scripts (Content-Security-Policy script-src 'self'), and a frame made with
      srcdoc, data: or blob: inherits that rule, so people's code could not run in it. This page has its own address,
      so it does not inherit the rule; it puts the code in a frame sandboxed WITHOUT allow-same-origin (an opaque
-     origin: no access to Office In 1's storage, keys or files), like CodePen and StackBlitz. Being a normal page of
+     origin: no access to In 1 Suite's storage, keys or files), like CodePen and StackBlitz. Being a normal page of
      the site, it is kept by the service worker, so the preview also works offline. It relays the frame's messages
      (console, storage, links) to Code+ and back. -->
 </head>

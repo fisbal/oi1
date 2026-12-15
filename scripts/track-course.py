@@ -4,7 +4,7 @@ Letter that tests the performance of the tools, like the track used to test a ne
 
 Makes the three Word files every lap is driven on, and course.json, which says exactly what was put in each file
 (words, headings, tables, pictures, lists, links...). The files are written by python-docx, an independent writer
-that follows the Word file rules with none of Office In 1's code, so what In 1 Letter reads can be compared with
+that follows the Word file rules with none of In 1 Suite's code, so what In 1 Letter reads can be compared with
 what is really in the file. The same seed gives the same files: a lap today and a lap in a year run the same course.
 
   everyday  a one-page business letter
@@ -254,7 +254,7 @@ class Course:
     def save(self, name):
         path = os.path.join(OUT, f'{name}.docx')
         self.doc.core_properties.title = f'In 1 Track: {name}'
-        self.doc.core_properties.author = 'Office In 1'
+        self.doc.core_properties.author = 'In 1 Suite'
         self.doc.save(path)
         return dict(self.n, bytes=os.path.getsize(path))
 
@@ -282,7 +282,7 @@ def everyday():
 
 def report(name, seed, chapters):
     c = Course(seed)
-    c.header_footer('In 1 Track: test report', 'Office In 1')
+    c.header_footer('In 1 Track: test report', 'In 1 Suite')
     c.doc.add_paragraph('Annual report of activities', style='Title')
     c.count('Annual report of activities')
     c.n['paragraphs'] += 1

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=816">
 <meta name="google" content="notranslate">
-<title>Office In 1 — Affiche</title>
+<title>In 1 Suite — Affiche</title>
 <link rel="icon" href="../icons/icon.svg">
-<!-- The printable poster (US Letter): what Office In 1 is, how it differs, two QR codes to install.
+<!-- The printable poster (US Letter): what In 1 Suite is, how it differs, two QR codes to install.
      The apps, screenshots and version come from info.json, so scripts/promo.mjs prints it again at every build.
      ?lang=fr|en|both (French front, English back)   ?theme=dark (black and gold; light is the default) -->
 <style>
@@ -103,7 +103,7 @@ footer { margin-top: 10px; display: flex; justify-content: space-between; font-s
 <body>
 <template id="tpl">
 <div class="page">
-  <header><img src="../icons/icon.svg" alt=""><h1>Office In <span class="g">1</span></h1><div class="kick" data-k="kick"></div></header>
+  <header><img src="../icons/icon.svg" alt=""><h1>In <span class="g">1</span> Suite</h1><div class="kick" data-k="kick"></div></header>
   <section class="hero">
     <div class="txt"><h2 data-k="big"></h2><p class="sub" data-k="sub"></p><div class="mil" data-k="mil"></div></div>
     <div class="devices" data-k="devices"></div>
@@ -123,7 +123,7 @@ footer { margin-top: 10px; display: flex; justify-content: space-between; font-s
   document.body.classList.add(q.get('theme') === 'dark' ? 'dark' : 'light'); // light by default (Martin, 2026-11-03)
   document.documentElement.lang = langs[0];
   const d = await OI1Kit.load(), k = d.links;
-  document.title = 'Office In 1 — ' + (langs.length > 1 ? 'Affiche · Poster' : langs[0] === 'fr' ? 'Affiche' : 'Poster');
+  document.title = 'In 1 Suite — ' + (langs.length > 1 ? 'Affiche · Poster' : langs[0] === 'fr' ? 'Affiche' : 'Poster');
   const bag = '<svg class="bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 
   for (const L of langs) {
@@ -164,7 +164,7 @@ footer { margin-top: 10px; display: flex; justify-content: space-between; font-s
       ['Your files', 'On your device', 'OneDrive by default', 'Google Drive'],
       ['Military templates', 'Included', 'Search for them', 'Search for them'],
     ];
-    $('tbl').innerHTML = `<thead><tr><th></th><th class="oi">Office In 1</th><th>Microsoft 365</th><th>Google Docs</th></tr></thead><tbody>` +
+    $('tbl').innerHTML = `<thead><tr><th></th><th class="oi">In 1 Suite</th><th>Microsoft 365</th><th>Google Docs</th></tr></thead><tbody>` +
       rows.map(r => `<tr><th>${r[0]}</th><td class="oi">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</tbody>';
     const when = new Date(d.built || Date.now()).toLocaleDateString(FR ? 'fr-CA' : 'en-CA', { month: 'long', year: 'numeric' });
     $('note').textContent = tx(`Offres grand public, ${when}. Microsoft 365, Word, Excel, PowerPoint, OneDrive, Google Docs, Sheets, Slides et Drive sont des marques de leurs propriétaires.`,
@@ -179,7 +179,7 @@ footer { margin-top: 10px; display: flex; justify-content: space-between; font-s
       <div class="qcard store"><div class="qr"><img class="code" src="qr-store.svg" alt="QR Microsoft Store"><img class="mark" src="../icons/icon.svg" alt=""></div>
         <div><div class="t">${bag}Microsoft Store</div>
         <div class="s">${tx('Sur un PC Windows : installation signée, mises à jour automatiques.', 'On a Windows PC: signed install, automatic updates.')}</div>
-        <div class="url">${tx('Cherchez « Office In 1 »', 'Search “Office In 1”')}</div></div></div>`;
+        <div class="url">${tx('Cherchez « In 1 Suite »', 'Search “In 1 Suite”')}</div></div></div>`;
 
     $('f1').textContent = [d.version && 'v' + d.version, tx('Se met à jour tout seul', 'Updates itself'), tx('5 langues', '5 languages'), tx('Fonctionne hors ligne', 'Works offline')].filter(Boolean).join(' · ');
     $('f2').textContent = tx('Créé à Québec par MartinB', 'Made in Québec City by MartinB');

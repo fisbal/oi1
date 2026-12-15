@@ -1551,7 +1551,7 @@ function buildCommands(a: RibbonActions, body: Editor, ed: Editor, setView: (v: 
   const run = () => ed.chain().focus();
   const g = {
     home: t('letter.tab.home'), insert: t('letter.tab.insert'), design: t('letter.tab.design'), layout: t('letter.tab.layout'),
-    review: t('letter.tab.review'), view: t('letter.tab.view'), smart: t('letter.tab.smart'), docs: t('letter.tab.docs'), oi1: 'Office In 1', file: t('letter.tab.file'), table: t('letter.tab.table'),
+    review: t('letter.tab.review'), view: t('letter.tab.view'), smart: t('letter.tab.smart'), docs: t('letter.tab.docs'), oi1: 'In 1 Suite', file: t('letter.tab.file'), table: t('letter.tab.table'),
   };
   const c = (id: string, label: string, group: string, runIt: () => unknown, icon?: string, keys?: string, disabled?: boolean): Command =>
     ({ id, label, group, run: () => { runIt(); }, icon, keys, disabled });

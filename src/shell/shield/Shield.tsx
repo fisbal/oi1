@@ -140,7 +140,7 @@ function ShieldPanel({ prefill, onClose }: { prefill: string; onClose: () => voi
   const shareUrl = (a: Antibody) => `${ISSUE_URL}?${new URLSearchParams({
     title: `Antidote: ${a.kind === 'host' ? a.key : `file ${a.key.slice(0, 12)}`}`,
     labels: 'antidote',
-    body: `kind: ${a.kind}\nkey: ${a.key}\nsigns: ${a.codes.join(', ')}\n\n(Sent from the Office In 1 shield. Only the fingerprint or the site name is shared, never the document.)`,
+    body: `kind: ${a.kind}\nkey: ${a.key}\nsigns: ${a.codes.join(', ')}\n\n(Sent from the In 1 Suite shield. Only the fingerprint or the site name is shared, never the document.)`,
   })}`;
   const date = meta?.updated ? new Date(meta.updated).toLocaleDateString() : '';
 

@@ -1,5 +1,5 @@
 // In 1 Letter's ribbon: Word's tabs (File, Home, Insert, Layout, Review, View, Table) plus what Word lacks:
-// Design themes, a Smart tab with one-click tools, an Office In 1 tab that links Letter to every other app,
+// Design themes, a Smart tab with one-click tools, an In 1 Suite tab that links Letter to every other app,
 // and a command search that finds any command by name.
 
 import { SignatureMenu, type SignaturePlace } from '../../ui/signature/SignatureMenu';
@@ -327,7 +327,7 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             onMouseDown={e => e.preventDefault()} onClick={() => setTab(id)}>{t(tabLabel[id])}</button>
         ))}
         <button type="button" role="tab" aria-selected={shownTab === 'oi1'} className={`ribbon-special${shownTab === 'oi1' ? ' on' : ''}`}
-          onMouseDown={e => e.preventDefault()} onClick={() => setTab('oi1')}><span className="dot" />Office In 1</button>
+          onMouseDown={e => e.preventDefault()} onClick={() => setTab('oi1')}><span className="dot" />In 1 Suite</button>
         {convertPanel && <button type="button" role="tab" aria-selected={shownTab === 'convert'} className={`ribbon-special ribbon-convert${shownTab === 'convert' ? ' on' : ''}`}
           onMouseDown={e => e.preventDefault()} onClick={() => setTab('convert')}>{t('convert.tab')}</button>}
         <TutoTab />

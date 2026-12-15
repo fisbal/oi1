@@ -108,7 +108,7 @@ export async function pagesToPdf(pages: Pages, title: string): Promise<Blob> {
   const { PDFDocument } = await import('pdf-lib');
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
-  pdf.setCreator('Office In 1');
+  pdf.setCreator('In 1 Suite');
   // Points: 72 per inch; the screen has 96 pixels per inch.
   const pw = pages.width * 0.75, ph = pages.height * 0.75;
   for (const n of pages.nodes) {

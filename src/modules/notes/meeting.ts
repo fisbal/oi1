@@ -34,7 +34,7 @@ export function sentences(transcript: string): string[] {
 // Whole words only, accented letters included (\b does not know "à" or "ü").
 const w = (alts: string) => new RegExp(`(?<![\\p{L}])(?:${alts})(?![\\p{L}])`, 'iu');
 
-// Things to do, in the five languages of Office In 1.
+// Things to do, in the five languages of In 1 Suite.
 const TODO = [
   // fr
   w(String.raw`il faut|faut que|on doit|nous devons|vous devez|tu dois|je dois|il faudra|à faire|a faire|n'oubliez pas|n'oublie pas|pensez à|pense à|je vais|on va|nous allons|merci de|prière de|devoir pour|pour (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|demain)|avant (lundi|mardi|mercredi|jeudi|vendredi|le \d+|demain|la fin)`),

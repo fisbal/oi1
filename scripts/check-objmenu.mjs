@@ -1,4 +1,4 @@
-// The right-click menu in In 1 Stage, Draw and Image (Martin, 2026-11-06: "dans tout Office In 1 le menu clic droit doit
+// The right-click menu in In 1 Stage, Draw and Image (Martin, 2026-11-06: "dans tout In 1 Suite le menu clic droit doit
 // avoir non seulement les outils de base comme copier coller mais plus"). Checks like a person, on PC, tablet and phone:
 // the menu opens on an object, on the page and on a slide thumbnail, fits the screen with no cut text, and its choices
 // work (duplicate an object, duplicate a slide, copy and paste, the text tools while typing in a box, pick a tool, turn
@@ -63,7 +63,7 @@ for (const [name, viewport, touch] of DEVICES) {
     if (!b) check(false, `${n}: the first slide has boxes`);
     else {
       await right(page, ...Object.values(mid(b)));
-      check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on a box opens the Office In 1 menu`);
+      check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on a box opens the In 1 Suite menu`);
       if (await fits(page, n, viewport)) {
         check(await page.locator('.cell-menu [data-id="arrange"]').count() === 1 && await page.locator('.cell-menu [data-id="align"]').count() === 1, `${n}: the menu has Arrange and Align for the box`);
         await pick(page, 'duplicate');
@@ -107,7 +107,7 @@ for (const [name, viewport, touch] of DEVICES) {
     const n = `Draw ${name}`;
     const pg = await page.locator(`${H} .dr-page`).boundingBox();
     await right(page, pg.x + pg.width * 0.2, pg.y + pg.height * 0.2);
-    check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on the page opens the Office In 1 menu`);
+    check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on the page opens the In 1 Suite menu`);
     if (await fits(page, n, viewport)) {
       await pick(page, 'tool');
       await pick(page, 'tool-shape');
@@ -133,7 +133,7 @@ for (const [name, viewport, touch] of DEVICES) {
     await page.waitForTimeout(1500);
     const fr = await page.locator(`${H} .im-frame`).boundingBox();
     await right(page, ...Object.values(mid(fr)));
-    check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on the photo opens the Office In 1 menu`);
+    check(await page.locator('.cell-menu').isVisible(), `${n}: a right click on the photo opens the In 1 Suite menu`);
     if (await fits(page, n, viewport)) {
       const w0 = fr.width;
       await pick(page, 'turn');

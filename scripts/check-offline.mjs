@@ -1,4 +1,4 @@
-// Checks the service worker (public/sw.js) like a person who uses Office In 1 every day, on a copy of the build:
+// Checks the service worker (public/sw.js) like a person who uses In 1 Suite every day, on a copy of the build:
 //  - versioned files (assets/) are kept on the device and a second start asks the server for none of them;
 //  - the page itself is still asked for at every start, so a new version shows up at the next start (rule 14:
 //    the Microsoft Store app is this site and must always update);

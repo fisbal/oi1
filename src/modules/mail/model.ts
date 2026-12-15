@@ -199,7 +199,7 @@ function topHeaders(m: Mail, from: string, o: EmlOptions, subject = m.subject): 
     `Subject: ${hdr(subject)}`, `Date: ${new Date(m.at).toUTCString()}`, 'MIME-Version: 1.0',
     ...(o.send ? [`Message-ID: <${m.id}.${Date.now().toString(36)}@${domainPart(from)}>`] : ['X-Unsent: 1']),
     ...(o.inReplyTo ? [`In-Reply-To: ${o.inReplyTo}`, `References: ${o.inReplyTo}`] : []),
-    'X-Mailer: In 1 Mail (Office In 1)', ...(o.headers ?? []),
+    'X-Mailer: In 1 Mail (In 1 Suite)', ...(o.headers ?? []),
   ];
 }
 /** The message as it leaves through an account (Gmail API / Microsoft Graph take it as it is). */
