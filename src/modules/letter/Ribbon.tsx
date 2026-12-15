@@ -3,6 +3,7 @@
 // and a command search that finds any command by name.
 
 import { SignatureMenu, type SignaturePlace } from '../../ui/signature/SignatureMenu';
+import { useTrackOn } from '../../ui/track/owner';
 import type { Signature } from '../../ui/signature/store';
 import { AutoPunctBtn } from '../../ui/AutoPunctBtn';
 import { useEditorState, type Editor } from '@tiptap/react';
@@ -245,6 +246,7 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
   /** The Convert tab, the same in every app. */
   convertPanel?: ReactNode;
 }) {
+  const trackShown = useTrackOn();
   const [tab, setTab] = useState<TabId>('home');
   const s = useEditorState({
     editor,
@@ -800,9 +802,12 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             <Btn big icon="onepage" title="letter.onePage" onClick={() => setView({ zoom: 'page' })} active={view.zoom === 'page'} disabled={view.layout === 'web'} />
             <Btn big icon="width" title="letter.pageWidth" onClick={() => setView({ zoom: 'width' })} active={view.zoom === 'width'} />
           </Group>
-          <Group label="letter.group.quality">
-            <Btn big icon="gauge" title="letter.testTrack" onClick={actions.testTrack} />
-          </Group>
+          {/* In 1 Track is Martin's own tool: its button is there only on a device where he turned it on (owner.ts). */}
+          {trackShown && (
+            <Group label="letter.group.quality">
+              <Btn big icon="gauge" title="letter.testTrack" onClick={actions.testTrack} />
+            </Group>
+          )}
         </>}
 
         {shownTab === 'table' && <>

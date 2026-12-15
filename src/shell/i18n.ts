@@ -1324,6 +1324,8 @@ const en = {
   'track.step.scroll': "Scrolling…",
   'track.step.save': "Saving as Word…",
   'track.step.check': "Opening the saved file again…",
+  'track.hide': "Hide In 1 Track on this device",
+  'track.owner': "In 1 Track is shown only on a device where it was turned on (hold the word count for three seconds).",
   'track.page1': "1 page",
   'track.pages': "{n} pages",
   'track.words': "{n} words",

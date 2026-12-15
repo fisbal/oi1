@@ -1,6 +1,7 @@
 // In 1 Track, the proving ground (Martin, 2026-12-14: "something that can test if Letter works well... like we test a
 // new car, to see the performance and the quality... compared against Microsoft 365 and others. I want the best").
-// Opens In 1 Letter like a person, on PC and phone: View > Test track, runs the three laps (a one-page letter, a
+// The track is Martin's own tool: its button is hidden until the word count is held for three seconds on that device.
+// Opens In 1 Letter like a person, on PC and phone, turns the track on that way, runs the three laps (a one-page letter, a
 // report of about 50 pages, one of about 300) and checks that every lap finishes without a script error, that the
 // course is what it says (1, about 50 and about 300 pages), that nothing of the Word files is lost on opening or
 // after saving, that the scoreboard fits the screen with its six measures per lap, that a time entered for another
@@ -42,14 +43,32 @@ try {
     await page.locator(BODY).first().click();
     await page.keyboard.type('My own letter stays as it is.');
 
-    // View > Test track opens the start line.
-    await page.locator(`${H} .ribbon-tabs [role=tab]`, { hasText: /^View$/ }).first().click();
+    // The track is Martin's own tool (2026-12-15: "just visible for me"): a person who installs Office In 1 sees no
+    // Test track button, and a plain click on the word count opens the word count as before.
+    const viewTab = page.locator(`${H} .ribbon-tabs [role=tab]`, { hasText: /^View$/ }).first();
     const button = page.locator(`${H} .ribbon button[title="Test track"]`).first();
-    check(await button.count() === 1, `${name}: the View tab has a Test track button`);
-    await button.scrollIntoViewIfNeeded();
-    await button.click();
     const track = page.locator('.track');
+    await viewTab.click();
+    check(await button.count() === 0 && await track.count() === 0, `${name}: the Test track button is not shown until the track is turned on`);
+    const count = page.locator(`${H} footer.status .status-btn`).first();
+    await count.click();
+    await page.waitForTimeout(400);
+    check(await track.count() === 0 && await button.count() === 0, `${name}: a plain click on the word count does not turn the track on`);
+    await page.keyboard.press('Escape');
+    // Holding the word count for three seconds turns it on, on this device, and opens the start line.
+    // On the phone it is a real finger: a long press there also asks the browser for its menu, which must not stop the hold.
+    const box = await count.boundingBox();
+    const at = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+    const finger = mobile ? await ctx.newCDPSession(page) : null;
+    if (finger) await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    else { await page.mouse.move(at.x, at.y); await page.mouse.down(); }
+    await page.waitForTimeout(1500);
+    check(await track.count() === 0, `${name}: holding the word count for less than three seconds does nothing`);
+    await page.waitForTimeout(1900);
+    if (finger) await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    else await page.mouse.up();
     await track.waitFor({ timeout: 15000 });
+    check(true, `${name}: holding the word count for three seconds opens the track`);
     check(await page.locator('.track-course li').count() === 3, `${name}: the start line lists the three files of the course`);
     await page.waitForFunction(() => !document.querySelector('.track-go')?.disabled, null, { timeout: 15000 });
     await page.screenshot({ path: `${OUT}/track-${name}-start.png` });
@@ -117,6 +136,20 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     check(await track.count() === 0, `${name}: Escape closes the track`);
+    // Turned on, the button stays after the app is opened again; "Hide" takes it away again.
+    await page.reload();
+    await page.waitForTimeout(1500);
+    // The app comes back on the tab that was open; if it comes back on the home screen, In 1 Letter is opened again.
+    if (!(await page.locator(BODY).first().isVisible().catch(() => false))) await page.locator('.slab:has-text("In 1 Letter")').first().click();
+    await page.locator(BODY).first().waitFor({ timeout: 20000 });
+    await page.waitForTimeout(800);
+    await viewTab.click();
+    check(await button.count() === 1, `${name}: once turned on, the Test track button is still there when the app is opened again`);
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    await page.locator('.track-owner button').first().click();
+    await page.waitForTimeout(300);
+    check(await track.count() === 0 && await button.count() === 0, `${name}: “Hide In 1 Track on this device” closes the track and takes its button away`);
     await ctx.close();
   }
 } finally {

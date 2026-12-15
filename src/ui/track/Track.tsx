@@ -9,6 +9,7 @@ import {
   LEVELS, MEASURES, RIVALS, deviceName, grade, lapParts, lapScore, loadStore, measureScore, report, runScore, saveStore, showLine,
   showMeasure, showTime, versus, type Counts, type CourseEntry, type Lap, type Level, type MeasureId, type RivalTimes, type Run, type TrackStore,
 } from './score';
+import { setTrackOn } from './owner';
 import './track.css';
 
 export type TrackStep = 'open' | 'typing' | 'scroll' | 'save' | 'check';
@@ -256,6 +257,7 @@ export default function Track({ driver, onClose }: { driver: TrackDriver; onClos
   };
   const openFile = async (entry: CourseEntry) => { driver.open(entry, await bytesOf(entry)); onClose(); };
   const setRivals = (rivals: Record<string, RivalTimes>) => { const next = { ...store, rivals }; saveStore(driver.app, next); setStore(next); };
+  const hide = () => { setTrackOn(false); onClose(); };
   const score = run ? runScore(run) : 0;
   const delta = run && before ? score - runScore(before) : null;
 
@@ -292,6 +294,7 @@ export default function Track({ driver, onClose }: { driver: TrackDriver; onClos
           <p className="track-note">{t('track.keepOpen')}</p>
           {error && <p className="track-fail">{error}</p>}
           <button type="button" className="track-go" onClick={start} disabled={!course.length}>{t('track.run')}</button>
+          <p className="track-note track-owner">{t('track.owner')} <button type="button" className="track-link" onClick={hide}>{t('track.hide')}</button></p>
         </main>
       )}
 
@@ -315,6 +318,7 @@ export default function Track({ driver, onClose }: { driver: TrackDriver; onClos
           </div>
           <Rivals run={run} store={store} base={driver.base} course={course} appName={driver.appName} onChange={setRivals} />
           <p className="track-note track-sources">{t('track.sources')}</p>
+          <p className="track-note track-owner">{t('track.owner')} <button type="button" className="track-link" onClick={hide}>{t('track.hide')}</button></p>
           <footer className="track-actions">
             <button type="button" className="track-go" onClick={start} disabled={!course.length}>{t('track.again')}</button>
             <button type="button" className="track-btn" onClick={copy}>{copied ? t('track.copied') : t('track.copy')}</button>

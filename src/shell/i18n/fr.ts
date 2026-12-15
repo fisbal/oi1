@@ -1326,6 +1326,8 @@ const fr: Messages = {
   'track.step.scroll': "Défilement…",
   'track.step.save': "Enregistrement Word…",
   'track.step.check': "Réouverture du fichier enregistré…",
+  'track.hide': "Masquer In 1 Track sur cet appareil",
+  'track.owner': "In 1 Track n’apparaît que sur un appareil où il a été activé (maintenez le compteur de mots trois secondes).",
   'track.page1': "1 page",
   'track.pages': "{n} pages",
   'track.words': "{n} mots",

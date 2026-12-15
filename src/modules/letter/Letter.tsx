@@ -10,6 +10,7 @@ import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { TrackDriver } from '../../ui/track/Track';
+import { holdToOpen, setTrackOn } from '../../ui/track/owner';
 import type { FileRef, Handoff, HandoffLink, OpenedFile, RecentFile, ShellApi, TableData } from '../../shell/contract';
 import { getLanguage, t, type MessageKey } from '../../shell/i18n';
 import { useLanguage } from '../../shell/useLanguage';
@@ -843,9 +844,15 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
   // letter driven on the track is another one, on a shell of its own, so this document is never touched.
   const openTrack = async () => {
     if (shell.tabId === 'track') return; // the letter on the track does not open a track of its own
+    setTrackOn(true);
     const [{ default: Track }, { letterTrack }] = await Promise.all([import('../../ui/track/Track'), import('./trackLaps')]);
     setTrack({ Track, driver: letterTrack(shell) });
   };
+
+  // Holding the word count for three seconds turns the track on, on this device, and opens it (owner.ts).
+  const openTrackRef = useRef(openTrack);
+  openTrackRef.current = openTrack;
+  const trackHold = useMemo(() => holdToOpen(() => { void openTrackRef.current(); }), []);
 
   const smart = {
     commandSearch: () => setPanel('commands'),
@@ -1476,7 +1483,8 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
       </div>
       <footer className="status">
         <span>{isPrint ? t('letter.pageOf', { n: cursorPage, total: layout.pages }) : t('letter.webLayout')}</span>
-        <button type="button" className="status-btn" onClick={() => setPanel('count')}>{words === 1 ? t('letter.word') : t('letter.words', { n: words })}</button>
+        <button type="button" className="status-btn status-count" onClick={() => { if (!trackHold.swallow()) setPanel('count'); }}
+          onPointerDown={trackHold.onPointerDown} onPointerUp={trackHold.onPointerUp} onPointerLeave={trackHold.onPointerLeave} onPointerCancel={trackHold.onPointerCancel} onContextMenu={trackHold.onContextMenu}>{words === 1 ? t('letter.word') : t('letter.words', { n: words })}</button>
         {words > 0 && <span className="status-read">{t('letter.minutesRead', { n: readMinutes })}</span>}
         {(dictating || dict.error) && dict.message && <span className={`status-live${dict.error ? ' error' : ''}`} data-dictation={dict.status?.kind} role="status">{!dict.error && <i />}{dict.message}</span>}
         {tracking && <button type="button" className="status-btn status-track" onClick={review.track}>{t('letter.trackStatus')}</button>}

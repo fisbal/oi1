@@ -43,7 +43,9 @@ One office suite, one app:
 ## In 1 Track: the proving ground
 
 Office In 1 is tested like a new car on a track (Martin, 2026-12-14), and held to the line of the best offices.
-In **In 1 Letter, View > Test track**:
+It is Martin's own tool (2026-12-15: "just visible for me"): nobody sees it until it is turned on, on that device.
+In **In 1 Letter**, press and hold the word count at the bottom for three seconds: the track opens, and from then on
+**View > Test track** is there on that device ("Hide In 1 Track on this device", in the track, takes it away again):
 
 - **The course:** three Word files in `public/track/letter/` (a one-page letter, a report of about 50 pages, the same
   report at about 300 pages). They are written by `scripts/track-course.py` with python-docx, an independent Word

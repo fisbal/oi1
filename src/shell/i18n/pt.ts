@@ -1326,6 +1326,8 @@ const pt: Messages = {
   'track.step.scroll': "A deslocar…",
   'track.step.save': "A guardar como Word…",
   'track.step.check': "A reabrir o ficheiro guardado…",
+  'track.hide': "Ocultar o In 1 Track neste dispositivo",
+  'track.owner': "O In 1 Track só aparece num dispositivo onde foi ativado (mantenha premido o contador de palavras três segundos).",
   'track.page1': "1 página",
   'track.pages': "{n} páginas",
   'track.words': "{n} palavras",

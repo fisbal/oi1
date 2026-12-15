@@ -346,6 +346,8 @@
 .no-markup .doc-text > p[style*="--pg-bar"]::before { display: none; }
 .status-track { color: var(--gold-light); font-weight: 600; }
 .status-btn .oi-icon, .status-btn svg { vertical-align: -3px; }
+/* The word count is held for three seconds to turn In 1 Track on (src/ui/track/owner.ts): a finger resting on it must not select text, scroll the bar or call the phone's menu. */
+.status-count { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 .comments-pane {
   width: 290px; flex: none; overflow: auto; padding: 14px 10px 20px; border-left: 1px solid var(--line);

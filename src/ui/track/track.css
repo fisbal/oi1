@@ -91,6 +91,8 @@
 .track-vs.ahead { color: #3FAE78; }
 .track-vs.behind { color: #E0655A; }
 .track-sources { margin-top: 14px; }
+.track-owner { margin-top: 14px; }
+.track-owner .track-link { display: inline; padding: 0; font-size: inherit; text-decoration: underline; }
 .track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
 @media (max-width: 900px) {

@@ -1326,6 +1326,8 @@ const de: Messages = {
   'track.step.scroll': "Scrollen…",
   'track.step.save': "Speichern als Word…",
   'track.step.check': "Gespeicherte Datei wird erneut geöffnet…",
+  'track.hide': "In 1 Track auf diesem Gerät ausblenden",
+  'track.owner': "In 1 Track erscheint nur auf einem Gerät, auf dem es eingeschaltet wurde (Wortzähler drei Sekunden gedrückt halten).",
   'track.page1': "1 Seite",
   'track.pages': "{n} Seiten",
   'track.words': "{n} Wörter",
