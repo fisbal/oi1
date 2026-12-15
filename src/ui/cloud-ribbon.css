@@ -26,7 +26,7 @@
 .ribbon-tabs > button[role=tab].on::after { left: 42%; right: 42%; bottom: 3px; height: 3px; border-radius: 99px; }
 
 /* Every group of buttons is its own soft cloud: an organic rounded body, a soft shadow and puffs on top. */
-.ribbon-panel { padding-top: 14px; gap: 10px; }
+.ribbon-panel { padding-top: 12px; padding-bottom: 6px; gap: 10px; }
 .rgroup {
   background: linear-gradient(180deg, var(--cloud-1), var(--cloud-2));
   border: 1px solid var(--cloud-rim);
@@ -37,7 +37,7 @@
    so they melt into it, and only their top arcs (at most 10px) show above the group. 'round' fits a whole number of
    bumps to every group width, so a small group gets two or three puffs and a wide one a long lumpy cloud top. */
 .rgroup::before, .rgroup::after {
-  --k: 1;
+  --k: .9;
   content: ''; position: absolute; inset: auto; top: calc(-10px * var(--k) - 1px); height: calc(13px * var(--k) + 1px);
   border-radius: 0; pointer-events: none;
 }
@@ -51,7 +51,7 @@
   background: radial-gradient(circle calc(16px * var(--k)) at 50% calc(19px * var(--k)), var(--cloud-1) 98%, transparent)
     0 0 / calc(40px * var(--k)) 100% round no-repeat;
 }
-@media (max-width: 760px), (max-height: 520px) { .ribbon-panel { padding-top: 11px; } .rgroup::after { --k: .7; } }
+@media (max-width: 760px), (max-height: 520px) { .ribbon-panel { padding-top: 11px; } .rgroup::before, .rgroup::after { --k: .7; } }
 
 @media (prefers-reduced-motion: reduce) { .ribbon-tabs > button[role=tab] { transition: none; } }
 @media (forced-colors: active) { .rgroup::after { display: none; } }
