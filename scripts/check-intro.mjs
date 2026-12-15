@@ -117,7 +117,12 @@ for (const d of DEVICES) {
       const blocked = Math.round(await page.evaluate(() => window.__blocked || 0));
       const took = Date.now() - t0 - blocked;
       const loaded = await page.locator('.app-frame:not([hidden]) .module-host').evaluate(h => h.childElementCount > 0);
-      if (!gone || took > (shot ? 3500 : id === 'prodfos' ? 4000 : 2300) || !loaded) { all = false; problems.push(`${tag}: ${name} intro gone=${gone} after ${took} ms (+${blocked} ms page frozen by other work), app loaded=${loaded}`); }
+      // ProDFos starts its Flutter engine in its frame: on a build machine that is slow work the browser does not all
+      // report as long tasks, so it gets more room (seen on green code: 3616 ms on Windows PC, 4110 ms on Mac, 2026-12-14
+      // and 15, which failed two builds out of four against 3500 and 4000). A screenshot adds its own time for every app;
+      // before, it gave ProDFos less room (3500) than no screenshot (4000).
+      const limit = (id === 'prodfos' ? 5000 : 2300) + (shot ? 1200 : 0);
+      if (!gone || took > limit || !loaded) { all = false; problems.push(`${tag}: ${name} intro gone=${gone} after ${took} ms (+${blocked} ms page frozen by other work), app loaded=${loaded}`); }
     }
     check(all, `${tag}: all 12 apps open with their own intro, name in gold, inside the screen, gone in about 1.5 s with the app ready`);
 
