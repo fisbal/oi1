@@ -30,12 +30,14 @@ async function fakeGrammar(route) {
   await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ matches }) });
 }
 
-async function open(name, viewport, mobile, app) {
+async function open(name, viewport, mobile, app, grammarOn = true) {
   const ctx = await browser.newContext({ viewport, locale: 'en-US', isMobile: mobile, hasTouch: mobile });
   const page = await ctx.newPage();
   page.on('pageerror', e => problems.push(`${name}: script error: ${e.message}`));
   page.on('dialog', d => d.dismiss());
   await page.route('https://api.languagetool.org/**', fakeGrammar);
+  // Grammar online is off until the person turns it on (privacy, 2026-12-15): these checks turn it on first.
+  if (grammarOn) await page.addInitScript(() => localStorage.setItem('oi1.proof.grammar', '1'));
   await page.goto(url);
   await page.locator(`.slab:has-text("In 1 ${app}")`).first().click();
   await page.waitForTimeout(1200);
@@ -142,7 +144,21 @@ async function stage(name, viewport, mobile) {
   await ctx.close();
 }
 
+/** Privacy (2026-12-15): with the default settings, typing sends nothing to LanguageTool; spelling still works on the device. */
+async function privateByDefault() {
+  const before = grammarCalls;
+  const { ctx, page } = await open('Default privacy', { width: 1440, height: 900 }, false, 'Letter', false);
+  const body = page.locator('.body-text');
+  await body.click();
+  await page.keyboard.type('Bonjour, je mange une pome rouge avec les enfant de la classe. ', { delay: 15 });
+  check(await until(page, '.body-text .pf-spell:text-is("pome")') >= 0, 'default settings: spelling still underlines on the device');
+  await page.waitForTimeout(2500);
+  check(grammarCalls === before, `default settings: no text is sent to LanguageTool (${grammarCalls - before} calls)`);
+  await ctx.close();
+}
+
 try {
+  await privateByDefault();
   await letter('PC Letter', { width: 1440, height: 900 }, false);
   await letter('Phone Letter', { width: 390, height: 844 }, true);
   await stage('PC Stage', { width: 1440, height: 900 }, false);

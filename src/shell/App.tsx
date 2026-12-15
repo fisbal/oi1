@@ -31,6 +31,9 @@ import { startLaunch } from './launch';
 import { InstallApps } from './InstallApps';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
 
+/** Where people send questions and feedback (Martin, 2026-12-15). */
+const FEEDBACK_EMAIL = 'martinb.ibyh@gmail.com';
+
 interface Tab {
   tabId: string;
   moduleId: string;
@@ -568,6 +571,8 @@ export default function App() {
               <a href="./terms.html" target="_blank" rel="noopener">{t('home.terms')}</a>
               <span aria-hidden="true">·</span>
               <a href="./privacy.html" target="_blank" rel="noopener">{t('home.privacy')}</a>
+              <span aria-hidden="true">·</span>
+              <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Office In 1 : ' + t('home.feedback'))}`}>{t('home.feedback')}</a>
               <span aria-hidden="true">·</span>
               <span>{t('home.notAffiliated')}</span>
             </footer>

@@ -155,9 +155,10 @@ export const proofing = {
 // ---------- grammar (LanguageTool) ----------
 
 const GRAMMAR_KEY = 'oi1.proof.grammar';
-/** Grammar goes online (LanguageTool), so it can be turned off; spelling stays on the device either way. */
+/** Grammar goes online (LanguageTool), so it is OFF until the person turns it on (the text would leave the device:
+ *  privacy policy, Loi 25, GDPR, 2026-12-15); spelling stays on the device either way. */
 export const grammarSettings = {
-  on: () => { if (confidentialOn()) return false; try { return localStorage.getItem(GRAMMAR_KEY) !== '0'; } catch { return true; } },
+  on: () => { if (confidentialOn()) return false; try { return localStorage.getItem(GRAMMAR_KEY) === '1'; } catch { return false; } },
   /** Off and greyed out in confidential mode: the text would be sent to LanguageTool. */
   blocked: () => confidentialOn(),
   set(on: boolean) { try { localStorage.setItem(GRAMMAR_KEY, on ? '1' : '0'); } catch { /* private window */ } changed(); },

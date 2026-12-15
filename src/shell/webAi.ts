@@ -127,6 +127,18 @@ export async function browserAiState(): Promise<'none' | 'download' | 'ready'> {
 }
 
 export async function askBrowser(req: AiRequest): Promise<string> {
+  try {
+    return await askBrowserOnce(req);
+  } catch (err) {
+    // The browser's small model has a short memory: when the app's long instructions do not fit ("The input is too
+    // large", seen 2026-12-15 on 11 words), ask again once with short instructions and only the last request.
+    if (!/too large|QuotaExceeded|exceed/i.test(String((err as Error)?.message ?? err)) || req.signal?.aborted) throw err;
+    const last = req.messages[req.messages.length - 1];
+    return askBrowserOnce({ ...req, chatPrompt: (req.chatPrompt ?? last.content).slice(-4000) });
+  }
+}
+
+async function askBrowserOnce(req: AiRequest): Promise<string> {
   const a = api();
   if (!a) throw new Error('This browser has no built-in AI');
   // The small model in the browser has a short memory: an app's short plain request, when it has one, fits it.

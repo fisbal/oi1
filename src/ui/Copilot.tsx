@@ -63,6 +63,8 @@ export interface CopilotHost {
 
 interface Msg { id: number; role: 'user' | 'assistant'; text: string; label?: string; at?: unknown; error?: boolean; pending?: boolean; done?: boolean; plain?: boolean; sent?: string; again?: () => void }
 
+/** A provider's name as people read it: the browser's own AI is named in their language. */
+const shownName = (x: Pick<Provider, 'name'> & { kind?: string }) => (x.kind === 'browser' ? t('ai.browserName') : x.name);
 const langName = (code: string) => LANGUAGES.find(l => l.code === code)?.name ?? code;
 
 function systemPrompt(host: CopilotHost) {
@@ -200,7 +202,7 @@ function Setup({ onDone, canCancel, appName, first }: { onDone: () => void; canC
         <label className="copilot-field">
           <span>{t('ai.provider')}</span>
           <select value={pid} onChange={e => pick(e.target.value)} className="copilot-provider">
-            {groups.map(g => <optgroup key={g.label} label={t(g.label)}>{g.list.map(x => <option key={x.id} value={x.id}>{x.name}{x.noAccount ? ` · ${t('ai.noAccount')}` : ''}</option>)}</optgroup>)}
+            {groups.map(g => <optgroup key={g.label} label={t(g.label)}>{g.list.map(x => <option key={x.id} value={x.id}>{shownName(x)}{x.noAccount ? ` · ${t('ai.noAccount')}` : ''}</option>)}</optgroup>)}
           </select>
         </label>
       )}
@@ -386,7 +388,7 @@ export function Copilot({ host, ai, onClose, start }: {
     <aside className="copilot" aria-label={t('ai.title')} onKeyDown={e => { if (e.key === 'Escape' && busy) { e.stopPropagation(); busy.abort(); } }}>
       <header className="copilot-head">
         <span className="copilot-mark"><Icon name="sparkle" size={15} /></span>
-        <div className="copilot-name"><b>{t('ai.copilot')}</b><span>{(ai.provider?.().name ?? 'Claude').replace(/ \(.*\)$/, '')} · {host.app}</span></div>
+        <div className="copilot-name"><b>{t('ai.copilot')}</b><span>{(ai.provider ? shownName(ai.provider()) : 'AI').replace(/ \(.*\)$/, '')} · {host.app}</span></div>
         {ready && !settings && <button type="button" title={t('ai.clear')} aria-label={t('ai.clear')} onClick={() => { busy?.abort(); setMsgs([]); }} disabled={!msgs.length}><Icon name="new" size={14} /></button>}
         {ready && <button type="button" title={t('ai.settings')} aria-label={t('ai.settings')} className={settings ? 'on' : ''} onClick={() => setSettings(s => !s)}><Icon name="gear" size={14} /></button>}
         <button type="button" title={t('letter.close')} aria-label={t('letter.close')} onClick={onClose}><Icon name="close" size={13} /></button>
