@@ -1,5 +1,5 @@
 // In 1 Mail accounts: real mail from Outlook.com / Hotmail / Live (Microsoft Graph) and Gmail (Gmail API), with no
-// server of ours and no password ever seen or stored by Office In 1.
+// server of ours and no password ever seen or stored by In 1 Suite.
 //
 // Sign-in is OAuth 2.0 in a popup at Microsoft or Google (RFC 6749, IETF "OAuth 2.0 for Browser-Based Apps" BCP):
 // - Microsoft: authorization code + PKCE (RFC 7636), the flow Microsoft requires for single-page apps. The refresh

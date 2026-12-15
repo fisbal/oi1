@@ -1,7 +1,7 @@
-// Office In 1's files open in the equivalent apps, and theirs open in Office In 1, with their look (Martin, 2026-11-06:
-// "les fichiers sortant de Office In 1 devraient être lus des autres apps équivalentes et vice versa"). openpyxl,
+// In 1 Suite's files open in the equivalent apps, and theirs open in In 1 Suite, with their look (Martin, 2026-11-06:
+// "les fichiers sortant de In 1 Suite devraient être lus des autres apps équivalentes et vice versa"). openpyxl,
 // python-docx and python-pptx (interop/office.py) stand in for Excel, Word and PowerPoint: independent readers and
-// writers that follow the Office file rules with none of Office In 1's code. When LibreOffice is installed it also
+// writers that follow the Office file rules with none of In 1 Suite's code. When LibreOffice is installed it also
 // opens each file and turns it into a PDF, like a person opening it in another office suite.
 // Run: npm run check:interop   (needs: pip install openpyxl python-docx python-pptx)
 import { execFileSync } from 'node:child_process';
@@ -107,7 +107,7 @@ describe('In 1 Letter and Word', () => {
     const letter: LetterDoc = {
       page: { size: 'letter', orientation: 'portrait', margins: { top: 1, right: 1, bottom: 1, left: 1.25 }, headerDistance: 0.5, footerDistance: 0.5 },
       styles: defaultStyles(), lang: 'fr-FR',
-      header: { type: 'doc', content: [para([text('En-tête Office In 1')])] },
+      header: { type: 'doc', content: [para([text('En-tête In 1 Suite')])] },
       footer: { type: 'doc', content: [para([text('Pied de page')], { textAlign: 'center' })] },
       body: { type: 'doc', content: [
         { type: 'heading', attrs: { level: 1 }, content: [text('Rapport annuel')] },
@@ -135,7 +135,7 @@ describe('In 1 Letter and Word', () => {
     expect(w.tables[0]).toEqual([['Poste', 'Montant'], ['Loyer', '1 227 $']]);
     expect(w.images).toBeGreaterThanOrEqual(1);
     expect(w.page).toMatchObject({ width_in: 8.5, height_in: 11, left_in: 1.25 });
-    expect(w.header).toContain('En-tête Office In 1');
+    expect(w.header).toContain('En-tête In 1 Suite');
     expect(w.footer).toContain('Pied de page');
     const pdf = libreOffice(file);
     if (pdf !== null) expect(words(pdf)).toMatch(/Rapport annuel/);

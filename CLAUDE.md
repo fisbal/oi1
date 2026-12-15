@@ -1,4 +1,17 @@
-# Office In 1: notes for Claude sessions
+# In 1 Suite (formerly Office In 1): notes for Claude sessions
+
+## The name
+- **In 1 Suite** since 2026-12-15 (Martin). The Microsoft Store refused "Office In 1" under policy 10.1.1.1 (a name with
+  the title of another product in it); "In 1 Suite" is reserved in Partner Center for product 9NW4XQH95MRB.
+- Renamed: everything a person reads on the site and in the app (manifest `name`, wordmark "In 1 Suite" with the 1 in
+  gold, the five languages, promo kit, /get/, privacy and terms), and the desktop window title.
+- NOT renamed, on purpose: the site address `/oi1/`, the manifest id/start_url/scope, the icons, the Store package
+  identity `MartinBalla.OfficeIn1`, the Tauri `identifier`, `productName` and `mainBinaryName`, and the release file
+  names `OfficeIn1-*`. The hub's update channel and the installed apps depend on them (no reinstall, ever).
+- Still to do (step 2, test on a real Windows PC first): the installers' product name (Start menu entry on Windows and
+  Mac, the Android label). A changed `productName` makes Windows install a second app beside the first, so it needs a
+  hand-over from the old entry. The GitHub release title and the workflow's step names follow then.
+- Never write "Office" as a name for the suite or for one of its apps again (an app is "an app", not "an Office").
 
 ## CI and merging
 The workflow picks its mode from the repo's visibility (see the top of .github/workflows/build.yml).
@@ -18,7 +31,8 @@ The workflow picks its mode from the repo's visibility (see the top of .github/w
   30 minutes from this repo's newest release by fisbal/fisbal.github.io `factory/mirror_updates.py`).
   Release assets of this private repo are NOT downloadable by users.
 - The shield list is published on the site at https://fisbal.github.io/oi1/shield/ (gh-pages /shield/).
-- Never change the site URL, manifest id, start_url/scope, app name or icons (MS Store package, rule 14).
+- Never change the site URL, manifest id, start_url/scope or icons (MS Store package, rule 14). The name changed
+  once, to In 1 Suite, because the Store required it (see "The name"); do not change it again without Martin.
 - Promo kit (Martin, 2026-11-01): https://fisbal.github.io/oi1/promo/ and the QR target /get/ are remade at every
   build by `scripts/promo.mjs` (CI step "Make the promo kit"). When an app becomes ready or a feature line changes,
   update FEATURES in `public/promo/kit.js`; links only in `public/promo/config.json`. Never change the /get/ address.

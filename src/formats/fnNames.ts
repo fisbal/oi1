@@ -1,6 +1,6 @@
 // Formulas typed the way Excel speaks in each language (Martin, 2026-11-06: "il faudrait vérifier ce genre de
 // difficulté"): =SOMME(A1:A3), =SI(A1>0;"oui";"non"), =MOYENNE(1,5;2) in French, =SUMA in Spanish, =SOMA in Portuguese,
-// =SUMME in German. Office In 1 keeps formulas the way Excel stores them in its files (English names, "," between the
+// =SUMME in German. In 1 Suite keeps formulas the way Excel stores them in its files (English names, "," between the
 // parts, "." for decimals), so a person's own words are turned into that as they type.
 
 /** Excel's names in French, Spanish, Portuguese and German, for the English name. */
@@ -112,7 +112,7 @@ function mapOutside(f: string, fn: (part: string) => string): string {
   return out;
 }
 
-/** A formula as typed in any of Office In 1's languages, the way Excel stores it: =SOMME(1,5;A1) → =SUM(1.5,A1). */
+/** A formula as typed in any of In 1 Suite's languages, the way Excel stores it: =SOMME(1,5;A1) → =SUM(1.5,A1). */
 export function canonicalFormula(input: string): string {
   if (!input.startsWith('=')) return input;
   let f = mapOutside(input, part => part

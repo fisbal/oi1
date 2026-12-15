@@ -1,5 +1,5 @@
 {
-  "_": "Links of the Office In 1 promo kit (promo/, get/). Edit here only: scripts/promo.mjs copies them into promo/info.json at every build, and the kit, the demo video, the PDF guide and the install page all read them.",
+  "_": "Links of the In 1 Suite promo kit (promo/, get/). Edit here only: scripts/promo.mjs copies them into promo/info.json at every build, and the kit, the demo video, the PDF guide and the install page all read them.",
   "storeId": "9NW4XQH95MRB",
   "store": "https://apps.microsoft.com/detail/9NW4XQH95MRB",
   "storeApp": "ms-windows-store://pdp/?productid=9NW4XQH95MRB",

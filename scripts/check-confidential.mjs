@@ -146,7 +146,7 @@ for (const [name, viewport, mobile] of DEVICES.filter(d => !process.env.ONLY || 
   await page.waitForFunction(s => (document.querySelector('.app-frame:not([hidden]) .ProseMirror.body-text')?.textContent ?? '').includes(s), SECRET, { timeout: 15000 }).catch(() => {});
   check((await body.innerText().catch(() => '')).includes(SECRET), `${name}: the recovery code opens it, with a new PIN, and the note is there`);
 
-  // 6. The journal (from the home screen: the Office In 1 name in the top bar).
+  // 6. The journal (from the home screen: the In 1 Suite name in the top bar).
   await page.locator('header .brand').first().click();
   await page.waitForTimeout(500);
   if (await home.isVisible().catch(() => false)) {

@@ -1,9 +1,9 @@
-// Each app of Office In 1 can also be installed alone (Martin, 2026-12-13: in Windows "Open with" he could only pick
-// "Office In 1" as one pack, not In 1 Letter or In 1 Class like Word and Excel in Microsoft 365).
+// Each app of In 1 Suite can also be installed alone (Martin, 2026-12-13: in Windows "Open with" he could only pick
+// "In 1 Suite" as one pack, not In 1 Letter or In 1 Class like Word and Excel in Microsoft 365).
 // Windows lists ONE entry per installed web app (Chromium docs/windows_pwa_integration.md: one ProgID per install,
 // named after the app), so each app gets its own small installable app on the same site: apps/<id>/ with its own
 // manifest (id, name, icon, file_handlers), made at build by scripts/app-pwas.mjs. Same origin, so the same
-// documents, settings and service worker as Office In 1. The Store package of Office In 1 does not change.
+// documents, settings and service worker as In 1 Suite. The Store package of In 1 Suite does not change.
 // Install: navigator.install() (Web Install API, Edge and Chrome 158+, Microsoft Edge blog 2026-12-10); elsewhere the
 // app's page opens and the browser's own Install (address bar or menu) does it.
 
@@ -13,7 +13,7 @@ import { t } from './i18n';
 
 type InstallNavigator = Navigator & { install?: (o: { manifest: string; manifestId: string }) => Promise<unknown> };
 
-/** The address of an app's own installable page, from wherever Office In 1 runs (main page or an app page). */
+/** The address of an app's own installable page, from wherever In 1 Suite runs (main page or an app page). */
 export function appUrl(id: string, file = ''): string {
   return new URL(`apps/${id}/${file}`, document.baseURI).href;
 }

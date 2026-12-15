@@ -1,5 +1,5 @@
 // In 1 Mail signatures (Martin, 2026-11-03): several (Pro, Perso…), each with name, title, company, contacts, a logo
-// and the handwritten signature made in Office In 1, in 20 looks, added by itself to new mails (and replies, if
+// and the handwritten signature made in In 1 Suite, in 20 looks, added by itself to new mails (and replies, if
 // wanted). Made of paragraphs, links, colours and pictures only, so every mail program shows it the same way.
 
 export interface MailSig {

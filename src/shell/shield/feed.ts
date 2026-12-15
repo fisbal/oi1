@@ -4,7 +4,7 @@
 // phishing and malware sites (HaGeZi Threat Intelligence Feeds, GPL-3.0, rebuilt several times a day from URLhaus,
 // OpenPhish, PhishTank, ThreatFox…; Phishing.Database, MIT; Block List Project, Unlicense),
 // keeps only a short fingerprint of each site (SHA-256), splits them in 256 small files and publishes them on the
-// site, next to the app (https://fisbal.github.io/oi1/shield/), so they stay public even with a private repo. To check a site, Office In 1 downloads only the small file for the first two letters of its
+// site, next to the app (https://fisbal.github.io/oi1/shield/), so they stay public even with a private repo. To check a site, In 1 Suite downloads only the small file for the first two letters of its
 // fingerprint: the site you visit is never sent anywhere (the same idea as Google Safe Browsing's hash prefixes
 // and Have I Been Pwned's k-anonymity).
 //
@@ -50,7 +50,7 @@ export function refreshFeed(force = false): Promise<FeedMeta | null> {
       const next = { ...m, checkedAt: Date.now() };
       if (cur?.updated !== m.updated) clearShards();
       write(META_KEY, next);
-      for (const h of m.antidotes?.files ?? []) addAntibody({ kind: 'file', key: h, label: 'Office In 1', codes: ['shared'], at: Date.now(), shared: true }, false);
+      for (const h of m.antidotes?.files ?? []) addAntibody({ kind: 'file', key: h, label: 'In 1 Suite', codes: ['shared'], at: Date.now(), shared: true }, false);
       for (const h of m.antidotes?.hosts ?? []) addAntibody({ kind: 'host', key: h, label: h, codes: ['shared'], at: Date.now(), shared: true }, false);
       return next;
     })

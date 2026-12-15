@@ -2,7 +2,7 @@
   "name": "oi1",
   "private": true,
   "version": "0.1.0",
-  "description": "Office In 1: one office suite with Letter, Class, Stage, ProDFos and more.",
+  "description": "In 1 Suite: one office suite with Letter, Class, Stage, ProDFos and more.",
   "type": "module",
   "scripts": {
     "dev": "vite",

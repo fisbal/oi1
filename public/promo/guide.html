@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Office In 1 — Guide réseaux sociaux</title>
+<title>In 1 Suite — Guide réseaux sociaux</title>
 <link rel="icon" href="../icons/icon.svg">
 <!-- The social media guide. scripts/promo.mjs prints it to OfficeIn1-Guide-FR.pdf / -EN.pdf at every build,
      with the apps, screenshots and version of that build (info.json). ?lang=fr|en -->
@@ -104,12 +104,12 @@ code { font-size: 8.5pt; background: #f1ebe0; padding: 0 3pt; border-radius: 3pt
   const n = apps.length || ready.length;
   const list = (xs, and) => xs.length > 1 ? xs.slice(0, -1).join(', ') + and + xs[xs.length - 1] : xs.join('');
   let page = 0;
-  const foot = () => `<div class="foot"><span>Office In 1 · ${tx('Guide réseaux sociaux', 'Social media guide')} · ${ver}</span><span>${esc(OI1Kit.host(k.kit))} · ${tx('mis à jour', 'updated')} ${date} · ${++page + 1}</span></div>`;
+  const foot = () => `<div class="foot"><span>In 1 Suite · ${tx('Guide réseaux sociaux', 'Social media guide')} · ${ver}</span><span>${esc(OI1Kit.host(k.kit))} · ${tx('mis à jour', 'updated')} ${date} · ${++page + 1}</span></div>`;
 
   const cover = `<section class="page cover">
     <div class="shots">${['letter', 'class', 'stage'].map(s => shots[s] ? `<img src="${esc(shots[s])}" alt="">` : '').join('')}</div>
     <img class="crest" src="../icons/icon.svg" alt="">
-    <h1>Office In <b class="g">1</b></h1>
+    <h1>In <b class="g">1</b> Suite</h1>
     <p class="what">${tx(`Tout votre bureau dans une seule app : ${n} applis liées entre elles${soon.length ? ` (${list(soon.map(a => esc(a.name)), ' et ')} bientôt)` : ''}, sur Windows, Android, Mac et le Web.`, `Your whole office in one app: ${n} linked apps${soon.length ? ` (${list(soon.map(a => esc(a.name)), ' and ')} coming soon)` : ''}, on Windows, Android, Mac and the Web.`)}</p>
     <p class="title2">${tx('Guide de présentation', 'Presentation guide')}</p>
     <p class="t3">Facebook · Instagram · TikTok · WhatsApp</p>
@@ -124,7 +124,7 @@ code { font-size: 8.5pt; background: #f1ebe0; padding: 0 3pt; border-radius: 3pt
   const p2 = `<section class="page">
     <p class="kicker">${tx('Ce que vous présentez', 'What you are presenting')}</p>
     <h2>${tx(`${n} applis. <b class="g">1</b> seul endroit.`, `${n} apps. <b class="g">1</b> place.`)}</h2>
-    <p class="lead">${tx('Office In 1 réunit tout ce qu’on fait au bureau, à l’école ou à la maison dans une seule application. Chaque appli garde sa couleur et son rôle, mais elles partagent vos documents et se parlent entre elles.', 'Office In 1 brings together everything people do at work, at school or at home in a single app. Each app keeps its color and its job, but they share your documents and talk to each other.')}</p>
+    <p class="lead">${tx('In 1 Suite réunit tout ce qu’on fait au bureau, à l’école ou à la maison dans une seule application. Chaque appli garde sa couleur et son rôle, mais elles partagent vos documents et se parlent entre elles.', 'In 1 Suite brings together everything people do at work, at school or at home in a single app. Each app keeps its color and its job, but they share your documents and talk to each other.')}</p>
     <div class="apps">${ready.map(a => {
       const f = (OI1Kit.FEATURES[a.short] || {})[L] || [];
       return `<div class="appcard" style="--c:${a.color}">${shot(a) ? `<img src="${esc(shot(a))}" alt="">` : ''}<div><strong>${esc(a.name)}</strong><em>${esc(a.kind)}</em>${f.length ? `<ul>${f.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div></div>`;
@@ -182,11 +182,11 @@ code { font-size: 8.5pt; background: #f1ebe0; padding: 0 3pt; border-radius: 3pt
       <li><strong>${tx('Publiez en série.', 'Post as a series.')}</strong> ${tx('Une vidéo par appli (la démo complète, puis un gros plan Letter, Class, Stage…) garde le compte vivant pendant des semaines.', 'One video per app (the full demo, then a close-up of Letter, Class, Stage…) keeps the account alive for weeks.')}</li>
       <li><strong>${tx('Nommez sans copier.', 'Name without copying.')}</strong> ${tx('Dites « ouvre vos fichiers .docx, .xlsx, .pptx » plutôt que d’utiliser les logos d’autres marques.', 'Say “opens your .docx, .xlsx, .pptx files” rather than using other brands’ logos.')}</li>
     </ul>
-    <div class="note"><strong>${tx('Ce guide se met à jour tout seul.', 'This guide updates itself.')}</strong> ${tx(`À chaque mise à jour d’Office In 1, la vidéo, les affiches, les captures d’écran, ce PDF et la liste des applis sont refaits à partir de l’app réelle (version ${ver || 'actuelle'}). Prenez toujours les fichiers sur la page du kit :`, `With every Office In 1 update, the video, posters, screenshots, this PDF and the list of apps are made again from the real app (version ${ver || 'current'}). Always take the files from the kit page:`)} <code>${esc(k.kit)}</code>. ${tx('Le code QR, lui, ne change jamais.', 'The QR code itself never changes.')}</div>
+    <div class="note"><strong>${tx('Ce guide se met à jour tout seul.', 'This guide updates itself.')}</strong> ${tx(`À chaque mise à jour d’In 1 Suite, la vidéo, les affiches, les captures d’écran, ce PDF et la liste des applis sont refaits à partir de l’app réelle (version ${ver || 'actuelle'}). Prenez toujours les fichiers sur la page du kit :`, `With every In 1 Suite update, the video, posters, screenshots, this PDF and the list of apps are made again from the real app (version ${ver || 'current'}). Always take the files from the kit page:`)} <code>${esc(k.kit)}</code>. ${tx('Le code QR, lui, ne change jamais.', 'The QR code itself never changes.')}</div>
     <div class="src"><strong>${tx('Sources', 'Sources')}</strong><ul>
       <li>${tx('Zones sûres TikTok, Reels, Stories', 'TikTok, Reels and Stories safe zones')} — AdaptlyPost, <em>Social media safe zones 2026</em> : adaptlypost.com/en/blog/social-media-safe-zones-2026-complete-guide</li>
       <li>${tx('Statut WhatsApp jusqu’à 90 s (juillet 2025)', 'WhatsApp Status up to 90 s (July 2025)')} — GREEN-API : green-api.com/en/blog/2025/whatsapp-increases-status-length-to-90-seconds</li>
-      <li>${tx('Microsoft Store, fiche Office In 1', 'Microsoft Store, Office In 1 listing')} — ${esc(k.store)}</li>
+      <li>${tx('Microsoft Store, fiche In 1 Suite', 'Microsoft Store, In 1 Suite listing')} — ${esc(k.store)}</li>
     </ul></div>
     ${foot()}
   </section>`;

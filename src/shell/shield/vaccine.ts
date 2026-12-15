@@ -10,7 +10,7 @@ const dropped = (path: string) => DROP_RES.some(re => re.test(path));
 /** A copy of an Office file without macros, embedded objects or outside links. Null when nothing needed cleaning. */
 export async function disinfect(name: string, data: ArrayBuffer): Promise<{ name: string; data: ArrayBuffer; removed: string[] } | null> {
   let zip: JSZip;
-  // Loaded only when a zip-based file is checked, not when Office In 1 starts.
+  // Loaded only when a zip-based file is checked, not when In 1 Suite starts.
   const { default: Zip } = await import('jszip');
   try { zip = await Zip.loadAsync(data); } catch { return null; }
   const removed: string[] = [];

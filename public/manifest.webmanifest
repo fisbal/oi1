@@ -1,6 +1,6 @@
 {
   "id": "/oi1/",
-  "name": "Office In 1",
+  "name": "In 1 Suite",
   "short_name": "OI1",
   "description": "One office suite: Letter, Class, Stage, Code+, ProDFos and a Claude copilot in every app.",
   "lang": "fr",
@@ -38,11 +38,11 @@
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "screenshots": [
-    { "src": "screenshots/home-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Office In 1 home" },
+    { "src": "screenshots/home-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "In 1 Suite home" },
     { "src": "screenshots/letter-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Letter, the word processor" },
     { "src": "screenshots/class-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Class, the spreadsheet" },
     { "src": "screenshots/code-wide.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "Code+ with live preview" },
-    { "src": "screenshots/home-phone.webp", "sizes": "390x844", "type": "image/webp", "form_factor": "narrow", "label": "Office In 1 on a phone" },
+    { "src": "screenshots/home-phone.webp", "sizes": "390x844", "type": "image/webp", "form_factor": "narrow", "label": "In 1 Suite on a phone" },
     { "src": "screenshots/letter-phone.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Letter on a phone" }
   ]
 }

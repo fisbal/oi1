@@ -125,7 +125,7 @@ export const HELP: Record<string, HelpText> = {
   'class.zoom100': ['Goes back to the normal size (100 %).', 'Revient à la taille normale (100 %).'],
   'class.zoomSelection': ['Zooms so the selected cells fill the screen.', 'Zoome pour que les cellules choisies remplissent l’écran.'],
 
-  // ---------- In 1 Class: Office In 1 ----------
+  // ---------- In 1 Class: In 1 Suite ----------
   'class.sendToLetter': ['Puts the selected table into a Letter document, kept in step: change it here and the letter follows.', 'Met le tableau choisi dans une lettre, lié : modifiez-le ici et la lettre suit.'],
   'class.updateLetter': ['Sends the latest numbers to the letter that holds this table.', 'Envoie les derniers chiffres à la lettre qui contient ce tableau.'],
   'class.sendToStage': ['Makes a slide in In 1 Stage from the selected table.', 'Crée une diapositive In 1 Stage à partir du tableau choisi.'],

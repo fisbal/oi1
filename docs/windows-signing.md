@@ -1,4 +1,4 @@
-# Installer Office In 1 sur Windows sans avertissement
+# Installer In 1 Suite sur Windows sans avertissement
 
 ## Pourquoi Windows avertit
 

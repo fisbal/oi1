@@ -61,7 +61,7 @@ export const HELP_NOTES: Record<string, HelpText> = {
   'notes.sidebar': ['Shows or hides the list of notebooks, sections and pages. On a phone it opens over the page.', 'Montre ou cache la liste des carnets, sections et pages. Sur un téléphone elle s’ouvre par-dessus la page.'],
   'notes.focus': ['Hides the ribbon and the list to keep only the page. The cross at the top brings everything back.', 'Cache le ruban et la liste pour ne garder que la page. La croix en haut fait tout revenir.'],
   'notes.searchAll': ['Searches every page of every notebook (Ctrl+E). Accents and capitals do not matter.', 'Cherche dans toutes les pages de tous les carnets (Ctrl+E). Les accents et majuscules ne comptent pas.'],
-  // Office In 1
+  // In 1 Suite
   'notes.toLetter': ['Opens the page in In 1 Letter, to turn notes into a real document.', 'Ouvre la page dans In 1 Letter, pour transformer des notes en vrai document.'],
   'notes.sectionToLetter': ['Opens every page of the section in In 1 Letter, one after the other, as one document.', 'Ouvre toutes les pages de la section dans In 1 Letter, à la suite, en un seul document.'],
   'notes.clear': ['Wipes the sketch to start again.', 'Efface le croquis pour recommencer.'],
