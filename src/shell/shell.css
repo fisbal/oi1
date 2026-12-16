@@ -136,6 +136,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .brand-one { display: block; font-variant-numeric: lining-nums; transform: translateY(.035em); }
 .wordmark { font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.3px; white-space: nowrap; }
 .wordmark .gold-text { font-weight: 800; }
+/* "In 1 Suite" (2026-12-15): the gold 1 now sits between two words. As an old-style figure (small, like a lowercase
+   letter) in pale gold it nearly vanished on the light theme and the name read "In Suite". In the name it is the
+   full-height lining 1, and on the light theme a deeper gold that stands out from the cream background. */
+.wordmark .gold-text, .hero h1 .gold-text { font-variant-numeric: lining-nums; }
+:root[data-theme="light"] .wordmark .gold-text, :root[data-theme="light"] .hero h1 .gold-text { background-image: linear-gradient(135deg, #7A5A1A 0%, #B8892E 60%, #9A7424 100%); }
 .kicker { font-size: 11px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; color: rgba(212,168,67,.9); }
 
 /* ---------- buttons ---------- */
