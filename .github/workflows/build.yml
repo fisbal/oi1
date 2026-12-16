@@ -106,6 +106,7 @@ jobs:
         if: env.FULL_CHECKS == 'true'
         run: npm run check:text
       - name: The Google Play listing fits Google's limits and keeps the names (In 1 Suite, In 1 <App>)
+        if: env.FULL_CHECKS == 'true'
         run: npm run check:playlisting
       - name: Use every app like a person (typing, handles, move, copy, undo, speed)
         if: env.FULL_CHECKS == 'true'
