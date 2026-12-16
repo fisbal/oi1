@@ -1,19 +1,19 @@
-/* The cloud ribbon (Martin, 2026-12-15): same background, themes and animations, but the ribbon takes a very soft
-   cloud shape so that Office In 1 never looks like the square ribbon of Microsoft 365 or other suites.
+/* The cloud ribbon (Martin, 2026-12-15): same background, themes and animations, but the ribbon takes a very soft,
+   rounded shape so that In 1 Suite never looks like the square ribbon of Microsoft 365 or other suites.
    Drawn only with backgrounds, border-radius and box-shadow: no mask (it would clip the drop lists), no filter or
    backdrop-filter (they make a box the containing block of the fixed drop panels), so paint stays as fast as before. */
 
 :root {
-  --cloud-1: #474754;            /* the cloud's top (puffs and bubbles are opaque so the puffs melt into the body) */
-  --cloud-2: #3B3B47;            /* the cloud's bottom */
+  --cloud-1: #474754;            /* the top of a group's body */
+  --cloud-2: #3B3B47;            /* its bottom */
   --cloud-rim: rgba(255, 255, 255, .07);
-  --cloud-shadow: 0 12px 24px -12px rgba(0, 0, 0, .55), 0 3px 8px -4px rgba(0, 0, 0, .35);
+  --cloud-shadow: 0 1px 1px rgba(0, 0, 0, .22), 0 3px 6px -1px rgba(0, 0, 0, .20), 0 9px 16px -4px rgba(0, 0, 0, .18), 0 20px 30px -10px rgba(0, 0, 0, .22), inset 0 -10px 14px -10px rgba(0, 0, 0, .28);
 }
 :root[data-theme="light"] {
   --cloud-1: #FFFFFF;
   --cloud-2: #FBF8F1;
   --cloud-rim: rgba(90, 66, 24, .10);
-  --cloud-shadow: 0 12px 24px -12px rgba(90, 66, 24, .30), 0 3px 8px -4px rgba(90, 66, 24, .14);
+  --cloud-shadow: 0 1px 1px rgba(90, 66, 24, .10), 0 3px 6px -1px rgba(90, 66, 24, .09), 0 9px 16px -4px rgba(90, 66, 24, .09), 0 20px 30px -10px rgba(90, 66, 24, .12), inset 0 -10px 14px -10px rgba(90, 66, 24, .10);
 }
 
 /* Tabs: the open tab is a little cloud pill instead of an underline. */
@@ -25,33 +25,18 @@
 }
 .ribbon-tabs > button[role=tab].on::after { left: 42%; right: 42%; bottom: 3px; height: 3px; border-radius: 99px; }
 
-/* Every group of buttons is its own soft cloud: an organic rounded body, a soft shadow and puffs on top. */
-.ribbon-panel { padding-top: 12px; padding-bottom: 6px; gap: 10px; }
+/* Every group of buttons is its own soft shape: an organic rounded body and a graded shadow. */
+.ribbon-panel { padding-top: 8px; padding-bottom: 10px; gap: 12px; }
 .rgroup {
   background: linear-gradient(180deg, var(--cloud-1), var(--cloud-2));
   border: 1px solid var(--cloud-rim);
-  border-radius: 26px 30px 24px 28px / 22px 26px 20px 24px;
+  border-radius: 20px 22px 19px 21px / 18px 20px 17px 19px;
   box-shadow: var(--cloud-shadow), inset 0 1px 0 rgba(255, 255, 255, calc(.08 * var(--gloss-k) + .03));
 }
-/* The puffs: a row of big round bumps (::after) with smaller bumps in their valleys (::before), opaque like the body
-   so they melt into it, and only their top arcs (at most 10px) show above the group. 'round' fits a whole number of
-   bumps to every group width, so a small group gets two or three puffs and a wide one a long lumpy cloud top. */
-.rgroup::before, .rgroup::after {
-  --k: .9;
-  content: ''; position: absolute; inset: auto; top: calc(-10px * var(--k) - 1px); height: calc(13px * var(--k) + 1px);
-  border-radius: 0; pointer-events: none;
-}
-.rgroup::after {
-  left: calc(16px * var(--k)); right: calc(16px * var(--k));
-  background: radial-gradient(circle calc(28px * var(--k)) at 50% calc(28px * var(--k)), var(--cloud-1) 98%, transparent)
-    0 0 / calc(40px * var(--k)) 100% round no-repeat;
-}
-.rgroup::before {
-  left: calc(36px * var(--k)); right: calc(36px * var(--k));
-  background: radial-gradient(circle calc(16px * var(--k)) at 50% calc(19px * var(--k)), var(--cloud-1) 98%, transparent)
-    0 0 / calc(40px * var(--k)) 100% round no-repeat;
-}
-@media (max-width: 760px), (max-height: 520px) { .ribbon-panel { padding-top: 11px; } .rgroup::before, .rgroup::after { --k: .7; } }
+/* No puffs on top (Martin, 2026-12-15: the first cloud tops were too coarse; he chose the graded shadow instead):
+   the group is lifted only by a shadow that fades out in four steps around it, with a light shade inside its foot. */
+.rgroup::before, .rgroup::after { content: none; }
+@media (max-width: 760px), (max-height: 520px) { .ribbon-panel { padding-top: 8px; } }
 
 @media (prefers-reduced-motion: reduce) { .ribbon-tabs > button[role=tab] { transition: none; } }
 @media (forced-colors: active) { .rgroup::after { display: none; } }
