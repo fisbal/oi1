@@ -164,6 +164,28 @@ async function run(name, viewport, mobile, portrait) {
   const answered = await page.locator('.copilot-msg:has-text("Bonjour de ChatGPT")').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
   check(answered, `${name}: ChatGPT's answer shows in the copilot`);
   check(asked.length > 0 && asked[0].auth === 'Bearer sk-test-key', `${name}: the person's own key is sent to ChatGPT, and only there`);
+
+  // Google Play's AI-Generated Content policy: an AI answer can be reported from inside the app.
+  const chatAnswer = page.locator('.copilot-msg.claude:has-text("Bonjour de ChatGPT")').first();
+  const reportBtn = chatAnswer.locator('.report-ai-btn');
+  check(await reportBtn.isVisible().catch(() => false), `${name}: the answer has a Report button`);
+  const rb = await reportBtn.boundingBox();
+  check(!!rb && rb.height >= (mobile ? 36 : 26) && rb.x + rb.width <= viewport.width + 1, `${name}: Report is big enough to tap and on the screen`);
+  await reportBtn.click();
+  const form = chatAnswer.locator('.report-ai');
+  check(await form.isVisible().catch(() => false), `${name}: Report opens a small form with the reasons`);
+  check(await form.locator('.report-ai-reasons label').count() === 4, `${name}: four reasons (offensive, dangerous, false, other)`);
+  const fb = await form.boundingBox();
+  check(!!fb && fb.x >= 0 && fb.x + fb.width <= viewport.width + 1, `${name}: the report form fits on the screen`);
+  await page.evaluate(() => { window.__mailto = []; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.href.startsWith('mailto:')) window.__mailto.push(this.href); else c.call(this); }; });
+  await form.locator('.report-ai-reasons label', { hasText: 'False' }).click();
+  await form.locator('textarea').fill('Test du signalement');
+  await form.locator('.report-ai-buttons .primary').click();
+  const mail = await page.evaluate(() => window.__mailto[0] || '');
+  const decoded = decodeURIComponent(mail);
+  check(mail.startsWith('mailto:martinb.ibyh@gmail.com?') && decoded.includes('wrong') && decoded.includes('Bonjour de ChatGPT') && decoded.includes('Test du signalement') && decoded.includes('In 1 Letter'),
+    `${name}: the report opens a mail to the publisher with the reason, the note, the app and the answer`);
+  check(await page.locator('.report-ai-hidden').first().isVisible().catch(() => false) && !(await page.locator('.copilot-msg:has-text("Bonjour de ChatGPT")').count()), `${name}: the reported answer is hidden right away`);
   const stored = await page.evaluate(() => localStorage.getItem('oi1.ai.providers'));
   check(!!stored && stored.includes('"main":"openai"'), `${name}: the choice is remembered on this device`);
   await ctx.close();

@@ -1,3 +1,4 @@
+import { reportMailto } from '../ui/report/reportMail';
 import { createPortal } from 'react-dom';
 import { WebAnswer } from '../ui/WebAnswer';
 import { WantBar } from '../ui/want/WantBar';
@@ -31,9 +32,8 @@ import { startLaunch } from './launch';
 import { InstallApps } from './InstallApps';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
 import { SUITE } from './brand';
+import { SUPPORT_EMAIL } from './support';
 
-/** Where people send questions and feedback (Martin, 2026-12-15). */
-const FEEDBACK_EMAIL = 'martinb.ibyh@gmail.com';
 
 interface Tab {
   tabId: string;
@@ -574,7 +574,9 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <a href="./privacy.html" target="_blank" rel="noopener">{t('home.privacy')}</a>
               <span aria-hidden="true">·</span>
-              <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`${SUITE} : ${t('home.feedback')}`)}`}>{t('home.feedback')}</a>
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`${SUITE} : ${t('home.feedback')}`)}`}>{t('home.feedback')}</a>
+              <span aria-hidden="true">·</span>
+              <a className="report-ai-link" href={reportMailto({ reason: 'other', app: 'In 1 Suite', answer: '' })} target="_blank" rel="noopener">{t('report.link')}</a>
               <span aria-hidden="true">·</span>
               <span>{t('home.notAffiliated')}</span>
             </footer>

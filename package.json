@@ -69,6 +69,7 @@
     "check:interop": "vitest run --config interop/vitest.config.ts",
     "check:textmenu": "node scripts/check-textmenu.mjs",
     "check:objmenu": "node scripts/check-objmenu.mjs",
+    "check:playlisting": "node scripts/check-play-listing.mjs",
     "check:appmenu": "node scripts/check-appmenu.mjs",
     "check:mail": "node scripts/check-mail.mjs",
     "check:mailsecure": "node scripts/check-mailsecure.mjs",
