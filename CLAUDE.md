@@ -6,11 +6,15 @@
 - Renamed: everything a person reads on the site and in the app (manifest `name`, wordmark "In 1 Suite" with the 1 in
   gold, the five languages, promo kit, /get/, privacy and terms), and the desktop window title.
 - NOT renamed, on purpose: the site address `/oi1/`, the manifest id/start_url/scope, the icons, the Store package
-  identity `MartinBalla.OfficeIn1`, the Tauri `identifier`, `productName` and `mainBinaryName`, and the release file
-  names `OfficeIn1-*`. The hub's update channel and the installed apps depend on them (no reinstall, ever).
-- Still to do (step 2, test on a real Windows PC first): the installers' product name (Start menu entry on Windows and
-  Mac, the Android label). A changed `productName` makes Windows install a second app beside the first, so it needs a
-  hand-over from the old entry. The GitHub release title and the workflow's step names follow then.
+  identity `MartinBalla.OfficeIn1`, the Tauri `identifier` and `mainBinaryName` (the program stays `OfficeIn1.exe`), and
+  the release file names `OfficeIn1-*`. The hub's update channel and the installed apps depend on them (no reinstall, ever).
+- Installers (step 2, 2026-12-16): `productName` is "In 1 Suite", so the Windows installer, the Start menu, "Installed
+  apps", the Mac app and the Android label say In 1 Suite. On Windows the installer takes over from "Office In 1":
+  `src-tauri/windows/handover.nsh` installs into the folder the old name is in, renames its shortcuts and removes its
+  old line in Installed apps, so one app is left. The MSI keeps the old upgrade code (`bundle.windows.wix.upgradeCode`,
+  never change it). The Windows job tests the take-over on a real Windows at every build, from the last old-name
+  installer (v0.1.561). On a Mac that updates itself, the app's file keeps its old name in Finder until it is
+  downloaded again (not tested on a Mac).
 - Never write "Office" as a name for the suite or for one of its apps again (an app is "an app", not "an Office").
 
 ## One fault found, the whole suite checked

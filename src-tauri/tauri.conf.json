@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Office In 1",
+  "productName": "In 1 Suite",
   "mainBinaryName": "OfficeIn1",
   "version": "../package.json",
   "identifier": "io.github.fisbal.oi1",
@@ -53,8 +53,12 @@
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
       },
+      "wix": {
+        "upgradeCode": "542499e9-d182-511d-9898-57befe964027"
+      },
       "nsis": {
         "installMode": "currentUser",
+        "installerHooks": "./windows/handover.nsh",
         "languages": [
           "English",
           "French",
