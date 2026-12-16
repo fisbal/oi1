@@ -31,6 +31,8 @@ export function settledScroll(at: { scrollTop: number; top: number; bottom: numb
 function settle(view: EditorView, key: boolean) {
   const head = view.state.selection.head, doc = view.state.doc;
   const run = () => {
+    // Only while the person is typing there: text put in by the app itself (the summary In 1 Notes writes after
+    // listening, a search hit) leaves the page where the app showed it.
     if (view.isDestroyed || !view.hasFocus()) return;
     if (key && view.state.selection.head === head && view.state.doc === doc) return; // a key that moved nothing (Ctrl+C, Shift): the page stays where the reader put it
     const scroller = scrollerOf(view.dom);
@@ -44,14 +46,13 @@ function settle(view: EditorView, key: boolean) {
     const to = settledScroll({ scrollTop: scroller.scrollTop, top, bottom: Math.min(box.bottom, window.innerHeight), caretTop: caret.top, caretBottom: caret.bottom });
     if (to !== null && Math.abs(to - scroller.scrollTop) >= 1) scroller.scrollTop = to;
   };
+  if (!key) queueMicrotask(run); // right after the editor's own scrolling, before the screen is drawn: one move, no jump
   requestAnimationFrame(() => requestAnimationFrame(run));
   window.setTimeout(run, 160); // after the browser's own scrolling, which can come later than two frames
 }
 
 /** Editor props that keep the cursor's line clear of the edges. Spread them into a TipTap editor's editorProps. */
 export const caretScrollProps = {
-  scrollMargin: { top: SCROLL_BAND, bottom: SCROLL_BAND, left: 5, right: 5 },
-  scrollThreshold: { top: SCROLL_BAND, bottom: SCROLL_BAND, left: 5, right: 5 },
   handleScrollToSelection: (view: EditorView) => { settle(view, false); return false; }, // the editor still does its own scrolling first
   handleKeyDown: (view: EditorView) => { settle(view, true); return false; },
 };

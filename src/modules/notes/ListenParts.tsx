@@ -1,6 +1,6 @@
 // In 1 Notes, "Listen and take notes": the consent card before it starts, the red recording light while it
 // listens, and the card that follows (summary for Letter, to-dos for Plan, notes by Mail).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../../shell/i18n';
 import { Dialog, Icon } from '../../ui/kit';
 import { elapsed } from './meeting';
@@ -59,8 +59,12 @@ export function RecBar({ since, paused, onPause, onStop }: { since: number; paus
 export function ListenDone({ todos, onAi, onLetter, onPlan, onMail, onClose }: {
   todos: number; onAi: () => void; onLetter: () => void; onPlan: () => void; onMail: () => void; onClose: () => void;
 }) {
+  // The card and the summary just written are at the top of the page: the page goes back up to show them, however
+  // far the listening had scrolled it down (after a long meeting the card was out of sight).
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => { const page = card.current?.parentElement; if (page) page.scrollTop = 0; }, []);
   return (
-    <div className="nt-listen-done" role="dialog" aria-label={t('notes.listen.doneTitle')}>
+    <div className="nt-listen-done" role="dialog" aria-label={t('notes.listen.doneTitle')} ref={card}>
       <strong>{t('notes.listen.doneTitle')}</strong>
       <span>{t('notes.listen.doneText')}</span>
       <div className="nt-listen-actions">
