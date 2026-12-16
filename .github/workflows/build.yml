@@ -99,6 +99,9 @@ jobs:
       - name: Check the ribbon folds away for more room
         if: env.FULL_CHECKS == 'true'
         run: npm run check:ribbon
+      - name: The line being typed is never left against the ribbon or an edge (Letter, Notes, Mail, Code+, PC + phone)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:caret
       - name: Check no text overlaps or is cut, in every language
         if: env.FULL_CHECKS == 'true'
         run: npm run check:text

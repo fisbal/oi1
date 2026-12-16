@@ -6,6 +6,7 @@
 // other In 1 apps attached in one click. Everything stays on the device.
 
 import { sigFor, sigHtml } from './signatures';
+import { caretScrollProps } from '../../ui/caretScroll';
 import { MailSigsDialog } from './SigsDialog';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
@@ -917,7 +918,7 @@ function Composer({ mail, contacts, edRef, onChange, onEdit, onSend, onDiscard, 
       Placeholder.configure({ placeholder: () => t('mail.bodyPh') }),
     ],
     content: safeHtml(mail.html),
-    editorProps: { attributes: { class: 'ml-text', spellcheck: 'true', 'aria-label': t('mail.body') } },
+    editorProps: { attributes: { class: 'ml-text', spellcheck: 'true', 'aria-label': t('mail.body') }, ...caretScrollProps },
     onUpdate: ({ editor: ed }) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => onChange({ html: ed.getHTML() }, false), 400); },
   }, [mail.id]);
   useEffect(() => { edRef.current = editor; return () => { if (edRef.current === editor) edRef.current = null; }; }, [editor, edRef]);

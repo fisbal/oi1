@@ -1,4 +1,5 @@
 import { isStaleBuild, reloadToNewVersion } from '../../shell/staleBuild';
+import { caretScrollProps } from '../../ui/caretScroll';
 import { SignatureDialog } from '../../ui/signature/SignatureDialog';
 import type { SignaturePlace } from '../../ui/signature/SignatureMenu';
 import { todayText, type Signature } from '../../ui/signature/store';
@@ -207,6 +208,8 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   // Our own checker covers its five languages; for the others, the browser's checker underlines instead.
   const ownProofing = !!baseLang(lang || getLanguage());
   const attrs = (part: string) => ({ class: `doc-text ${part}-text`, spellcheck: String(view.spell && !ownProofing), ...(lang ? { lang } : {}) }); // no language chosen: the sheet's (read from the text)
+  // The cursor's line stays clear of the ribbon and of the bottom edge: see ui/caretScroll.
+  const editorProps = (part: string) => ({ attributes: attrs(part), ...caretScrollProps });
   const proofRef = useRef({ spell: view.spell, lang });
   proofRef.current = { spell: view.spell, lang };
   const proof = useMemo(() => ({ enabled: () => proofRef.current.spell, lang: () => proofRef.current.lang }), []);
@@ -214,21 +217,21 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   const body = useEditor({
     extensions: letterExtensions('body', proof),
     content: initial.body,
-    editorProps: { attributes: attrs('body') },
+    editorProps: editorProps('body'),
     onUpdate: changed,
     onFocus: () => setActive('body'),
   });
   const header = useEditor({
     extensions: letterExtensions('header', proof),
     content: initial.header ?? '',
-    editorProps: { attributes: attrs('header') },
+    editorProps: editorProps('header'),
     onUpdate: () => { changed(); setHfVersion(v => v + 1); },
     onFocus: () => setActive('header'),
   });
   const footer = useEditor({
     extensions: letterExtensions('footer', proof),
     content: initial.footer ?? '',
-    editorProps: { attributes: attrs('footer') },
+    editorProps: editorProps('footer'),
     onUpdate: () => { changed(); setHfVersion(v => v + 1); },
     onFocus: () => setActive('footer'),
   });
@@ -240,7 +243,7 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   // Spelling and proofing language.
   useEffect(() => {
     for (const [part, ed] of [['body', body], ['header', header], ['footer', footer]] as const) {
-      ed?.setOptions({ editorProps: { attributes: attrs(part) } });
+      ed?.setOptions({ editorProps: editorProps(part) });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     for (const ed of [body, header, footer]) recheck(ed);

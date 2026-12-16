@@ -6,6 +6,7 @@
 // own notes. Everything stays on the device (IndexedDB) and every Notes tab shows the same notebooks.
 
 import { editorVoiceDo, onVoiceDo } from '../../ui/voiceDo';
+import { caretScrollProps } from '../../ui/caretScroll';
 import { AutoPunctBtn } from '../../ui/AutoPunctBtn';
 import { useDictation } from '../../ui/useDictation';
 import { insertDictation } from '../../ui/dictation';
@@ -179,7 +180,7 @@ function NotesApp({ shell, file, handoff, initial }: { shell: ShellApi; file?: O
       }),
     ],
     content: page.html,
-    editorProps: { attributes: { class: 'nt-text', spellcheck: 'true' } },
+    editorProps: { attributes: { class: 'nt-text', spellcheck: 'true' }, ...caretScrollProps },
     onUpdate: ({ editor: ed }) => {
       pending.current = { id: page.id, html: ed.getHTML() };
       window.clearTimeout(typeTimer.current);
