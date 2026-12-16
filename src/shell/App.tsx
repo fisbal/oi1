@@ -1,3 +1,4 @@
+import { reportMailto } from '../ui/report/reportMail';
 import { createPortal } from 'react-dom';
 import { WebAnswer } from '../ui/WebAnswer';
 import { WantBar } from '../ui/want/WantBar';
@@ -569,6 +570,8 @@ export default function App() {
               <a href="./terms.html" target="_blank" rel="noopener">{t('home.terms')}</a>
               <span aria-hidden="true">·</span>
               <a href="./privacy.html" target="_blank" rel="noopener">{t('home.privacy')}</a>
+              <span aria-hidden="true">·</span>
+              <a className="report-ai-link" href={reportMailto({ reason: 'other', app: 'In 1 Suite', answer: '' })} target="_blank" rel="noopener">{t('report.link')}</a>
               <span aria-hidden="true">·</span>
               <span>{t('home.notAffiliated')}</span>
             </footer>

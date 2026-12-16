@@ -32,3 +32,15 @@ if (!code.includes('builtInZoomControls')) {
   writeFileSync(activity, code);
 }
 console.log(`Pinch zoom on and no orientation lock:\n${readFileSync(activity, 'utf8')}`);
+
+// Google Play only takes apps built for a recent Android: since 31 August 2026, new apps and updates must target
+// Android 16 (API level 36) (https://developer.android.com/google/play/requirements/target-sdk). Tauri's template can
+// lag behind, so the app is raised to at least API 36 here; a newer template value is kept.
+const PLAY_SDK = 36;
+const gradle = 'src-tauri/gen/android/app/build.gradle.kts';
+let g = readFileSync(gradle, 'utf8');
+g = g.replace(/\b(compileSdk|targetSdk)\s*=\s*(\d+)/g, (m, k, n) => `${k} = ${Math.max(Number(n), PLAY_SDK)}`);
+writeFileSync(gradle, g);
+const levels = g.match(/\b(compileSdk|targetSdk|minSdk)\s*=\s*\d+/g) || [];
+console.log(`Android SDK levels: ${levels.join(', ')}`);
+if (!levels.some(l => l.startsWith('targetSdk'))) { console.error('No targetSdk found in build.gradle.kts'); process.exit(1); }
