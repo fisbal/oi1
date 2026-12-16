@@ -9,7 +9,7 @@
 // Checked on PC (at Martin's window size, where he saw it) and on a phone. Run: npm run check:caret (after npm run build).
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-const PORT = Number(process.env.PORT) || 4196;
+const PORT = Number(process.env.PORT) || 4297;
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
 const url = `http://localhost:${PORT}/`;
 for (let i = 0; i < 60; i++) { try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ } await new Promise(r => setTimeout(r, 500)); }
