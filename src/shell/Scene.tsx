@@ -47,14 +47,14 @@ export function useTilt<T extends HTMLElement>(max = 1) {
   };
 }
 
-/** The gold "1" mark of Office In 1. */
+/** The gold "1" mark of In 1 Suite. */
 export function BrandMark({ size = 30 }: { size?: number }) {
   return <span className="brand-mark" style={{ width: size, height: size, fontSize: size * 0.62 }} aria-hidden="true"><span className="brand-one">1</span></span>;
 }
 
-/** "Office In 1" with the 1 in gold, like ProDFos's wordmark. */
+/** "In 1 Suite" with the 1 in gold, like ProDFos's wordmark. */
 export function Wordmark() {
-  return <span className="wordmark">Office In <span className="gold-text">1</span></span>;
+  return <span className="wordmark">In <span className="gold-text">1</span> Suite</span>;
 }
 
 // ---------- isometric scenes ----------

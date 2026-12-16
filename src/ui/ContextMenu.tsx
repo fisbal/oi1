@@ -1,5 +1,5 @@
-// The right-click menu of every Office In 1 app (rule: more than copy and paste everywhere). First made for In 1 Class (Martin, 2026-11-06: "en faisant un clic droit dans Class j'ai un menu quasiment nul par
-// rapport à Excel alors qu'Office In 1 devrait avoir mieux"). Everything Excel's cell menu has (cut, copy, paste and its
+// The right-click menu of every In 1 Suite app (rule: more than copy and paste everywhere). First made for In 1 Class (Martin, 2026-11-06: "en faisant un clic droit dans Class j'ai un menu quasiment nul par
+// rapport à Excel alors qu'In 1 Suite devrait avoir mieux"). Everything Excel's cell menu has (cut, copy, paste and its
 // options, insert, delete, clear, sort, filter, format, merge, link…) plus a search box, quick analysis of the selection and
 // the copilot on the selection. It opens on a right click, on a long press on phones, and with Shift+F10 or the menu key.
 // Sub-lists open in place (no flyout leaving the screen on a phone).
@@ -220,7 +220,7 @@ const S: Record<string, [string, string, string, string, string]> = {
   qMin: ['Min: {v}', 'Min : {v}', 'Mín: {v}', 'Mín: {v}', 'Min: {v}'],
   qMax: ['Max: {v}', 'Max : {v}', 'Máx: {v}', 'Máx: {v}', 'Max: {v}'],
   qCopy: ['(click to copy the value)', '(clic pour copier la valeur)', '(clic para copiar el valor)', '(clique para copiar o valor)', '(Klick kopiert den Wert)'],
-  pasteBlocked: ['The browser did not let Office In 1 read the clipboard. Use Ctrl+V (⌘V on a Mac) to paste.', 'Le navigateur n’a pas laissé Office In 1 lire le presse-papiers. Utilisez Ctrl+V (⌘V sur Mac) pour coller.', 'El navegador no dejó a Office In 1 leer el portapapeles. Use Ctrl+V (⌘V en Mac) para pegar.', 'O navegador não deixou o Office In 1 ler a área de transferência. Use Ctrl+V (⌘V no Mac) para colar.', 'Der Browser hat Office In 1 die Zwischenablage nicht lesen lassen. Mit Strg+V (⌘V am Mac) einfügen.'],
+  pasteBlocked: ['The browser did not let In 1 Suite read the clipboard. Use Ctrl+V (⌘V on a Mac) to paste.', 'Le navigateur n’a pas laissé In 1 Suite lire le presse-papiers. Utilisez Ctrl+V (⌘V sur Mac) pour coller.', 'El navegador no dejó a In 1 Suite leer el portapapeles. Use Ctrl+V (⌘V en Mac) para pegar.', 'O navegador não deixou o In 1 Suite ler a área de transferência. Use Ctrl+V (⌘V no Mac) para colar.', 'Der Browser hat In 1 Suite die Zwischenablage nicht lesen lassen. Mit Strg+V (⌘V am Mac) einfügen.'],
 };
 export function cm(k: string, vars: Record<string, string | number> = {}): string {
   const row = S[k];

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#07070A">
-<title>Installer Office In 1</title>
-<meta name="description" content="Office In 1 : tout votre bureau dans une seule app. Windows (Microsoft Store), Android, iPhone, Mac et Web.">
-<meta property="og:title" content="Office In 1 — tout votre bureau dans une seule app">
+<title>Installer In 1 Suite</title>
+<meta name="description" content="In 1 Suite : tout votre bureau dans une seule app. Windows (Microsoft Store), Android, iPhone, Mac et Web.">
+<meta property="og:title" content="In 1 Suite — tout votre bureau dans une seule app">
 <meta property="og:description" content="Lettres, tableurs, présentations, PDF, notes, agenda… liés entre eux. Windows, Android, Mac et Web.">
 <meta property="og:image" content="https://fisbal.github.io/oi1/promo/poster-fr-square.png">
 <meta property="og:url" content="https://fisbal.github.io/oi1/get/">
@@ -47,7 +47,7 @@ footer a { color: var(--gold-hi); }
 <div class="lang"><button id="lg" type="button"></button></div>
 <main>
   <img class="crest" src="../icons/icon.svg" alt="">
-  <h1>Office In <b>1</b></h1>
+  <h1>In <b>1</b> Suite</h1>
   <p class="lead" id="lead"></p>
   <div id="first"></div>
   <p class="more" id="more"></p>
@@ -59,7 +59,7 @@ footer a { color: var(--gold-hi); }
 (async () => {
   const L = OI1Kit.lang(), FR = L === 'fr', tx = (f, e) => FR ? f : e;
   document.documentElement.lang = L;
-  document.title = tx('Installer Office In 1', 'Install Office In 1');
+  document.title = tx('Installer In 1 Suite', 'Install In 1 Suite');
   const d = await OI1Kit.load(), k = d.links;
   const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (plat === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -72,7 +72,7 @@ footer a { color: var(--gold-hi); }
     android: { ic: '🤖', t: tx('Android — fichier APK', 'Android — APK file'), s: tx('Ouvrez le fichier téléchargé pour installer', 'Open the downloaded file to install'), href: k.apk,
       how: tx('Première fois : Android demande d’autoriser « Installer des applis inconnues » pour votre navigateur. Acceptez, puis revenez et touchez <b>Installer</b>.', 'First time: Android asks to allow “Install unknown apps” for your browser. Allow it, come back and tap <b>Install</b>.') },
     ios: { ic: '📱', t: 'iPhone · iPad', s: tx('Safari → Partager → Sur l’écran d’accueil', 'Safari → Share → Add to Home Screen'), href: k.site,
-      how: tx('Ouvrez le site dans <b>Safari</b>, touchez <b>Partager</b> (le carré avec la flèche), puis <b>Sur l’écran d’accueil</b>. Office In 1 s’ouvre ensuite comme une app.', 'Open the site in <b>Safari</b>, tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>. Office In 1 then opens like an app.') },
+      how: tx('Ouvrez le site dans <b>Safari</b>, touchez <b>Partager</b> (le carré avec la flèche), puis <b>Sur l’écran d’accueil</b>. In 1 Suite s’ouvre ensuite comme une app.', 'Open the site in <b>Safari</b>, tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>. In 1 Suite then opens like an app.') },
     mac: { ic: '💻', t: tx('Mac — fichier DMG', 'Mac — DMG file'), s: tx('Glissez l’app dans Applications', 'Drag the app into Applications'), href: k.dmg },
     web: { ic: '🌐', t: tx('Ouvrir sur le Web', 'Open on the Web'), s: tx('Rien à installer', 'Nothing to install'), href: k.site },
     exe: { ic: '⬇', t: tx('Windows — installateur .exe', 'Windows — .exe installer'), s: tx('Sans le Store', 'Without the Store'), href: k.exe },

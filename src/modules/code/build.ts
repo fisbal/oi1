@@ -231,7 +231,7 @@ export async function buildPreview(files: Files, page: string, storage: Record<s
     if (src) {
       const target = resolvePath(page, src, files);
       if (!target) {
-        // A script the project does not have: say so clearly instead of letting the browser fetch it from Office In 1
+        // A script the project does not have: say so clearly instead of letting the browser fetch it from In 1 Suite
         // itself (the fault detector saw "blocked by CORS policy" for a missing main.js).
         if (!/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(src)) {
           errors.push({ path: page, message: `Cannot find "${src}"` });

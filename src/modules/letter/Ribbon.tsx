@@ -1,8 +1,9 @@
 // In 1 Letter's ribbon: Word's tabs (File, Home, Insert, Layout, Review, View, Table) plus what Word lacks:
-// Design themes, a Smart tab with one-click tools, an Office In 1 tab that links Letter to every other app,
+// Design themes, a Smart tab with one-click tools, an In 1 Suite tab that links Letter to every other app,
 // and a command search that finds any command by name.
 
 import { SignatureMenu, type SignaturePlace } from '../../ui/signature/SignatureMenu';
+import { useTrackOn } from '../../ui/track/owner';
 import type { Signature } from '../../ui/signature/store';
 import { AutoPunctBtn } from '../../ui/AutoPunctBtn';
 import { useEditorState, type Editor } from '@tiptap/react';
@@ -69,6 +70,8 @@ export interface RibbonActions {
   readAloud: () => void;
   outline: () => void;
   focus: () => void;
+  /** In 1 Track: drives In 1 Letter on the course and shows its score. */
+  testTrack: () => void;
   theme: (theme: Theme) => void;
   spacing: (id: SpacingId) => void;
   toc: () => void;
@@ -243,6 +246,7 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
   /** The Convert tab, the same in every app. */
   convertPanel?: ReactNode;
 }) {
+  const trackShown = useTrackOn();
   const [tab, setTab] = useState<TabId>('home');
   const s = useEditorState({
     editor,
@@ -323,7 +327,7 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             onMouseDown={e => e.preventDefault()} onClick={() => setTab(id)}>{t(tabLabel[id])}</button>
         ))}
         <button type="button" role="tab" aria-selected={shownTab === 'oi1'} className={`ribbon-special${shownTab === 'oi1' ? ' on' : ''}`}
-          onMouseDown={e => e.preventDefault()} onClick={() => setTab('oi1')}><span className="dot" />Office In 1</button>
+          onMouseDown={e => e.preventDefault()} onClick={() => setTab('oi1')}><span className="dot" />In 1 Suite</button>
         {convertPanel && <button type="button" role="tab" aria-selected={shownTab === 'convert'} className={`ribbon-special ribbon-convert${shownTab === 'convert' ? ' on' : ''}`}
           onMouseDown={e => e.preventDefault()} onClick={() => setTab('convert')}>{t('convert.tab')}</button>}
         <TutoTab />
@@ -798,6 +802,12 @@ export function Ribbon({ editor, body, styles, page, setPage, lang, setLang, vie
             <Btn big icon="onepage" title="letter.onePage" onClick={() => setView({ zoom: 'page' })} active={view.zoom === 'page'} disabled={view.layout === 'web'} />
             <Btn big icon="width" title="letter.pageWidth" onClick={() => setView({ zoom: 'width' })} active={view.zoom === 'width'} />
           </Group>
+          {/* In 1 Track is Martin's own tool: its button is there only on a device where he turned it on (owner.ts). */}
+          {trackShown && (
+            <Group label="letter.group.quality">
+              <Btn big icon="gauge" title="letter.testTrack" onClick={actions.testTrack} />
+            </Group>
+          )}
         </>}
 
         {shownTab === 'table' && <>

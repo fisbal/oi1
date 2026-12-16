@@ -1,5 +1,5 @@
 // When an app's opening intro plays (Martin, 2026-12-12: "un petit jingle intro cool de quelques secondes" when an
-// Office In 1 app opens). Agreed: about 1.5 s, skipped by a tap or a key, only the first time an app opens each day,
+// In 1 Suite app opens). Agreed: about 1.5 s, skipped by a tap or a key, only the first time an app opens each day,
 // sound off unless the person turns it on, a switch to turn it all off, and nothing for people who ask for less motion.
 import { store } from '../storage';
 import { localDay } from '../localDay';

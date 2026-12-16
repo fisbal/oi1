@@ -1,6 +1,6 @@
 // The right-click menu of In 1 Class (Martin, 2026-11-06: "en faisant un clic droit dans Class j'ai un menu quasiment nul par
 // rapport à Excel" and "je ne peux pas copier coller"). Checks like a person, on PC, tablet and phone, standing and lying:
-// a right click (a long press on touch screens, Shift+F10 on a keyboard) opens Office In 1's own menu, never the browser's;
+// a right click (a long press on touch screens, Shift+F10 on a keyboard) opens In 1 Suite's own menu, never the browser's;
 // it fits the screen with no cut text; Copy then Paste from the menu works, and so do Paste values, Paste transposed,
 // Insert row above, Sort and the search box.
 // Run after `npm run build`:
@@ -64,9 +64,9 @@ for (const [name, viewport, touch] of DEVICES) {
   await page.waitForTimeout(200);
   check(await valueAt('A3') === '=A1+A2', `${name}: the test data is typed in`);
 
-  // The menu opens on the cell, is Office In 1's own and fits the screen.
+  // The menu opens on the cell, is In 1 Suite's own and fits the screen.
   await openMenu('A1:A3');
-  check(await menu.isVisible(), `${name}: ${touch ? 'a long press' : 'a right click'} on a cell opens the Office In 1 menu`);
+  check(await menu.isVisible(), `${name}: ${touch ? 'a long press' : 'a right click'} on a cell opens the In 1 Suite menu`);
   const mb = await menu.boundingBox({ timeout: 2000 }).catch(() => null);
   check(!!mb && mb.x >= 0 && mb.y >= 0 && mb.x + mb.width <= viewport.width + 1 && mb.y + mb.height <= viewport.height + 1,
     `${name}: the menu fits the screen (${mb ? `${Math.round(mb.x)},${Math.round(mb.y)} ${Math.round(mb.width)}×${Math.round(mb.height)}` : 'none'})`);

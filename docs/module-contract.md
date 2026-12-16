@@ -1,6 +1,6 @@
 # The OI1 module contract
 
-Every app inside Office In 1 (Letter, Class, Stage, ProDFos, and future ones) is a
+Every app inside In 1 Suite (Letter, Class, Stage, ProDFos, and future ones) is a
 **module**: a folder in `src/modules/<id>/` whose `index.ts(x)` exports one object.
 The shell only ever talks to a module through this object, so modules never
 depend on each other, and a module can be built with anything: React (Letter),
@@ -37,10 +37,10 @@ The shell remembers open tabs and brings them back after a reload. The home scre
 
 ## The linking rule: every module links to the others
 
-Office In 1 is one office, not a row of separate apps. **Every module must offer a way to reach
+In 1 Suite is one office, not a row of separate apps. **Every module must offer a way to reach
 the others from where the user is working**, and pass its work along without a save and reopen:
 
-- an **"Office In 1" ribbon tab** (gold dot) with the actions that cross apps, and a key for every app;
+- an **"In 1 Suite" ribbon tab** (gold dot) with the actions that cross apps, and a key for every app;
 - **send** what is selected to another app, and **ask** another app for something to insert;
 - when a table or other piece goes from one app to another, keep a **link** so it can be updated later
   (for example a Class sheet in a letter: "Update letter" in Class, "Edit in Class" in Letter).

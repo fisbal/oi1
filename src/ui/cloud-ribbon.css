@@ -1,0 +1,42 @@
+/* The cloud ribbon (Martin, 2026-12-15): same background, themes and animations, but the ribbon takes a very soft,
+   rounded shape so that In 1 Suite never looks like the square ribbon of Microsoft 365 or other suites.
+   Drawn only with backgrounds, border-radius and box-shadow: no mask (it would clip the drop lists), no filter or
+   backdrop-filter (they make a box the containing block of the fixed drop panels), so paint stays as fast as before. */
+
+:root {
+  --cloud-1: #474754;            /* the top of a group's body */
+  --cloud-2: #3B3B47;            /* its bottom */
+  --cloud-rim: rgba(255, 255, 255, .07);
+  --cloud-shadow: 0 1px 1px rgba(0, 0, 0, .22), 0 3px 6px -1px rgba(0, 0, 0, .20), 0 9px 16px -4px rgba(0, 0, 0, .18), 0 20px 30px -10px rgba(0, 0, 0, .22), inset 0 -10px 14px -10px rgba(0, 0, 0, .28);
+}
+:root[data-theme="light"] {
+  --cloud-1: #FFFFFF;
+  --cloud-2: #FBF8F1;
+  --cloud-rim: rgba(90, 66, 24, .10);
+  --cloud-shadow: 0 1px 1px rgba(90, 66, 24, .10), 0 3px 6px -1px rgba(90, 66, 24, .09), 0 9px 16px -4px rgba(90, 66, 24, .09), 0 20px 30px -10px rgba(90, 66, 24, .12), inset 0 -10px 14px -10px rgba(90, 66, 24, .10);
+}
+
+/* Tabs: the open tab is a little cloud pill instead of an underline. */
+.ribbon-tabs > button[role=tab] { border-radius: 99px; height: 30px; margin-bottom: 2px; transition: color .2s, background-color .2s; }
+.ribbon-tabs > button[role=tab]:hover:not(.on) { background: rgba(var(--fg-rgb), .05); }
+.ribbon-tabs > button[role=tab].on {
+  background: linear-gradient(180deg, var(--cloud-1), var(--cloud-2));
+  box-shadow: inset 0 0 0 1px var(--cloud-rim), 0 6px 14px -8px rgba(var(--shade-rgb), calc(.9 * var(--shade-k)));
+}
+.ribbon-tabs > button[role=tab].on::after { left: 42%; right: 42%; bottom: 3px; height: 3px; border-radius: 99px; }
+
+/* Every group of buttons is its own soft shape: an organic rounded body and a graded shadow. */
+.ribbon-panel { padding-top: 8px; padding-bottom: 10px; gap: 12px; }
+.rgroup {
+  background: linear-gradient(180deg, var(--cloud-1), var(--cloud-2));
+  border: 1px solid var(--cloud-rim);
+  border-radius: 20px 22px 19px 21px / 18px 20px 17px 19px;
+  box-shadow: var(--cloud-shadow), inset 0 1px 0 rgba(255, 255, 255, calc(.08 * var(--gloss-k) + .03));
+}
+/* No puffs on top (Martin, 2026-12-15: the first cloud tops were too coarse; he chose the graded shadow instead):
+   the group is lifted only by a shadow that fades out in four steps around it, with a light shade inside its foot. */
+.rgroup::before, .rgroup::after { content: none; }
+@media (max-width: 760px), (max-height: 520px) { .ribbon-panel { padding-top: 8px; } }
+
+@media (prefers-reduced-motion: reduce) { .ribbon-tabs > button[role=tab] { transition: none; } }
+@media (forced-colors: active) { .rgroup::after { display: none; } }

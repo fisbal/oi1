@@ -6,6 +6,7 @@ import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { basicSetup } from 'codemirror';
+import { SCROLL_BAND } from '../../ui/caretScroll';
 import { useEffect, useRef } from 'react';
 import { loadLanguage } from './languages';
 import { snippetSource } from './snippets';
@@ -76,6 +77,8 @@ export function CodeEditor({ path, content, onChange, onCursor, wrap, api }: {
       doc: text,
       extensions: [
         basicSetup,
+        // The cursor's line keeps a clear band from the top and bottom edges, as in the other apps (ui/caretScroll).
+        EditorView.scrollMargins.of(() => ({ top: SCROLL_BAND, bottom: SCROLL_BAND })),
         keymap.of([indentWithTab]),
         theme,
         syntaxHighlighting(colors),

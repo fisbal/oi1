@@ -1,6 +1,6 @@
 name: Build and release OI1
 
-# Every build of Office In 1 ships everywhere at once:
+# Every build of In 1 Suite ships everywhere at once:
 #   web      type-checked, tested, built and checked on phone, tablet, PC and Mac screens;
 #            on main, published to GitHub Pages (gh-pages branch)
 #   windows  the Windows installer (.exe) and .msi, made with Tauri
@@ -99,6 +99,9 @@ jobs:
       - name: Check the ribbon folds away for more room
         if: env.FULL_CHECKS == 'true'
         run: npm run check:ribbon
+      - name: The line being typed is never left against the ribbon or an edge (Letter, Notes, Mail, Code+, PC + phone)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:caret
       - name: Check no text overlaps or is cut, in every language
         if: env.FULL_CHECKS == 'true'
         run: npm run check:text
@@ -197,15 +200,15 @@ jobs:
       - name: Every app opens with its own short intro, once a day, skippable, inside the screen, app ready underneath (PC, Mac, tablet, phone, both ways, EN/FR) (check:intro)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:intro
-      - name: The start of Office In 1 stays light (start script within its performance budget, check:budget)
+      - name: The start of In 1 Suite stays light (start script within its performance budget, check:budget)
         run: npm run check:budget
       - name: Opens offline, app files from the device, every new version still arrives at the next start (check:offline)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:offline
-      - name: Files reach Office In 1 from outside (double-click in Windows, share from another app, shortcuts), Store identity unchanged (PC + phone, check:launch)
+      - name: Files reach In 1 Suite from outside (double-click in Windows, share from another app, shortcuts), Store identity unchanged (PC + phone, check:launch)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:launch
-      - name: Every tab of Office In 1 can be renamed and its document takes the name (PC + phone)
+      - name: Every tab of In 1 Suite can be renamed and its document takes the name (PC + phone)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:rename
       - name: Class prints the sheet, selection, cell, columns, rows, page, area, formulas or workbook with a real preview (PC + phone + sideways)
@@ -214,6 +217,9 @@ jobs:
       - name: Word fidelity (Conversion Test A opens, prints to 3 pages and saves back with tab stops, lists and table)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:fidelity
+      - name: In 1 Track, the proving ground (Letter driven on a 1-page, a 50-page and a 300-page Word file, nothing lost, scoreboard and comparison with other offices, PC + phone)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:track
       - name: The Tuto tab explains every button (all of In 1 Class) on PC and phone
         if: env.FULL_CHECKS == 'true'
         run: npm run check:tuto
@@ -228,7 +234,7 @@ jobs:
       - name: The shield checks files, links and pasted scams, makes vaccines (PC + phone)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:shield
-      - name: Only Office In 1's own scripts run (strict CSP), injected scripts are blocked, Code+ still runs people's code in its own sandbox, also offline (PC, tablet, phone, both ways) (check:csp)
+      - name: Only In 1 Suite's own scripts run (strict CSP), injected scripts are blocked, Code+ still runs people's code in its own sandbox, also offline (PC, tablet, phone, both ways) (check:csp)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:csp
       - name: In 1 Draw works on phone, tablet, PC and Mac, both ways (check:draw)
@@ -396,6 +402,72 @@ jobs:
           if ls src-tauri/target/release/bundle/nsis/*-setup.exe.sig >/dev/null 2>&1; then
             cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig out/OfficeIn1-Setup.exe.sig
           fi
+      - name: The installer takes over from Office In 1 (one app left, under the new name), and a first install is right
+        # On this real Windows: the last installer that still said "Office In 1" (v0.1.561) is installed, then the new
+        # one runs over it, once as the app's own updater does and once as a person does by hand. Then a first install
+        # on a clean PC. See src-tauri/windows/handover.nsh.
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $new = (Resolve-Path out/OfficeIn1-Setup.exe).Path
+          gh release download v0.1.561 --repo $env:GITHUB_REPOSITORY --pattern OfficeIn1-Setup.exe --dir old-setup
+          $old = (Resolve-Path old-setup/OfficeIn1-Setup.exe).Path
+          $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+          $menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+          $desk = [Environment]::GetFolderPath('Desktop')
+          $shell = New-Object -ComObject WScript.Shell
+          $script:bad = 0
+          function Check($name, $cond) { if ($cond) { Write-Host "OK   $name" } else { Write-Host "FAIL $name"; $script:bad++ } }
+          function Run($exe, $arguments) {
+            $p = Start-Process -FilePath $exe -ArgumentList $arguments -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "$exe $arguments ended with code $($p.ExitCode)" }
+          }
+          function Keys($name) { @(Get-Item -Path "HKCU:\Software\*\$name" -ErrorAction SilentlyContinue).Count }
+          function Installed($where, $dir) {
+            Check "${where}: 'In 1 Suite' is in Installed apps" (Test-Path "$un\In 1 Suite")
+            $app = Get-ItemProperty "$un\In 1 Suite"
+            Check "${where}: it is listed under the name In 1 Suite ($($app.DisplayName))" ($app.DisplayName -eq 'In 1 Suite')
+            Check "${where}: it is in $dir ($($app.InstallLocation))" ($app.InstallLocation.Trim('"') -eq $dir)
+            Check "${where}: the app is there" (Test-Path "$dir\OfficeIn1.exe")
+            Check "${where}: the app names itself In 1 Suite" ((Get-Item "$dir\OfficeIn1.exe").VersionInfo.ProductName -eq 'In 1 Suite')
+            Check "${where}: 'Office In 1' is no longer in Installed apps" (-not (Test-Path "$un\Office In 1"))
+            Check "${where}: no registry key of 'Office In 1' is left" ((Keys 'Office In 1') -eq 0)
+            Check "${where}: the folder it is in is remembered for the next update" ((Keys 'In 1 Suite') -eq 1)
+            foreach ($place in @(@('Start menu', $menu), @('desktop', $desk))) {
+              $lnk = Join-Path $place[1] 'In 1 Suite.lnk'
+              Check "${where}: the $($place[0]) shortcut is named In 1 Suite" (Test-Path $lnk)
+              Check "${where}: no 'Office In 1' shortcut is left on the $($place[0])" (-not (Test-Path (Join-Path $place[1] 'Office In 1.lnk')))
+              if (Test-Path $lnk) { Check "${where}: the $($place[0]) shortcut opens the app" ($shell.CreateShortcut($lnk).TargetPath -eq "$dir\OfficeIn1.exe") }
+            }
+          }
+          function Remove($where, $dir) {
+            Run "$dir\uninstall.exe" "/S _?=$dir"
+            Check "${where}: uninstalling leaves nothing in Installed apps" (-not (Test-Path "$un\In 1 Suite") -and -not (Test-Path "$un\Office In 1"))
+            Check "${where}: uninstalling removes the shortcuts" (-not (Test-Path "$menu\In 1 Suite.lnk") -and -not (Test-Path "$desk\In 1 Suite.lnk"))
+            Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+          }
+          foreach ($way in @(@('updated by the app', '/S /UPDATE'), @('installed by hand over the old one', '/S'))) {
+            $where = $way[0]
+            Run $old '/S'
+            Check "${where}: first, Office In 1 v0.1.561 is installed" (Test-Path "$un\Office In 1")
+            $dir = (Get-ItemProperty "$un\Office In 1").InstallLocation.Trim('"')
+            Check "${where}: it has its Start menu and desktop shortcuts" ((Test-Path "$menu\Office In 1.lnk") -and (Test-Path "$desk\Office In 1.lnk"))
+            Run $new $way[1]
+            Installed $where $dir
+            Check "${where}: no second copy was installed beside it" (-not (Test-Path "$env:LOCALAPPDATA\In 1 Suite"))
+            Remove $where $dir
+          }
+          # A PC that never had the app: uninstalling keeps the folder it was in for a later reinstall (the installer
+          # does that on purpose), so that memory is cleared here to stand for a PC that never had it.
+          Get-Item -Path 'HKCU:\Software\*\In 1 Suite' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+          Check 'first install: this PC has no trace of the app' (((Keys 'In 1 Suite') + (Keys 'Office In 1')) -eq 0 -and -not (Test-Path "$env:LOCALAPPDATA\Office In 1\OfficeIn1.exe"))
+          Run $new '/S'
+          Installed 'first install' "$env:LOCALAPPDATA\In 1 Suite"
+          Remove 'first install' "$env:LOCALAPPDATA\In 1 Suite"
+          if ($script:bad) { throw "$($script:bad) problem(s) with the installer's hand-over." }
+          Write-Host "Installer hand-over: all checks passed."
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -530,7 +602,7 @@ jobs:
           if [ -f out/OfficeIn1-Setup.exe.sig ]; then
             jq -n --arg v "$OI1_VERSION" --arg sig "$(cat out/OfficeIn1-Setup.exe.sig)" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               --arg url "https://github.com/${{ github.repository }}/releases/download/v$OI1_VERSION/OfficeIn1-Setup.exe" \
-              '{version: $v, notes: "Office In 1 \($v)", pub_date: $date, platforms: {"windows-x86_64": {signature: $sig, url: $url}}}' > out/latest.json
+              '{version: $v, notes: "In 1 Suite \($v)", pub_date: $date, platforms: {"windows-x86_64": {signature: $sig, url: $url}}}' > out/latest.json
             if [ -f out/OfficeIn1-mac.app.tar.gz.sig ]; then
               MAC_URL="https://github.com/${{ github.repository }}/releases/download/v$OI1_VERSION/OfficeIn1-mac.app.tar.gz"
               jq --arg sig "$(cat out/OfficeIn1-mac.app.tar.gz.sig)" --arg url "$MAC_URL" \
@@ -548,10 +620,10 @@ jobs:
         with:
           tag_name: v${{ env.OI1_VERSION }}
           target_commitish: ${{ github.sha }}
-          name: Office In 1 ${{ env.OI1_VERSION }}
+          name: In 1 Suite ${{ env.OI1_VERSION }}
           make_latest: true
           body: |
-            Office In 1 ${{ env.OI1_VERSION }}
+            In 1 Suite ${{ env.OI1_VERSION }}
 
             - Web: https://fisbal.github.io/oi1/
             - Android: OfficeIn1.apk

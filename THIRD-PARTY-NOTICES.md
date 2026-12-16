@@ -1,6 +1,6 @@
 # Third-party notices
 
-Office In 1 uses these open-source libraries, fonts and data files. Each keeps its own licence;
+In 1 Suite uses these open-source libraries, fonts and data files. Each keeps its own licence;
 the full licence text of each is in its package (node_modules/<name>/LICENSE) and in its repository.
 
 Generated with `npx license-checker-rseidelsohn --production`. Run it again after adding a library.

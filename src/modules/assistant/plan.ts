@@ -59,7 +59,7 @@ export const SCHEMA: Record<string, unknown> = {
   },
 };
 
-export const SYSTEM = `You are In 1 Assistant, the AI of the Office In 1 suite. The person says a task in plain words; you plan it and write every document it needs, in the right apps, linked together.
+export const SYSTEM = `You are In 1 Assistant, the AI of the In 1 Suite suite. The person says a task in plain words; you plan it and write every document it needs, in the right apps, linked together.
 Apps (field "app"):
 - "letter" (In 1 Letter, like Word): letters, CVs, reports, minutes, invitations. Put the body in "html" using only <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <em>, <br>. No <h1>: the step's "name" becomes the title. A letter has the sender, the recipient, the date, the subject, the body and the signature, with [Brackets] where the person must fill something in.
 - "class" (In 1 Class, like Excel): budgets, invoices, plans, lists. Put the table in "rows": the first row holds the column titles, every row has the same number of cells, at most 40 rows and 8 columns. Use real formulas starting with "=" (A1 style, like "=SUM(B2:B9)" or "=B2*C2") for totals and computed cells, and plain numbers without currency signs.
@@ -157,7 +157,7 @@ export function chatPrompt(task: string, files: { name: string; text: string }[]
   const example = { title: '…', summary: '…', steps: [{ app: 'letter', name: '…', purpose: '…', html: '<p>…</p>' }] };
   const extra = files.map(f => `\n\nMy file "${f.name}":\n${f.text.slice(0, 1500)}`).join('').slice(0, 3000);
   return [
-    `Hello! I use Office In 1 (an office suite). Please make the documents for this task: "${task.trim()}"${extra}`,
+    `Hello! I use In 1 Suite (an office suite). Please make the documents for this task: "${task.trim()}"${extra}`,
     `Write them in ${LANG_NAMES[lang] ?? 'English'}, complete and ready to use, 1 to 5 documents.`,
     `So I can paste your answer back into the app, answer with only one JSON code block like this: ${JSON.stringify(example)}`,
     'For each document, "app" is one of: "letter" (text in "html" with <h2>, <p>, <ul>, <li>, <strong>), '

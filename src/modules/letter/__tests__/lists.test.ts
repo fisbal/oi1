@@ -8,7 +8,7 @@ import { LETTER_PARTS, letterPartMarkup } from '../templates/parts';
 import { SPACING, THEMES } from '../themes';
 import { CASE_MODES, PASTE_KINDS, PASTE_PROMPTS, changeCase, changeCaseText, pasteHtml, textToRows } from '../textTools';
 
-// Martin's rule for all of Office In 1: every list offers at least 20 choices, like Word.
+// Martin's rule for all of In 1 Suite: every list offers at least 20 choices, like Word.
 describe('Letter lists have 20 choices or more', () => {
   it.each([
     ['bullets', BULLET_STYLES], ['numbering', NUMBER_STYLES], ['case', CASE_MODES], ['paste', PASTE_KINDS],

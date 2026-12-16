@@ -1,4 +1,4 @@
-// When a new version of Office In 1 is published while a page is open, that page still runs the old version.
+// When a new version of In 1 Suite is published while a page is open, that page still runs the old version.
 // The parts it loads only when needed (the Word reader, the Excel reader, the copilot…) have new file names
 // in the new version, so the old page can no longer fetch them: "Failed to fetch dynamically imported module".
 // The publish step keeps the previous version's files for one more release (see build.yml), and if a page

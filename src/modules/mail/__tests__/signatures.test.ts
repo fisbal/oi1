@@ -4,7 +4,7 @@ import { cleanBox, newBox } from '../model';
 import { initialsOf } from '../../../ui/signature/store';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
-const pro: MailSig = { id: 'p', label: 'Pro', name: 'Martin Ballas', title: 'Directeur', company: 'Office In 1', phone: '+33 6 12 34 56 78', email: 'martin@example.com', web: 'fisbal.github.io', address: '1 rue de Paris', hand: PNG, handW: 180, look: 0 };
+const pro: MailSig = { id: 'p', label: 'Pro', name: 'Martin Ballas', title: 'Directeur', company: 'In 1 Suite', phone: '+33 6 12 34 56 78', email: 'martin@example.com', web: 'fisbal.github.io', address: '1 rue de Paris', hand: PNG, handW: 180, look: 0 };
 
 describe('In 1 Mail signatures', () => {
   it('every one of the 20 looks shows the name, the contacts as links and the handwritten signature', () => {

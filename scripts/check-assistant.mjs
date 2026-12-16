@@ -203,7 +203,7 @@ try {
     await page.locator('.web-answer').waitFor({ timeout: 5000 });
     const sent = await page.evaluate(() => window.__opened?.[0] ?? '');
     const q = (() => { try { return new URL(sent).searchParams.get('q') ?? ''; } catch { return ''; } })();
-    check(q.startsWith('Hello! I use Office In 1') && q.includes('poème sur la mer') && !q.includes('You are In 1 Assistant') && sent.length < 7000,
+    check(q.startsWith('Hello! I use In 1 Suite') && q.includes('poème sur la mer') && !q.includes('You are In 1 Assistant') && sent.length < 7000,
       `${n}: the site gets one short readable message in the address (${sent.length} characters)`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/wa-${d.name.replace(/ /g, '-')}.png` });
     const paste = await page.locator('.web-answer button.primary').boundingBox();

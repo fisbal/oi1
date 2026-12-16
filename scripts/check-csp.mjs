@@ -1,10 +1,10 @@
-// Office In 1 runs only its own scripts (Martin 2026-11-17: "Office In 1 doit rester secure").
+// In 1 Suite runs only its own scripts (Martin 2026-11-17: "In 1 Suite doit rester secure").
 // Checks, like a person, on PC, tablet and phone (both ways on phone and tablet):
 //  1. the built page has a strict script-src (no 'unsafe-inline', no 'unsafe-eval'), with the theme script's hash;
 //  2. every app and every ribbon tab opens with NO script blocked by that rule (nothing of ours is broken by it);
 //  3. a script slipped into the page (img onerror, inline <script>, javascript: link) does not run;
 //  4. In 1 Code+ still runs people's code: preview, console, the "new window" preview, the phone link (#run=),
-//     on its own sandbox page (public/preview.html) that cannot read Office In 1's storage;
+//     on its own sandbox page (public/preview.html) that cannot read In 1 Suite's storage;
 //  5. preview.html opened on its own (not in a sandbox) runs nothing.
 // Run after `npm run build`:  node scripts/check-csp.mjs
 import { spawn } from 'node:child_process';
@@ -101,7 +101,7 @@ for (const [name, viewport, mobile] of SIZES) {
   const code = page.locator('.module-host:not([hidden]) .code');
   await code.locator('.run-pill').first().click().catch(() => {});
   await page.waitForTimeout(400);
-  // The project's page, written in the editor: a script that writes, logs, and tries to read Office In 1's storage.
+  // The project's page, written in the editor: a script that writes, logs, and tries to read In 1 Suite's storage.
   await page.evaluate(() => localStorage.setItem('oi1.csp.secret', 'keep-me'));
   const ok = await page.waitForFunction(() => document.querySelector('.module-host:not([hidden]) .code-preview iframe')?.getAttribute('src')?.endsWith('preview.html'), null, { timeout: 8000 }).then(() => true).catch(() => false);
   check(ok, `${name}: Code+ preview is the sandbox page, not srcdoc`);
@@ -116,7 +116,7 @@ for (const [name, viewport, mobile] of SIZES) {
       return { text: document.body.innerText.trim().slice(0, 40), origin: self.origin, storage, scripts: document.scripts.length };
     })).catch(() => null);
   check(!!inside?.text, `${name}: Code+ preview shows the project's page${inside ? ` ("${inside.text}")` : ''}`);
-  check(inside?.origin === 'null' && inside?.storage !== 'keep-me', `${name}: the preview cannot read Office In 1's storage (origin ${inside?.origin}, storage ${inside?.storage})`);
+  check(inside?.origin === 'null' && inside?.storage !== 'keep-me', `${name}: the preview cannot read In 1 Suite's storage (origin ${inside?.origin}, storage ${inside?.storage})`);
   // The project's own script runs in the preview (the template's or one we add).
   const runs = frame && await frame.evaluate(() => { const s = document.createElement('script'); s.textContent = 'document.body.dataset.ran = "1"'; document.body.append(s); return document.body.dataset.ran === '1'; }).catch(() => false);
   check(runs, `${name}: scripts run inside the Code+ preview`);
@@ -177,4 +177,4 @@ try { process.kill(-server.pid); } catch { /* already stopped */ }
 for (const p of passed) console.log(`  ✓ ${p}`);
 for (const p of problems) console.log(`  ✗ ${p}`);
 if (problems.length) { console.error(`\n${problems.length} security policy problem(s).`); process.exit(1); }
-console.log(`\nOnly Office In 1's own scripts run, and Code+ still runs people's code: ${passed.length} checks passed.`);
+console.log(`\nOnly In 1 Suite's own scripts run, and Code+ still runs people's code: ${passed.length} checks passed.`);

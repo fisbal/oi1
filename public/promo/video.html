@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
-<title>Office In 1 — Démo</title>
+<title>In 1 Suite — Démo</title>
 <link rel="icon" href="../icons/icon.svg">
-<!-- The Office In 1 demo, 9:16 (TikTok, Reels, Stories, WhatsApp Status) or 1:1 (?format=square).
+<!-- The In 1 Suite demo, 9:16 (TikTok, Reels, Stories, WhatsApp Status) or 1:1 (?format=square).
      Its apps, screenshots and version come from info.json, made again from the real app at every build,
-     so the demo always shows the current Office In 1. scripts/promo.mjs films it into MP4.
+     so the demo always shows the current In 1 Suite. scripts/promo.mjs films it into MP4.
      ?lang=fr|en  ?rec=1 (no controls, plays once)  ?scene=end (last picture at once, for posters) -->
 <style>
 @font-face { font-family: 'Playfair Display Variable'; src: url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2'); font-weight: 400 900; font-display: block; }
@@ -173,7 +173,7 @@ b { font-weight: inherit; background: var(--goldfill); -webkit-background-clip: 
   const add = (dur, html, accent) => scenes.push({ dur, html, accent });
 
   add(3.6, `<img class="crest" src="../icons/icon.svg" alt="">
-    <h1 class="brand" data-in style="--d:.5">Office In <b>1</b></h1>
+    <h1 class="brand" data-in style="--d:.5">In <b>1</b> Suite</h1>
     <p class="tagline" data-in style="--d:1.1">${t.tagline}</p>`);
 
   // Every app of the suite, as on its home screen; those still coming are shown dimmed.
@@ -229,12 +229,12 @@ b { font-weight: inherit; background: var(--goldfill); -webkit-background-clip: 
   add(6, `<div class="end">
       <div class="qr" data-in><img src="qr.svg" alt=""><img class="mark" src="../icons/icon.svg" alt=""></div>
       <div class="endtext">
-        <h2 class="endtitle" data-in style="--d:.15">Office In <b>1</b></h2>
+        <h2 class="endtitle" data-in style="--d:.15">In <b>1</b> Suite</h2>
         <p class="scan" data-in style="--d:.3">${t.scan}</p>
         <div class="storebtn" data-in style="--d:.6">${storeLogo}<div><small>${t.store}</small><strong>${t.storeName}</strong></div></div>
         <p class="url" data-in style="--d:.9">${t.orVisit} <span>${esc(OI1Kit.host(data.links.site))}</span></p>
       </div>
-      ${data.version ? `<p class="ver">OFFICE IN 1 · v${esc(data.version)}</p>` : ''}
+      ${data.version ? `<p class="ver">IN 1 SUITE · v${esc(data.version)}</p>` : ''}
     </div>`);
 
   box.innerHTML = scenes.map((s, i) => `<section class="scene" data-i="${i}">${s.html}</section>`).join('');

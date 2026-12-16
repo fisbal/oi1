@@ -1,5 +1,5 @@
 // Makes the icons of the apps that install alone (public/apps/<id>/icon-192.png, icon-512.png, icon-maskable-512.png).
-// Same gold crest as Office In 1 (public/icons/icon.svg: ring, studs, dark disc), so the family shows; inside, the app's
+// Same gold crest as In 1 Suite (public/icons/icon.svg: ring, studs, dark disc), so the family shows; inside, the app's
 // own tile in its color code with its letter (like the W of Word), in the suite's display font (Playfair Display).
 // Run by hand when an app is added or its color changes:  node scripts/app-icons.mjs   (needs Playwright's Chromium).
 import { readFileSync, mkdirSync } from 'node:fs';

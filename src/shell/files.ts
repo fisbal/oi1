@@ -78,7 +78,7 @@ async function write(handle: FileSystemFileHandle, blob: Blob) {
   await writable.close();
 }
 
-/** True inside the Office In 1 app for Windows or Android (Tauri), not in a browser. */
+/** True inside the In 1 Suite app for Windows or Android (Tauri), not in a browser. */
 export const inApp = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 /** The app's own save dialog, for Android where the web view can neither pick a place nor download. */

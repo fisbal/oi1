@@ -78,7 +78,7 @@ export const HELP_CODE: Record<string, HelpText> = {
   'code.gh.pull': ['Brings the latest files from GitHub into the project.', 'Ramène les derniers fichiers de GitHub dans le projet.'],
   'code.gh.publish': ['Puts the website online for free with GitHub Pages and gives you its address.', 'Met le site en ligne gratuitement avec GitHub Pages et donne son adresse.'],
   'code.gh.openSite': ['Opens the published website.', 'Ouvre le site publié.'],
-  // Office In 1
+  // In 1 Suite
   'code.sendToLetter': ['Puts the selected code (or the file) into a Letter document, coloured and in a box.', 'Met le code choisi (ou le fichier) dans un document Letter, coloré et encadré.'],
   'code.tableFromClass': ['Takes a table from an open In 1 Class sheet and writes it as data in your code (JSON, CSV, array…).', 'Prend un tableau d’une feuille In 1 Class ouverte et l’écrit en données dans votre code (JSON, CSV, tableau…).'],
 };

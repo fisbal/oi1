@@ -101,6 +101,7 @@ export const HELP_LETTER: Record<string, HelpText> = {
   'letter.outline': ['Shows the headings on the side; click one to jump there.', 'Affiche les titres sur le côté ; cliquez-en un pour y aller.'],
   'letter.zoom100': ['Goes back to the real size (100 %).', 'Revient à la taille réelle (100 %).'],
   'letter.onePage': ['Zooms to see one whole page.', 'Zoome pour voir une page entière.'],
+  'letter.testTrack': ['In 1 Track, the proving ground (shown only on a device where it was turned on): drives In 1 Letter on three test files (a one-page letter, a 50-page report, a 300-page report), times opening, typing, scrolling and saving, counts what a Word file keeps, and gives a score out of 100 to compare with Microsoft Word and the other offices on your device. Your own document is not touched.', 'In 1 Track, la piste d’essai (visible seulement sur un appareil où elle a été activée) : fait rouler In 1 Letter sur trois fichiers de test (une lettre d’une page, un rapport de 50 pages, un rapport de 300 pages), chronomètre l’ouverture, la frappe, le défilement et l’enregistrement, compte ce qu’un fichier Word conserve, et donne une note sur 100 à comparer avec Microsoft Word et les autres suites sur votre appareil. Votre document n’est pas touché.'],
   'letter.pageWidth': ['Zooms so the page fills the width of the window.', 'Zoome pour que la page remplisse la largeur de la fenêtre.'],
   'letter.sortAZ': ['Sorts the selected paragraphs or table rows from A to Z.', 'Trie les paragraphes ou lignes de tableau choisis de A à Z.'],
   'letter.sortZA': ['Sorts the selected paragraphs or table rows from Z to A.', 'Trie les paragraphes ou lignes de tableau choisis de Z à A.'],
@@ -116,7 +117,7 @@ export const HELP_LETTER: Record<string, HelpText> = {
   'letter.docs.profile': ['Saves your name, address and phone on this device to fill letters by themselves.', 'Enregistre vos nom, adresse et téléphone sur cet appareil pour remplir les lettres seules.'],
   'letter.docs.aiFill': ['Lets the AI fill the [fields] from what you tell it.', 'Laisse l’IA remplir les [champs] à partir de ce que vous lui dites.'],
   'letter.docs.aiWrite': ['Describe any letter and the AI writes it for you.', 'Décrivez n’importe quelle lettre et l’IA l’écrit pour vous.'],
-  // Office In 1
+  // In 1 Suite
   'letter.makeSlides': ['Turns the headings and paragraphs into an In 1 Stage presentation.', 'Transforme les titres et paragraphes en présentation In 1 Stage.'],
   'letter.savePdf': ['Saves the letter as a PDF file, ready to send.', 'Enregistre la lettre en PDF, prête à envoyer.'],
   'letter.openProdfos': ['Opens the document in ProDFos to sign, annotate or merge PDFs.', 'Ouvre le document dans ProDFos pour signer, annoter ou fusionner des PDF.'],

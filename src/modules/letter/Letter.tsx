@@ -1,4 +1,5 @@
 import { isStaleBuild, reloadToNewVersion } from '../../shell/staleBuild';
+import { caretScrollProps } from '../../ui/caretScroll';
 import { SignatureDialog } from '../../ui/signature/SignatureDialog';
 import type { SignaturePlace } from '../../ui/signature/SignatureMenu';
 import { todayText, type Signature } from '../../ui/signature/store';
@@ -8,6 +9,9 @@ import { editorVoiceDo, onVoiceDo } from '../../ui/voiceDo';
 import { closeHistory } from '@tiptap/pm/history';
 import { EditorContent, useEditor, useEditorState, type Editor, type JSONContent } from '@tiptap/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import type { TrackDriver } from '../../ui/track/Track';
+import { holdToOpen, setTrackOn } from '../../ui/track/owner';
 import type { FileRef, Handoff, HandoffLink, OpenedFile, RecentFile, ShellApi, TableData } from '../../shell/contract';
 import { getLanguage, t, type MessageKey } from '../../shell/i18n';
 import { useLanguage } from '../../shell/useLanguage';
@@ -152,6 +156,7 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   const [docLang, setDocLang] = useState<'fr' | 'en'>(() => (shell.storage.get('docLang') as 'fr' | 'en' | null) || (getLanguage() === 'fr' ? 'fr' : 'en'));
   const [outline, setOutline] = useState(() => window.innerWidth >= 1200 && shell.storage.get('outline') === '1');
   const [focusMode, setFocusMode] = useState(false);
+  const [track, setTrack] = useState<{ Track: typeof import('../../ui/track/Track').default; driver: TrackDriver } | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [hfVersion, setHfVersion] = useState(0);
   const [comments, setCommentsState] = useState<LetterComment[]>(initial.comments ?? []);
@@ -203,6 +208,8 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   // Our own checker covers its five languages; for the others, the browser's checker underlines instead.
   const ownProofing = !!baseLang(lang || getLanguage());
   const attrs = (part: string) => ({ class: `doc-text ${part}-text`, spellcheck: String(view.spell && !ownProofing), ...(lang ? { lang } : {}) }); // no language chosen: the sheet's (read from the text)
+  // The cursor's line stays clear of the ribbon and of the bottom edge: see ui/caretScroll.
+  const editorProps = (part: string) => ({ attributes: attrs(part), ...caretScrollProps });
   const proofRef = useRef({ spell: view.spell, lang });
   proofRef.current = { spell: view.spell, lang };
   const proof = useMemo(() => ({ enabled: () => proofRef.current.spell, lang: () => proofRef.current.lang }), []);
@@ -210,21 +217,21 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   const body = useEditor({
     extensions: letterExtensions('body', proof),
     content: initial.body,
-    editorProps: { attributes: attrs('body') },
+    editorProps: editorProps('body'),
     onUpdate: changed,
     onFocus: () => setActive('body'),
   });
   const header = useEditor({
     extensions: letterExtensions('header', proof),
     content: initial.header ?? '',
-    editorProps: { attributes: attrs('header') },
+    editorProps: editorProps('header'),
     onUpdate: () => { changed(); setHfVersion(v => v + 1); },
     onFocus: () => setActive('header'),
   });
   const footer = useEditor({
     extensions: letterExtensions('footer', proof),
     content: initial.footer ?? '',
-    editorProps: { attributes: attrs('footer') },
+    editorProps: editorProps('footer'),
     onUpdate: () => { changed(); setHfVersion(v => v + 1); },
     onFocus: () => setActive('footer'),
   });
@@ -236,7 +243,7 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   // Spelling and proofing language.
   useEffect(() => {
     for (const [part, ed] of [['body', body], ['header', header], ['footer', footer]] as const) {
-      ed?.setOptions({ editorProps: { attributes: attrs(part) } });
+      ed?.setOptions({ editorProps: editorProps(part) });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     for (const ed of [body, header, footer]) recheck(ed);
@@ -836,12 +843,27 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
     else void save(true);
   };
 
+  // In 1 Track (Martin, 2026-12-14): the proving ground. Its screen and its laps are loaded only when it is opened; the
+  // letter driven on the track is another one, on a shell of its own, so this document is never touched.
+  const openTrack = async () => {
+    if (shell.tabId === 'track') return; // the letter on the track does not open a track of its own
+    setTrackOn(true);
+    const [{ default: Track }, { letterTrack }] = await Promise.all([import('../../ui/track/Track'), import('./trackLaps')]);
+    setTrack({ Track, driver: letterTrack(shell) });
+  };
+
+  // Holding the word count for three seconds turns the track on, on this device, and opens it (owner.ts).
+  const openTrackRef = useRef(openTrack);
+  openTrackRef.current = openTrack;
+  const trackHold = useMemo(() => holdToOpen(() => { void openTrackRef.current(); }), []);
+
   const smart = {
     commandSearch: () => setPanel('commands'),
     dictate,
     readAloud,
     outline: () => setOutline(o => { shell.storage.set('outline', o ? '0' : '1'); return !o; }),
     focus: enterFocus,
+    testTrack: openTrack,
     theme: (th: (typeof THEMES)[number]) => { setStyles(th.styles); setPage(p => ({ ...p, color: th.page })); },
     spacing: (id: keyof typeof SPACING) => setStyles(st => ({ ...st, normal: { ...st.normal, ...SPACING[id] } })),
     toc: () => {
@@ -1458,12 +1480,14 @@ html, body { background: ${page.color ?? '#FFFFFF'} !important; -webkit-print-co
           header={() => (header && !header.isEmpty ? header.getJSON() : null)} footer={() => (footer && !footer.isEmpty ? footer.getJSON() : null)}
           ai={shell.ai} host={analysisHost} onClose={() => { setAnalysisOpen(false); body.commands.focus(); }} />
       )}
+      {track && createPortal(<track.Track driver={track.driver} onClose={() => { setTrack(null); body.commands.focus(); }} />, document.body)}
       <ProofBubble editor={activeEditor} />
       {copilot && !focusMode && <Copilot host={letterCopilot(body, title, docLang)} ai={shell.ai} start={copilotStart} onClose={() => { setCopilot(false); body.commands.focus(); }} />}
       </div>
       <footer className="status">
         <span>{isPrint ? t('letter.pageOf', { n: cursorPage, total: layout.pages }) : t('letter.webLayout')}</span>
-        <button type="button" className="status-btn" onClick={() => setPanel('count')}>{words === 1 ? t('letter.word') : t('letter.words', { n: words })}</button>
+        <button type="button" className="status-btn status-count" onClick={() => { if (!trackHold.swallow()) setPanel('count'); }}
+          onPointerDown={trackHold.onPointerDown} onPointerUp={trackHold.onPointerUp} onPointerLeave={trackHold.onPointerLeave} onPointerCancel={trackHold.onPointerCancel} onContextMenu={trackHold.onContextMenu}>{words === 1 ? t('letter.word') : t('letter.words', { n: words })}</button>
         {words > 0 && <span className="status-read">{t('letter.minutesRead', { n: readMinutes })}</span>}
         {(dictating || dict.error) && dict.message && <span className={`status-live${dict.error ? ' error' : ''}`} data-dictation={dict.status?.kind} role="status">{!dict.error && <i />}{dict.message}</span>}
         {tracking && <button type="button" className="status-btn status-track" onClick={review.track}>{t('letter.trackStatus')}</button>}
@@ -1530,7 +1554,7 @@ function buildCommands(a: RibbonActions, body: Editor, ed: Editor, setView: (v: 
   const run = () => ed.chain().focus();
   const g = {
     home: t('letter.tab.home'), insert: t('letter.tab.insert'), design: t('letter.tab.design'), layout: t('letter.tab.layout'),
-    review: t('letter.tab.review'), view: t('letter.tab.view'), smart: t('letter.tab.smart'), docs: t('letter.tab.docs'), oi1: 'Office In 1', file: t('letter.tab.file'), table: t('letter.tab.table'),
+    review: t('letter.tab.review'), view: t('letter.tab.view'), smart: t('letter.tab.smart'), docs: t('letter.tab.docs'), oi1: 'In 1 Suite', file: t('letter.tab.file'), table: t('letter.tab.table'),
   };
   const c = (id: string, label: string, group: string, runIt: () => unknown, icon?: string, keys?: string, disabled?: boolean): Command =>
     ({ id, label, group, run: () => { runIt(); }, icon, keys, disabled });

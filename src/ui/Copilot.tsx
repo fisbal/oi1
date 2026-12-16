@@ -70,7 +70,7 @@ const langName = (code: string) => LANGUAGES.find(l => l.code === code)?.name ??
 function systemPrompt(host: CopilotHost) {
   const lang = langName(getLanguage());
   return [
-    `You are the copilot built into ${host.app}, an app of the Office In 1 suite (Letter for documents, Class for spreadsheets, Stage for presentations, Code+ for code, ProDFos for PDFs).`,
+    `You are the copilot built into ${host.app}, an app of the In 1 Suite suite (Letter for documents, Class for spreadsheets, Stage for presentations, Code+ for code, ProDFos for PDFs).`,
     host.role,
     `The user's interface language is ${lang}. Write your explanations in ${lang} unless the user writes to you in another language.`,
     'When you rewrite, correct, shorten or continue content, keep the language the content is written in (unless asked to translate) and reply with only the resulting content: no introduction, no quotes, no comments, so it can be applied as it is.',

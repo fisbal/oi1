@@ -30,6 +30,7 @@ import { useLanguage } from './useLanguage';
 import { startLaunch } from './launch';
 import { InstallApps } from './InstallApps';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
+import { SUITE } from './brand';
 
 /** Where people send questions and feedback (Martin, 2026-12-15). */
 const FEEDBACK_EMAIL = 'martinb.ibyh@gmail.com';
@@ -527,7 +528,8 @@ export default function App() {
             <div className="hero">
               <div className="reveal">
                 <span className="kicker">{t('home.kicker')}</span>
-                <h1>{t('home.welcome').replace(/1\s*$/, '')}<span className="gold-text">1</span></h1>
+                {/* The suite's name keeps its 1 in gold wherever the language puts the name in the sentence. */}
+                <h1>{(() => { const [before, after = ''] = t('home.welcome').split('In 1 Suite'); return <>{before}<span style={{ whiteSpace: 'nowrap' }}>In <span className="gold-text">1</span> Suite</span>{after}</>; })()}</h1>
                 <p className="sub">{t('home.subtitle')}</p>
               </div>
               <div className="hero-actions reveal" style={{ '--i': 2 } as CSSProperties}>
@@ -572,7 +574,7 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <a href="./privacy.html" target="_blank" rel="noopener">{t('home.privacy')}</a>
               <span aria-hidden="true">·</span>
-              <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Office In 1 : ' + t('home.feedback'))}`}>{t('home.feedback')}</a>
+              <a href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`${SUITE} : ${t('home.feedback')}`)}`}>{t('home.feedback')}</a>
               <span aria-hidden="true">·</span>
               <span>{t('home.notAffiliated')}</span>
             </footer>

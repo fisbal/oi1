@@ -81,7 +81,7 @@ describe('making the documents', () => {
 describe('phone and chat-site answers', () => {
   it('asks a public chat in a short readable message', () => {
     const p = chatPrompt('A thank-you card', [], 'fr');
-    expect(p.startsWith('Hello! I use Office In 1')).toBe(true);
+    expect(p.startsWith('Hello! I use In 1 Suite')).toBe(true);
     expect(p).toContain('"A thank-you card"');
     expect(p).toContain('French');
     expect(p).not.toContain('You are In 1 Assistant');

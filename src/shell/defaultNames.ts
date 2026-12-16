@@ -1,5 +1,5 @@
 // Default names ("Untitled letter", "Sheet1") follow the interface language (Martin's screenshot, 2026-11-01: a
-// French Office In 1 still showed "Untitled letter" and "Sheet1" for documents made while it was in English).
+// French In 1 Suite still showed "Untitled letter" and "Sheet1" for documents made while it was in English).
 // A name counts as a default only when it is exactly the default of one of the languages; a name the person typed
 // is never changed.
 

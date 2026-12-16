@@ -1,5 +1,5 @@
-// The fault detector, part 2: uses every app of Office In 1 like a first-time user (Martin, 2026-11-03: "fais des tests
-// de chaque onglet et bouton dans Office In 1, détecte ce qui fonctionne et ce qui ne le fait pas"). On a PC and on a
+// The fault detector, part 2: uses every app of In 1 Suite like a first-time user (Martin, 2026-11-03: "fais des tests
+// de chaque onglet et bouton dans In 1 Suite, détecte ce qui fonctionne et ce qui ne le fait pas"). On a PC and on a
 // phone it opens each app, puts a little text in it, then presses every button of every ribbon tab and opens every
 // list (and picks its first and last choice). For each press it notes: a script error, an error in the console, a
 // button that cannot be pressed (hidden, under something), and a button that changes nothing on the screen.
@@ -78,7 +78,7 @@ async function openApp(page, app, mobile) {
   const pm = host.locator('.ProseMirror').first();
   if (await pm.count() && await pm.isVisible().catch(() => false)) {
     await pm.click().catch(() => {});
-    await page.keyboard.type('Bonjour le monde. Ceci est un essai pour Office In 1.');
+    await page.keyboard.type('Bonjour le monde. Ceci est un essai pour In 1 Suite.');
     await page.keyboard.press('ControlOrMeta+a');
   }
   if (app === 'Class') {
@@ -202,7 +202,7 @@ try { process.kill(-server.pid); } catch { /* gone */ }
 mkdirSync('screens', { recursive: true });
 writeFileSync(`${process.env.OUT || 'screens/faults-ui'}.json`, JSON.stringify({ stats, found }, null, 1));
 const KINDS = { error: 'Script errors', stopped: 'Check stopped', 'cannot-press': 'Buttons that cannot be pressed', 'empty-list': 'Lists that open empty', 'empty-tab': 'Empty tabs', 'no-effect': 'Buttons that change nothing on the screen', 'cut-text': 'Cut names', missing: 'Missing apps', 'no-ribbon': 'No ribbon' };
-let md = `# Office In 1, every button pressed\n\n${stats.apps} apps, ${stats.tabs} tabs, ${stats.pressed} buttons pressed, ${stats.lists} lists opened.\n`;
+let md = `# In 1 Suite, every button pressed\n\n${stats.apps} apps, ${stats.tabs} tabs, ${stats.pressed} buttons pressed, ${stats.lists} lists opened.\n`;
 for (const [k, title] of Object.entries(KINDS)) {
   const list = found.filter(f => f.kind === k);
   if (!list.length) continue;

@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Office In 1",
+  "productName": "In 1 Suite",
   "mainBinaryName": "OfficeIn1",
   "version": "../package.json",
   "identifier": "io.github.fisbal.oi1",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Office In 1",
+        "title": "In 1 Suite",
         "zoomHotkeysEnabled": true,
         "width": 1360,
         "height": 860,
@@ -38,7 +38,7 @@
       "dmg"
     ],
     "publisher": "Martin Balla",
-    "shortDescription": "Office In 1",
+    "shortDescription": "In 1 Suite",
     "longDescription": "One office suite: Letter, Class, Stage, Code+, ProDFos and a Claude copilot in every app.",
     "category": "Productivity",
     "copyright": "Martin Balla",
@@ -53,8 +53,12 @@
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
       },
+      "wix": {
+        "upgradeCode": "542499e9-d182-511d-9898-57befe964027"
+      },
       "nsis": {
         "installMode": "currentUser",
+        "installerHooks": "./windows/handover.nsh",
         "languages": [
           "English",
           "French",

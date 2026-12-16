@@ -22,6 +22,18 @@ for (const [name,vp] of [['pc',{width:1440,height:900}],['phone',{width:390,heig
     if (name==='phone') ok(`${name} ${app} starts folded`, await min());
     if (await min()) { await host.locator('.ribbon-toggle').click(); await p.waitForTimeout(200); }
     ok(`${name} ${app} open shows panel`, await vis());
+    // The cloud ribbon (Martin, 2026-12-15): every group is a soft rounded shape lifted by a graded shadow (he found the
+    // puffs on top too coarse the same day, so there are none), and no group reaches the tabs.
+    const cloud = await host.evaluate(h => {
+      const head = h.querySelector('.ribbon-head, .ribbon-tabs')?.getBoundingClientRect();
+      return [...h.querySelectorAll('.ribbon-panel .rgroup')].filter(g => g.getBoundingClientRect().width > 0).map(g => {
+        const cs = getComputedStyle(g), r = g.getBoundingClientRect();
+        const puffs = ['::before', '::after'].some(x => getComputedStyle(g, x).content !== 'none');
+        return { drawn: !puffs && (cs.boxShadow.match(/rgba?\(/g) || []).length >= 5 && parseFloat(cs.borderTopLeftRadius) >= 14, clear: !head || r.top >= head.bottom - 1 };
+      });
+    });
+    ok(`${name} ${app} groups drawn with a graded shadow and no puffs`, cloud.length > 0 && cloud.every(c => c.drawn));
+    ok(`${name} ${app} groups clear of the tabs`, cloud.every(c => c.clear));
     await host.locator('.ribbon-toggle').click(); await p.waitForTimeout(250);
     ok(`${name} ${app} toggle hides panel`, !(await vis()));
     const tabs = host.locator('.ribbon-tabs [role=tab]');

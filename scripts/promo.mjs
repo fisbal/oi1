@@ -1,4 +1,4 @@
-// The Office In 1 promo kit, made again from the real app at every build, so it is never out of date:
+// The In 1 Suite promo kit, made again from the real app at every build, so it is never out of date:
 //   dist/promo/info.json            version, date, the apps that are ready (names and lines read from the
 //                                   home screen in French and English), links (public/promo/config.json)
 //   dist/promo/shots/<lang>-<app>.jpg   a fresh phone screenshot of every ready app, in both languages
@@ -51,7 +51,7 @@ const version = process.env.OI1_VERSION || JSON.parse(readFileSync('package.json
 const qr = qrcode(0, 'H');
 qr.addData(config.get);
 qr.make();
-writeFileSync(`${OUT}/qr.svg`, qr.createSvgTag({ cellSize: 10, margin: 4, scalable: true }).replace('<svg ', '<svg role="img" aria-label="QR Office In 1" '));
+writeFileSync(`${OUT}/qr.svg`, qr.createSvgTag({ cellSize: 10, margin: 4, scalable: true }).replace('<svg ', '<svg role="img" aria-label="QR In 1 Suite" '));
 // A second QR, straight to the Microsoft Store page, for the printed poster (install of choice).
 const qrs = qrcode(0, 'H');
 qrs.addData(config.store);

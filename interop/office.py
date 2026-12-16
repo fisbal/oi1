@@ -1,6 +1,6 @@
-"""Independent readers and writers for the interop check (Martin, 2026-11-06: files from Office In 1 must open in the
-equivalent apps, and theirs in Office In 1). openpyxl, python-docx and python-pptx stand in for Excel, Word and
-PowerPoint: they read files the way Office's own format rules say, with none of Office In 1's code.
+"""Independent readers and writers for the interop check (Martin, 2026-11-06: files from In 1 Suite must open in the
+equivalent apps, and theirs in In 1 Suite). openpyxl, python-docx and python-pptx stand in for Excel, Word and
+PowerPoint: they read files the way Office's own format rules say, with none of In 1 Suite's code.
 
   python3 interop/office.py read-xlsx|read-docx|read-pptx FILE   -> JSON on stdout
   python3 interop/office.py make-xlsx|make-docx|make-pptx FILE   -> writes a file like Office would

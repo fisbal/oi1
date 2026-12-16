@@ -157,7 +157,7 @@ for (const [name, viewport, mobile] of SCREENS) {
   const fit3 = await fitsDialog(page);
   check(!fit3, `${name}: Mail: "My e-mail signatures" fits the screen${fit3 ? ` (${fit3})` : ''}`);
   const form = page.locator('.ml-sig-form input');
-  await form.nth(1).fill('Martin Ballas'); await form.nth(2).fill('Directeur'); await form.nth(3).fill('Office In 1'); await form.nth(4).fill('+33 6 12 34 56 78');
+  await form.nth(1).fill('Martin Ballas'); await form.nth(2).fill('Directeur'); await form.nth(3).fill('In 1 Suite'); await form.nth(4).fill('+33 6 12 34 56 78');
   await page.locator('.ml-sig-hands button:has(img)').first().click();
   const looks = await page.locator('.ml-sig-looks > button').count();
   check(looks >= 20, `${name}: Mail: ${looks} signature looks`);

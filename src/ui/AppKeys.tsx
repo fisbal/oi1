@@ -1,4 +1,4 @@
-// The "Every app" group of the Office In 1 tab, the same in every app (Martin, 2026-10-31: keep In 1 Letter's design
+// The "Every app" group of the In 1 Suite tab, the same in every app (Martin, 2026-10-31: keep In 1 Letter's design
 // and title as the reference, soft and colourful, with a little animation, nothing too much). One key per app in its
 // colour with its little 3D picture from the launcher, which comes alive under the mouse; a soft lift; apps still to
 // come stay pastel with "soon".

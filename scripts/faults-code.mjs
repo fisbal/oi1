@@ -1,4 +1,4 @@
-// The fault detector, part 1: reads the source code of Office In 1 and finds what is malformed or likely to break
+// The fault detector, part 1: reads the source code of In 1 Suite and finds what is malformed or likely to break
 // (Martin, 2026-11-03: "un détecteur qui vérifie le code source et détecte toute malformation ou potentiel problème").
 // Each rule comes from a real mistake met before (see the lessons in the project memory) or a classic web risk.
 // No browser, a few seconds. Writes screens/faults-code.json and prints the findings, most serious first.

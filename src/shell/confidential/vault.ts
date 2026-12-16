@@ -1,4 +1,4 @@
-// The vault of confidential mode: the PIN, the recovery code and the keys that encrypt what Office In 1 keeps on
+// The vault of confidential mode: the PIN, the recovery code and the keys that encrypt what In 1 Suite keeps on
 // this device (autosaves, Notes, recent files, tab names). Only the browser's own Web Crypto is used.
 //
 // How it works:
