@@ -37,6 +37,20 @@ for (const [name,vp] of [['pc',{width:1440,height:900}],['phone',{width:390,heig
     ok(`${name} ${app} Ctrl+F1 folds`, await min());
     await p.keyboard.press('Control+F1'); await p.waitForTimeout(200);
     ok(`${name} ${app} Ctrl+F1 unfolds`, !(await min()));
+    // The first line is never left against the ribbon (Martin, 2026-12-15: coming back to the top of a letter, the text
+    // stopped right under the ribbon's edge and looked hidden by it): the page goes back up to its top margin, and far
+    // down a letter the line being typed keeps a clear band between it and the edges.
+    if (app === 'In 1 Letter') {
+      const text = host.locator('.sheet .ProseMirror.body-text').first();
+      const where = () => host.evaluate(h => { const c = h.querySelector('.canvas'), r = h.querySelector('.ribbon').getBoundingClientRect(), cr = c.getBoundingClientRect(); const range = getSelection().rangeCount ? getSelection().getRangeAt(0) : null; const box = range?.getClientRects()[0] ?? range?.startContainer.parentElement?.getBoundingClientRect() ?? range?.startContainer.getBoundingClientRect?.(); return { scroll: c.scrollTop, top: box ? box.top - Math.max(r.bottom, cr.top) : -1, bottom: box ? cr.bottom - box.bottom : -1 }; });
+      await text.click(); for (let i = 0; i < 60; i++) await p.keyboard.press('Enter');
+      await p.keyboard.type('fin'); await p.waitForTimeout(500);
+      const far = await where();
+      ok(`${name} ${app} the line typed far down keeps a clear band (${Math.round(far.bottom)}px under it)`, far.scroll > 300 && far.bottom >= 40 && far.top >= 40);
+      await p.keyboard.press('Control+Home'); await p.waitForTimeout(500);
+      const back = await where();
+      ok(`${name} ${app} back on the first line the page shows its top (scroll ${Math.round(back.scroll)}, ${Math.round(back.top)}px under the ribbon)`, back.scroll === 0 && back.top >= 20);
+    }
   await ctx.close();
   }
   const ctx = await b.newContext({viewport:vp,locale:'fr-FR'});
