@@ -1,0 +1,87 @@
+# Google Play App Signing with the suite's OWN Android key (the one that signs OfficeIn1.apk), so a phone that has
+# the APK can move to the Play version without uninstalling, and both stay interchangeable for updates.
+#
+# Play Console > the app > Test and release > App integrity > App signing > "Use a different key" >
+# "Export and upload a key from Java keystore" shows an encryption public key (a .pem). Run this workflow
+# ("Run workflow") and paste that key. It encrypts the private key with Google's public key using Google's own tool
+# (PEPK), so the result can only be opened by Google; download the artifact "play-signing-key" and upload its
+# zip in the Play Console. The private key and its passwords never leave the GitHub secrets.
+#
+# On a pull request that changes this file, the same steps run with a throwaway key and a throwaway encryption key,
+# to prove the workflow works before it is ever used for real.
+name: Google Play signing key
+
+on:
+  workflow_dispatch:
+    inputs:
+      encryption_key:
+        description: "The encryption public key from the Play Console (paste the whole text, BEGIN to END)"
+        required: true
+  pull_request:
+    paths:
+      - .github/workflows/play-signing-key.yml
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Get Google's PEPK tool
+        run: |
+          curl -fsSL -o pepk.jar https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+          java -jar pepk.jar --help 2>&1 | head -60 || true
+      - name: The key to export
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ENCRYPTION_KEY: ${{ github.event.inputs.encryption_key }}
+        run: |
+          umask 077
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            [ -n "$KEYSTORE" ] || { echo "::error::the secret ANDROID_KEYSTORE_BASE64 is not set"; exit 1; }
+            echo "$KEYSTORE" | base64 -d > release.jks
+            printf '%s\n' "$ENCRYPTION_KEY" > encryption_public_key.pem
+            { echo "ALIAS=$KEY_ALIAS"; } >> "$GITHUB_ENV"
+          else
+            # Dry run: a throwaway keystore and a throwaway RSA "Google" key.
+            keytool -genkeypair -keystore release.jks -storetype JKS -storepass dryrunpass -keypass dryrunpass -alias oi1 \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=In 1 Suite dry run"
+            openssl genrsa -out google.key 2048 2>/dev/null
+            openssl rsa -in google.key -pubout -out encryption_public_key.pem 2>/dev/null
+            echo "ALIAS=oi1" >> "$GITHUB_ENV"
+            echo "::add-mask::dryrunpass"
+            echo "PEPK_PASS=dryrunpass" >> "$GITHUB_ENV"
+          fi
+          head -1 encryption_public_key.pem
+      - name: Encrypt it for Google Play (PEPK)
+        env:
+          SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          PASS="${PEPK_PASS:-$SECRET_PASS}"
+          export PASS
+          set +e
+          # PEPK asks for the keystore password and then the key password; they are the same for this keystore.
+          java -jar pepk.jar --keystore=release.jks --alias="$ALIAS" --output=play-signing-key.zip --include-cert \
+            --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem \
+            --keystore-pass=env:PASS --key-pass=env:PASS
+          if [ ! -s play-signing-key.zip ]; then
+            echo "Trying with the passwords typed in, as a person would."
+            printf '%s\n%s\n' "$PASS" "$PASS" | script -qec "java -jar pepk.jar --keystore=release.jks --alias=$ALIAS --output=play-signing-key.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem" /dev/null
+          fi
+          set -e
+          rm -f release.jks
+          [ -s play-signing-key.zip ] || { echo "::error::PEPK made no file"; exit 1; }
+          unzip -l play-signing-key.zip
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        with:
+          name: play-signing-key
+          path: play-signing-key.zip
+          retention-days: 3

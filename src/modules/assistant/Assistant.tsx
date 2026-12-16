@@ -16,6 +16,7 @@ import { chatPrompt, planFromAnswer, readySteps, SCHEMA, SYSTEM, taskMessage, ty
 import { matchRecipe, recipePlan, RECIPES, type Recipe, type RecipeLang } from './recipes';
 import { runPlan, savePdf, type Made, type StepState } from './run';
 import { confidentialOn } from '../../shell/confidential/mode';
+import { ReportAi } from '../../ui/report/ReportAi';
 
 type Phase = 'home' | 'planning' | 'plan' | 'running' | 'done';
 interface Attached { name: string; text: string }
@@ -274,6 +275,10 @@ export default function Assistant({ shell, handoff }: { shell: ShellApi; handoff
               <h2>{plan.title}</h2>
               {plan.summary && <p>{plan.summary}</p>}
               {fromRecipe && <p className="as-note">{t('assistant.recipeNote')}</p>}
+              {!fromRecipe && phase === 'plan' && (
+                <ReportAi app="In 1 Assistant" onReported={reset}
+                  answer={[plan.title, plan.summary, ...plan.steps.map(s => `- ${s.name}${s.purpose ? `: ${s.purpose}` : ''}`)].filter(Boolean).join('\n')} />
+              )}
               {fromRecipe && phase === 'plan' && aiOn && (
                 <button type="button" className="as-tool small as-redo" title={t('assistant.redoAiHelp')} data-help-text={t('assistant.redoAiHelp')} onClick={() => void make(task || plan.title, undefined, true)}>✦ {t('assistant.redoAi', { name: aiName })}</button>
               )}

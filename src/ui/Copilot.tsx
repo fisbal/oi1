@@ -15,6 +15,7 @@ import { getLanguage, LANGUAGES, t, type MessageKey } from '../shell/i18n';
 import { useLanguage } from '../shell/useLanguage';
 import { Icon } from './kit';
 import { parseMarkdown, payloadOf, type Inline } from './markdown';
+import { ReportAi } from './report/ReportAi';
 
 /** What the user is working on, as Claude sees it. */
 export interface CopilotContext {
@@ -61,7 +62,7 @@ export interface CopilotHost {
   applies: CopilotApply[];
 }
 
-interface Msg { id: number; role: 'user' | 'assistant'; text: string; label?: string; at?: unknown; error?: boolean; pending?: boolean; done?: boolean; plain?: boolean; sent?: string; again?: () => void }
+interface Msg { id: number; role: 'user' | 'assistant'; text: string; label?: string; at?: unknown; error?: boolean; pending?: boolean; done?: boolean; plain?: boolean; reported?: boolean; sent?: string; again?: () => void }
 
 const langName = (code: string) => LANGUAGES.find(l => l.code === code)?.name ?? code;
 
@@ -334,7 +335,7 @@ export function Copilot({ host, ai, onClose, start }: {
     const userMsg: Msg = { id: nextId.current++, role: 'user', text: shown, label: c?.label };
     const answer: Msg = { id: nextId.current++, role: 'assistant', text: '', pending: true, at: c?.at, plain: !!action?.run, again: () => void send(request, shown, action) };
     // Earlier turns keep what was sent, so a follow-up like "shorter" knows what it is about.
-    const history = msgs.filter(m => !m.error && !m.pending && !m.plain).map(m => ({ role: m.role, content: m.role === 'user' ? (m.sent ?? m.text) : m.text }));
+    const history = msgs.filter(m => !m.error && !m.pending && !m.plain && !m.reported).map(m => ({ role: m.role, content: m.role === 'user' ? (m.sent ?? m.text) : m.text }));
     const content = c ? `<context source="${c.label}">\n${c.text}\n</context>\n\n${request}` : request;
     userMsg.sent = content;
     setMsgs(ms => [...ms, userMsg, answer]);
@@ -380,7 +381,7 @@ export function Copilot({ host, ai, onClose, start }: {
     void send(q, q);
   };
 
-  const lastDone = [...msgs].reverse().find(m => m.role === 'assistant' && m.done && !m.error && !m.plain);
+  const lastDone = [...msgs].reverse().find(m => m.role === 'assistant' && m.done && !m.error && !m.plain && !m.reported);
 
   return (
     <aside className="copilot" aria-label={t('ai.title')} onKeyDown={e => { if (e.key === 'Escape' && busy) { e.stopPropagation(); busy.abort(); } }}>
@@ -417,8 +418,12 @@ export function Copilot({ host, ai, onClose, start }: {
             </div>
           ) : (
             <div key={m.id} className={`copilot-msg claude${m.error ? ' error' : ''}`} aria-live={m.pending ? 'polite' : undefined}>
-              {m.pending && !m.text ? <span className="copilot-dots"><i /><i /><i /> {webWait() ? t('ai.web.open', { site: webWait()!.site }) : t('ai.thinking')}</span> : <Answer text={m.text} />}
-              {m.done && !m.error && !m.plain && (
+              {m.reported ? <p className="report-ai-hidden">{t('report.hidden')}</p>
+                : m.pending && !m.text ? <span className="copilot-dots"><i /><i /><i /> {webWait() ? t('ai.web.open', { site: webWait()!.site }) : t('ai.thinking')}</span> : <Answer text={m.text} />}
+              {m.done && !m.error && !m.reported && m.plain && (
+                <div className="copilot-apply"><ReportAi app={host.app} answer={m.text} onReported={() => update(m.id, { reported: true })} /></div>
+              )}
+              {m.done && !m.error && !m.plain && !m.reported && (
                 <div className="copilot-apply">
                   {host.applies.map(a => (
                     <button key={a.id} type="button" className={a === host.applies[0] ? 'primary' : ''} onClick={() => {
@@ -429,6 +434,7 @@ export function Copilot({ host, ai, onClose, start }: {
                   <button type="button" onClick={() => { void navigator.clipboard?.writeText(payloadOf(m.text)); setCopied(m.id); window.setTimeout(() => setCopied(null), 1500); }}>
                     <Icon name="copy" size={13} />{copied === m.id ? t('ai.copied') : t('ai.copy')}
                   </button>
+                  <ReportAi app={host.app} answer={m.text} onReported={() => update(m.id, { reported: true })} />
                 </div>
               )}
               {notes[m.id] && <p className="copilot-note">{notes[m.id]}</p>}
