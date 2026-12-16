@@ -13,6 +13,12 @@
   hand-over from the old entry. The GitHub release title and the workflow's step names follow then.
 - Never write "Office" as a name for the suite or for one of its apps again (an app is "an app", not "an Office").
 
+## One fault found, the whole suite checked
+Martin, 2026-12-15 (standing rule): every time a fault is found in one app of In 1 Suite, check every other app for
+the same fault without being asked, fix it wherever it is, and add a check that covers all of them. Say in the report
+which apps were tested and which were not. First case: a line left against the ribbon in Letter was also in Notes,
+Mail and Code+ (`ui/caretScroll`, `npm run check:caret`).
+
 ## CI and merging
 The workflow picks its mode from the repo's visibility (see the top of .github/workflows/build.yml).
 - **Now: PUBLIC** (Martin, 2026-11-01: oi1 stays public until he says all work is finished; never ask him to
