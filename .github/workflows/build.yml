@@ -459,6 +459,10 @@ jobs:
             Check "${where}: no second copy was installed beside it" (-not (Test-Path "$env:LOCALAPPDATA\In 1 Suite"))
             Remove $where $dir
           }
+          # A PC that never had the app: uninstalling keeps the folder it was in for a later reinstall (the installer
+          # does that on purpose), so that memory is cleared here to stand for a PC that never had it.
+          Get-Item -Path 'HKCU:\Software\*\In 1 Suite' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+          Check 'first install: this PC has no trace of the app' (((Keys 'In 1 Suite') + (Keys 'Office In 1')) -eq 0 -and -not (Test-Path "$env:LOCALAPPDATA\Office In 1\OfficeIn1.exe"))
           Run $new '/S'
           Installed 'first install' "$env:LOCALAPPDATA\In 1 Suite"
           Remove 'first install' "$env:LOCALAPPDATA\In 1 Suite"
