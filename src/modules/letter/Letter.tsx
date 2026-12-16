@@ -1,5 +1,5 @@
 import { isStaleBuild, reloadToNewVersion } from '../../shell/staleBuild';
-import type { EditorView } from '@tiptap/pm/view';
+import { caretScrollProps } from '../../ui/caretScroll';
 import { SignatureDialog } from '../../ui/signature/SignatureDialog';
 import type { SignaturePlace } from '../../ui/signature/SignatureMenu';
 import { todayText, type Signature } from '../../ui/signature/store';
@@ -85,7 +85,6 @@ export const EXTENSIONS = ['.docx', '.html', '.htm', '.txt'];
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp'];
 const PAGE_GAP = 24;
-const SCROLL_BAND = 48; // the clear band kept between the line being typed and the edges of the work area
 
 /** The comments and the Track changes switch, as saved with the letter. `prune` leaves out comments whose text is gone. */
 function savedReview(body: Editor | null, comments: LetterComment[], prune = false): Pick<LetterDoc, 'comments' | 'track'> {
@@ -209,33 +208,8 @@ function LetterEditor({ shell, file, handoff, initial }: { shell: ShellApi; file
   // Our own checker covers its five languages; for the others, the browser's checker underlines instead.
   const ownProofing = !!baseLang(lang || getLanguage());
   const attrs = (part: string) => ({ class: `doc-text ${part}-text`, spellcheck: String(view.spell && !ownProofing), ...(lang ? { lang } : {}) }); // no language chosen: the sheet's (read from the text)
-  // Where the page scrolls to when the keyboard moves the cursor (Martin, 2026-12-15: back on the first line, the text
-  // stopped right against the ribbon and looked hidden under it). The line keeps a clear band above and below it, and
-  // when the top of the document can be shown with the cursor still in view, the page goes all the way up, so the
-  // first line sits under its top margin as when the letter is opened. Ctrl+Home, the arrows and Page Up are moved and
-  // scrolled by the browser itself, without the editor's own scrolling, so the page is also settled after every key.
-  const settle = (v: EditorView, key = false) => {
-    const head = v.state.selection.head, doc = v.state.doc;
-    const run = () => {
-      const canvas = v.isDestroyed ? null : v.dom.closest<HTMLElement>('.canvas');
-      if (!canvas || !v.hasFocus()) return;
-      if (key && v.state.selection.head === head && v.state.doc === doc) return; // a key that moved nothing (Ctrl+C, Shift): the page stays where the reader put it
-      const box = canvas.getBoundingClientRect();
-      const caret = v.coordsAtPos(v.state.selection.head);
-      if (canvas.scrollTop > 0 && canvas.scrollTop <= 240 && caret.bottom + canvas.scrollTop < box.bottom - SCROLL_BAND) { canvas.scrollTop = 0; return; }
-      if (caret.top < box.top + SCROLL_BAND) canvas.scrollTop -= box.top + SCROLL_BAND - caret.top;
-      else if (caret.bottom > box.bottom - SCROLL_BAND) canvas.scrollTop += caret.bottom - (box.bottom - SCROLL_BAND);
-    };
-    requestAnimationFrame(() => requestAnimationFrame(run));
-    window.setTimeout(run, 160); // after the browser's own scrolling, which can come later than two frames
-  };
-  const editorProps = (part: string) => ({
-    attributes: attrs(part),
-    scrollMargin: { top: SCROLL_BAND, bottom: SCROLL_BAND, left: 5, right: 5 },
-    scrollThreshold: { top: SCROLL_BAND, bottom: SCROLL_BAND, left: 5, right: 5 },
-    handleScrollToSelection: (v: EditorView) => { settle(v); return false; }, // the editor still does its own scrolling first
-    handleKeyDown: (v: EditorView) => { settle(v, true); return false; },
-  });
+  // The cursor's line stays clear of the ribbon and of the bottom edge: see ui/caretScroll.
+  const editorProps = (part: string) => ({ attributes: attrs(part), ...caretScrollProps });
   const proofRef = useRef({ spell: view.spell, lang });
   proofRef.current = { spell: view.spell, lang };
   const proof = useMemo(() => ({ enabled: () => proofRef.current.spell, lang: () => proofRef.current.lang }), []);

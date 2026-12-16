@@ -14,6 +14,7 @@
     "check:screens": "node scripts/check-screens.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:ribbon": "node scripts/check-ribbon.mjs",
+    "check:caret": "node scripts/check-caret.mjs",
     "check:text": "node scripts/check-text.mjs",
     "check:interactions": "node scripts/check-interactions.mjs",
     "check:training": "node scripts/check-training.mjs",
