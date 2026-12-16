@@ -2,6 +2,7 @@
 // groups and dialogs, all in the scene look (see kit.css).
 
 import './kit.css';
+import './cloud-ribbon.css';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { t, type MessageKey } from '../shell/i18n';
