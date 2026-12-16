@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REPORT_REASONS, reportMailto } from '../report/reportAi';
+import { REPORT_REASONS, reportMailto } from '../report/reportMail';
 import { SUPPORT_EMAIL } from '../../shell/support';
 import { t, type MessageKey } from '../../shell/i18n';
 

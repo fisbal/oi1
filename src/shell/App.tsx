@@ -1,4 +1,4 @@
-import { reportMailto } from '../ui/report/reportAi';
+import { reportMailto } from '../ui/report/reportMail';
 import { createPortal } from 'react-dom';
 import { WebAnswer } from '../ui/WebAnswer';
 import { WantBar } from '../ui/want/WantBar';

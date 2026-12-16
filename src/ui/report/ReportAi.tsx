@@ -1,12 +1,12 @@
 // "Report" under an AI answer: pick a reason, add a word if you like, and a mail to the publisher opens ready to
-// send. The answer is hidden right away on this device (see reportAi.ts for why every app has it).
+// send. The answer is hidden right away on this device (see reportMail.ts for why every app has it).
 
 import './report.css';
 
 import { useState } from 'react';
 import { t, type MessageKey } from '../../shell/i18n';
 import { Icon } from '../kit';
-import { REPORT_REASONS, remember, reportMailto, type ReportReason } from './reportAi';
+import { REPORT_REASONS, remember, reportMailto, type ReportReason } from './reportMail';
 
 /** Where it happened: installed app or web, phone or computer (helps to reproduce the report). */
 const where = () => `${/Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iOS' : 'desktop'}${'__TAURI_INTERNALS__' in window ? ' app' : ' web'}`;
