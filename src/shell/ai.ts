@@ -7,6 +7,7 @@ import { askBrowser, askPuter, askWeb } from './webAi';
 import { askDevice } from './deviceAi';
 import type { AiApi, AiRequest } from './contract';
 import { store } from './storage';
+import { t } from './i18n';
 import { aiChoice, askProvider, ProviderError, providerReady } from './providers';
 
 export const AI_MODELS = [
@@ -82,7 +83,7 @@ async function ask(req: AiRequest): Promise<string> {
 export function aiFor(app?: string): AiApi {
   return {
     ready: () => providerReady(aiChoice.forApp(app), aiSettings.key()),
-    provider: () => { const p = aiChoice.forApp(app); return { id: p.id, name: p.name, kind: p.kind }; },
+    provider: () => { const p = aiChoice.forApp(app); return { id: p.id, name: p.kind === 'browser' ? t('ai.browserName') : p.name, kind: p.kind }; },
     ask: async req => {
       const p = aiChoice.forApp(app);
       if (p.kind === 'anthropic') return ask(req);

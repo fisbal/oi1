@@ -1,7 +1,7 @@
 // A workbook as OI1 keeps it: sheets of cells holding what the user typed, plus a little formatting.
 // In 1 Class edits it; formats/xlsx.ts and formats/csv.ts read and write it; Letter reads tables from it.
 
-import { cellName, dateSerial, evaluate, isError, serialToDate, type Scalar } from './formula';
+import { cellName, dateSerial, evaluate, isError, serialToDate, textFormat, type Scalar } from './formula';
 import { MONEY_SIGN, currencyOfSymbol, currencySign } from './currency';
 
 export type NumberFormat = 'general' | 'number' | 'integer' | 'currency' | 'accounting' | 'percent' | 'date' | 'longDate' | 'time' | 'dateTime' | 'scientific' | 'fraction' | 'text';
@@ -34,6 +34,8 @@ export interface CellStyle {
   currency?: string;
   /** Where the money sign goes: before the number ($9.99) or after (9,99 €); the language's way when not set. */
   signFirst?: boolean;
+  /** A date's own pattern from the file, like yyyy-mm-dd: shown and saved the same way (2026-12-15). */
+  dateCode?: string;
   borders?: { top?: BorderLine; right?: BorderLine; bottom?: BorderLine; left?: BorderLine };
 }
 
@@ -360,6 +362,7 @@ export function display(v: Scalar, style: CellStyle | undefined, lang: string, c
     if (f === 'percent') return new Intl.NumberFormat(lang, { style: 'percent', minimumFractionDigits: style?.decimals ?? 0, maximumFractionDigits: style?.decimals ?? 2 }).format(v);
     if (f === 'scientific') return v.toExponential(d).replace('e', 'E');
     if (f === 'fraction') return fraction(v);
+    if (f === 'date' && style?.dateCode) return textFormat(v, style.dateCode);
     if (f === 'date') return serialToDate(v).toLocaleDateString(lang);
     if (f === 'longDate') return serialToDate(v).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     if (f === 'time') return serialToDate(v).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });

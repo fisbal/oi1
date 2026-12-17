@@ -31,7 +31,7 @@ export function ProofButtons({ editor, ai, lang, notify }: { editor: Editor | nu
     <Btn big icon="sparkle" title="proof.checkStyle" onClick={() => void style()} active={busy} disabled={!editor} />
     <div className="stack">
       <Btn icon="check" title="proof.grammarOnline" text active={grammarSettings.on()} disabled={grammarSettings.blocked()}
-        onClick={() => { grammarSettings.set(!grammarSettings.on()); recheck(editor); }} />
+        onClick={() => { const on = !grammarSettings.on(); grammarSettings.set(on); if (on) notify(t('proof.grammarSent')); recheck(editor); }} />
       <Drop icon="book" title="proof.dictionary" text>
         {close => words.length
           ? words.map(w => <MenuItem key={w} label={w} hint="✕" onClick={() => { proofing.removeWord(w); close(); }} />)

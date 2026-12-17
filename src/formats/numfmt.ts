@@ -38,7 +38,7 @@ export function formatCode(st: CellStyle, currency: string): string {
     }
     case 'scientific': return `0${digits(d)}E+00`;
     case 'fraction': return '# ??/??';
-    case 'date': return 'm/d/yyyy';
+    case 'date': return st.dateCode ?? 'm/d/yyyy';
     case 'longDate': return '[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy';
     case 'time': return 'h:mm';
     case 'dateTime': return 'm/d/yyyy h:mm';
@@ -47,8 +47,11 @@ export function formatCode(st: CellStyle, currency: string): string {
 }
 
 /** OI1's number format for an Excel format code. */
-export function styleFromCode(id: number, code: string | undefined): Pick<CellStyle, 'format' | 'decimals' | 'thousands' | 'currency' | 'signFirst'> {
-  const st: Pick<CellStyle, 'format' | 'decimals' | 'thousands' | 'currency' | 'signFirst'> = numberStyle(id, code);
+export function styleFromCode(id: number, code: string | undefined): Pick<CellStyle, 'format' | 'decimals' | 'thousands' | 'currency' | 'signFirst' | 'dateCode'> {
+  const st: Pick<CellStyle, 'format' | 'decimals' | 'thousands' | 'currency' | 'signFirst' | 'dateCode'> = numberStyle(id, code);
+  // A date in the file's own plain pattern (yyyy-mm-dd, dd/mm/yyyy...) keeps it, instead of turning into m/d/yyyy.
+  const plain = code?.replace(/\[\$-[0-9A-F]+\]/gi, '').replace(/\\/g, '');
+  if (st.format === 'date' && plain && plain !== 'm/d/yyyy' && /^(?=.*y)(?=.*d)[dmy]+([-/. ][dmy]+){2}$/i.test(plain)) st.dateCode = plain;
   if ((st.format === 'currency' || st.format === 'accounting') && code) {
     const c = currencyOfCode(code);
     if (c) st.currency = c;

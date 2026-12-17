@@ -208,6 +208,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .topbar { gap: 6px; padding: 0 8px; }
   .wordmark { display: none; }
   .lang { max-width: 92px; }
+  /* A phone has room for about one tab: it shrinks (name cut with …) so its × stays visible, not hidden under the mic. */
+  .tab { flex-shrink: 1; min-width: 64px; }
+  .tab.active { min-width: 92px; }
+  .tab .tab-label { min-width: 0; }
 }
 
 /* ---------- app launcher (every OI1 app, one click away) ---------- */
