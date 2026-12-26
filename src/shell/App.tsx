@@ -2,7 +2,7 @@ import { reportMailto } from '../ui/report/reportMail';
 import { createPortal } from 'react-dom';
 import { WebAnswer } from '../ui/WebAnswer';
 import { WantBar } from '../ui/want/WantBar';
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Handoff, MountedModule, OpenedFile, RecentFile, ShellApi } from './contract';
 import { idb } from './db';
 import { blobOf, pickFile, saveFile, wrapFile } from './files';
@@ -31,6 +31,9 @@ import { useLanguage } from './useLanguage';
 import { startLaunch } from './launch';
 import { InstallApps } from './InstallApps';
 import { AppIntro, IntroSwitches } from './intro/AppIntro';
+import { WelcomeButton } from './welcome/WelcomeButton';
+import { welcomeDue } from './welcome/prefs';
+const WelcomeTour = lazy(() => import('./welcome/Welcome').then(m => ({ default: m.WelcomeTour })));
 import { SUITE } from './brand';
 import { SUPPORT_EMAIL } from './support';
 
@@ -366,6 +369,12 @@ export default function App() {
   };
 
   const [launcher, setLauncher] = useState(false);
+  // The welcome video: by itself the first time In 1 Suite starts on this device (not when it was opened with a file).
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => { if (welcomeDue() && !tabsRef.current.length) setWelcome(true); }, 700);
+    return () => window.clearTimeout(id);
+  }, []);
   // Every open document in one list, for when the tab bar is too short to show them all (phones above all).
   const [allTabs, setAllTabs] = useState(false);
   useEffect(() => {
@@ -517,6 +526,7 @@ export default function App() {
           <div className="launcher-foot">
             <ShieldButton label />
             <ConfidentialButton />
+            <WelcomeButton onOpen={() => { setLauncher(false); setWelcome(true); }} />
             <IntroSwitches />
             <InstallApps />
           </div>
@@ -535,6 +545,7 @@ export default function App() {
               <div className="hero-actions reveal" style={{ '--i': 2 } as CSSProperties}>
                 <button className="gold-pill" onClick={() => void openModule('letter')}>{t('home.newLetter')}</button>
                 <button className="glass-pill" onClick={() => pickFile(readyExtensions).then(openAnyFile)}>{t('home.openFile')}</button>
+                <WelcomeButton onOpen={() => setWelcome(true)} />
                 <ShieldButton label />
                 <ConfidentialButton />
                 <span className="home-cloud">
@@ -586,6 +597,8 @@ export default function App() {
           <TabHost key={tab.tabId} tab={tab} hidden={tab.tabId !== activeId} makeApi={makeApi} onOpen={openAnyFile} onDrop={dropTab} />
         ))}
       </main>
+      {welcome && <Suspense fallback={null}><WelcomeTour onClose={() => setWelcome(false)} openApp={id => void openModule(id)}
+        openFile={() => void pickFile(readyExtensions).then(openAnyFile)} /></Suspense>}
       <WebAnswer />
       {toast && <div key={toast.n} className="toast" role="status">{toast.text}</div>}
     </>

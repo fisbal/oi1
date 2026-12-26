@@ -203,6 +203,9 @@ jobs:
       - name: Every app opens with its own short intro, once a day, skippable, inside the screen, app ready underneath (PC, Mac, tablet, phone, both ways, EN/FR) (check:intro)
         if: env.FULL_CHECKS == 'true'
         run: npm run check:intro
+      - name: The welcome video presents In 1 Suite at the first start, plays by itself, every scene fits, brand names kept, reopens from the apps window (PC, Mac, tablet, phone, both ways, EN/FR) (check:welcome)
+        if: env.FULL_CHECKS == 'true'
+        run: npm run check:welcome
       - name: The start of In 1 Suite stays light (start script within its performance budget, check:budget)
         run: npm run check:budget
       - name: Opens offline, app files from the device, every new version still arrives at the next start (check:offline)
