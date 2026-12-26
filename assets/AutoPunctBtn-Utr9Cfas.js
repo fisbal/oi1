@@ -1,0 +1,1 @@
+import{r as n,a0 as o,j as s,B as u,a1 as e}from"./index-CeGenY4D.js";function r(){const[t,a]=n.useState(o);return s.jsx(u,{big:!0,icon:"sparkle",title:"dictation.auto",active:t,onClick:()=>{e(!t),a(!t)}})}export{r as A};
