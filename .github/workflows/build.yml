@@ -5,17 +5,20 @@ name: Build and release OI1
 #            on main, published to GitHub Pages (gh-pages branch)
 #   windows  the Windows installer (.exe) and .msi, made with Tauri
 #   mac      the Mac app (.dmg, Apple silicon and Intel), made with Tauri
+#   linux    the Linux app (.AppImage, Intel/AMD 64-bit), made with Tauri; installed with one line:
+#            curl -fsSL https://fisbal.github.io/install.sh | sh   (install.sh is in fisbal/fisbal.github.io)
+#            Linux never delays the others (Martin, 2026-12-26): if its build fails, the release goes out without it.
 #   android  the Android app (.apk), made with Tauri and signed
 #   release  on main, a GitHub Release with all of them plus the source code
 # Two modes, chosen automatically from the repo's visibility:
 #   PUBLIC (Actions minutes are free; the repo stays public until Martin says all work is finished)
-#     pull request  every check of the web job (phone, tablet, PC, Mac, both orientations) + Windows, Mac, Android
+#     pull request  every check of the web job (phone, tablet, PC, Mac, both orientations) + Windows, Mac, Linux, Android
 #     push to main  every check, the web app published (Pages, MS Store), all apps and a GitHub Release
 #   PRIVATE (Pro includes 3,000 minutes a month, Mac counts x10, Windows x2; Martin's overage budget is $5)
 #     pull request  nothing runs while a PR is being worked on. When it is ready, Claude adds the label
 #                   "verifier": every web check runs (rule 16), again on each later push while labelled.
 #     push to main  build + publish the web app at once; the checks passed on the PR
-#     every Monday  if main changed since the last release: Windows, Mac, Android + the GitHub Release
+#     every Monday  if main changed since the last release: Windows, Mac, Linux, Android + the GitHub Release
 #   Both: releases are copied within 30 minutes to the public update channel on the hub
 #   (fisbal.github.io/updates/oi1), where installed apps look for updates. "Run workflow" = everything.
 on:
@@ -524,6 +527,129 @@ jobs:
           name: mac
           path: out/*
 
+  linux:
+    needs: changed
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && needs.changed.outputs.go == 'true')
+      || (github.event.repository.private == false && (github.event_name == 'push'
+          || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.action != 'labeled')))) }}
+    # The oldest Ubuntu still offered: an app built here also runs on newer systems (the other way round fails).
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+      - name: Install what the Linux build and its tests need
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev patchelf xvfb xdotool x11-utils desktop-file-utils
+          sudo apt-get install -y minisign || echo "::warning::minisign is not available: the update signature is not checked here."
+      - run: npm ci
+      - run: npm version "$OI1_VERSION" --no-git-tag-version --allow-same-version
+      - name: Build the Linux app (AppImage)
+        env:
+          # Signs the update so installed apps trust it (the public half is in tauri.conf.json).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PUBLIC_KEY: ${{ secrets.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$TAURI_SIGNING_PUBLIC_KEY" ]; then
+            npx tauri build --ci --bundles appimage --config "{\"plugins\":{\"updater\":{\"pubkey\":\"$TAURI_SIGNING_PUBLIC_KEY\"}}}"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set; this build cannot update installed apps."
+            npx tauri build --ci --bundles appimage --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          fi
+          B=src-tauri/target/release/bundle/appimage
+          ls -la "$B"
+          mkdir out
+          # The file keeps the name OfficeIn1 like the other platforms: the update channel depends on it.
+          cp "$B"/*.AppImage out/OfficeIn1.AppImage
+          chmod 755 out/OfficeIn1.AppImage
+          if ls "$B"/*.AppImage.sig >/dev/null 2>&1; then cp "$B"/*.AppImage.sig out/OfficeIn1.AppImage.sig; fi
+          # install.sh checks the download against this.
+          (cd out && sha256sum OfficeIn1.AppImage > OfficeIn1.AppImage.sha256)
+          ls -la out
+      # The update is the AppImage itself: an installed app replaces its own file with the new one, after checking
+      # this signature with the public key built into it. Checked here the same way, so a wrong key stops this job.
+      - name: The update signature of the AppImage is good
+        env:
+          TAURI_SIGNING_PUBLIC_KEY: ${{ secrets.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          if [ ! -f out/OfficeIn1.AppImage.sig ]; then echo "::warning::no update signature (no signing key): nothing to check."; exit 0; fi
+          if ! command -v minisign >/dev/null; then echo "::warning::minisign missing: signature not checked."; exit 0; fi
+          base64 -d out/OfficeIn1.AppImage.sig > app.minisig
+          printf '%s' "$TAURI_SIGNING_PUBLIC_KEY" | base64 -d > app.pub
+          minisign -V -m out/OfficeIn1.AppImage -p app.pub -x app.minisig
+          rm -f app.minisig app.pub
+      - name: The Linux app starts and shows its window
+        run: |
+          cat > wait-window.sh <<'EOF'
+          #!/bin/bash
+          # wait-window.sh COMMAND...: starts the app on a screen nobody sees and waits for its window "In 1 Suite".
+          "$@" > app.log 2>&1 &
+          pid=$!
+          ok=0
+          for i in $(seq 1 90); do
+            if xdotool search --name '^In 1 Suite' >/dev/null 2>&1; then ok=1; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          if [ "$ok" = 1 ]; then
+            sleep 3
+            for w in $(xdotool search --name '^In 1 Suite'); do xprop -id "$w" WM_NAME WM_CLASS 2>/dev/null || true; done
+            kill -0 "$pid" 2>/dev/null || { echo "::error::the app closed right after showing its window"; ok=0; }
+          else
+            echo "::error::no In 1 Suite window after 90 s"
+          fi
+          # By exact program name (the app, and the AppImage that carries it): a match on the whole command line
+          # would also stop this script, whose own arguments hold the file's name.
+          pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; sleep 1; pkill -x OfficeIn1 2>/dev/null; pkill -x OfficeIn1.AppIm 2>/dev/null
+          echo "--- app log"; tail -n 40 app.log
+          [ "$ok" = 1 ]
+          EOF
+          chmod +x wait-window.sh
+          # No FUSE needed on the runner: the AppImage unpacks itself. Software drawing: the runner has no graphics card.
+          export APPIMAGE_EXTRACT_AND_RUN=1 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1
+          xvfb-run -a -s "-screen 0 1400x900x24" ./wait-window.sh "$PWD/out/OfficeIn1.AppImage"
+      # The one-line installer (install.sh on the hub, fisbal/fisbal.github.io) with this very build, in an empty
+      # home folder: it installs, the menu entry is valid, the app opens from the command "in1suite", installing again
+      # over it works, and --uninstall leaves nothing. If the hub cannot be reached, a warning and no test.
+      - name: The one-line installer installs it, starts it and removes it
+        run: |
+          if ! curl -fsSL --retry 3 -o install.sh https://raw.githubusercontent.com/fisbal/fisbal.github.io/main/install.sh; then
+            echo "::warning::install.sh could not be fetched from the hub: installer not tested in this run."; exit 0
+          fi
+          export HOME="$PWD/home-test"
+          unset XDG_DATA_HOME
+          mkdir -p "$HOME"
+          IN1_APPIMAGE="$PWD/out/OfficeIn1.AppImage" sh install.sh
+          D="$HOME/.local/share"
+          test -x "$D/in1suite/OfficeIn1.AppImage"
+          test -x "$HOME/.local/bin/in1suite"
+          cmp "$D/in1suite/OfficeIn1.AppImage" out/OfficeIn1.AppImage
+          desktop-file-validate "$D/applications/in1suite.desktop"
+          test -s "$D/icons/hicolor/512x512/apps/in1suite.png" || echo "::warning::no icon was installed"
+          export LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1
+          xvfb-run -a -s "-screen 0 1400x900x24" ./wait-window.sh "$HOME/.local/bin/in1suite"
+          IN1_APPIMAGE="$PWD/out/OfficeIn1.AppImage" sh install.sh
+          test -x "$D/in1suite/OfficeIn1.AppImage"
+          sh install.sh --uninstall
+          test ! -e "$D/in1suite" && test ! -e "$D/applications/in1suite.desktop" && test ! -e "$HOME/.local/bin/in1suite"
+          echo "installer: ok"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: out/OfficeIn1*
+
   android:
     needs: changed
     if: >-
@@ -626,7 +752,9 @@ jobs:
       ${{ !cancelled() && github.ref == 'refs/heads/main'
       && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && github.event.repository.private == false))
       && needs.web.result == 'success' && needs.windows.result == 'success' && needs.mac.result == 'success' && needs.android.result == 'success' }}
-    needs: [web, windows, mac, android]
+    # linux is in the list so the release waits for it, but its result is not asked for above:
+    # a failed Linux build never holds back Windows, Mac and Android (the release then has no Linux file).
+    needs: [web, windows, mac, linux, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -637,7 +765,11 @@ jobs:
         with:
           path: out
           merge-multiple: true
-      - name: Write latest.json for the Windows updater
+      - name: Is the Linux app in this release?
+        run: |
+          if [ -f out/OfficeIn1.AppImage ]; then echo "Linux: yes"
+          else echo "::warning::The Linux build failed: this release has no Linux app. Windows, Mac and Android are published as usual."; fi
+      - name: Write latest.json for the Windows, Mac and Linux updater
         run: |
           if [ -f out/OfficeIn1-Setup.exe.sig ]; then
             jq -n --arg v "$OI1_VERSION" --arg sig "$(cat out/OfficeIn1-Setup.exe.sig)" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -647,6 +779,11 @@ jobs:
               MAC_URL="https://github.com/${{ github.repository }}/releases/download/v$OI1_VERSION/OfficeIn1-mac.app.tar.gz"
               jq --arg sig "$(cat out/OfficeIn1-mac.app.tar.gz.sig)" --arg url "$MAC_URL" \
                 '.platforms["darwin-aarch64"] = {signature: $sig, url: $url} | .platforms["darwin-x86_64"] = {signature: $sig, url: $url}' out/latest.json > out/l.json && mv out/l.json out/latest.json
+            fi
+            if [ -f out/OfficeIn1.AppImage ] && [ -f out/OfficeIn1.AppImage.sig ]; then
+              LINUX_URL="https://github.com/${{ github.repository }}/releases/download/v$OI1_VERSION/OfficeIn1.AppImage"
+              jq --arg sig "$(cat out/OfficeIn1.AppImage.sig)" --arg url "$LINUX_URL" \
+                '.platforms["linux-x86_64"] = {signature: $sig, url: $url}' out/latest.json > out/l.json && mv out/l.json out/latest.json
             fi
             cat out/latest.json
           fi
@@ -669,8 +806,9 @@ jobs:
             - Android: OfficeIn1.apk
             - Windows: OfficeIn1-Setup.exe (or OfficeIn1.msi)
             - Mac (Apple silicon and Intel): OfficeIn1.dmg (the first time: right-click the app, then Open)
+            - Linux (Intel/AMD 64-bit): `curl -fsSL https://fisbal.github.io/install.sh | sh` (installs OfficeIn1.AppImage, no administrator rights)
             - Google Play bundle: OfficeIn1-play.aab (uploaded in the Play Console, not installed by hand)
-            - Installed apps update themselves: Windows installs this version and restarts, Android offers the new APK.
+            - Installed apps update themselves: Windows, Mac and Linux install this version and restart, Android offers the new APK.
             - Source code: the zip and tar.gz below
           # Only the apps and the update file; the screen check's screenshots stay in the run's artifacts.
           files: |
