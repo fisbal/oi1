@@ -607,7 +607,9 @@ jobs:
           else
             echo "::error::no In 1 Suite window after 90 s"
           fi
-          pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; sleep 1; pkill -f OfficeIn1 2>/dev/null
+          # By exact program name (the app, and the AppImage that carries it): a match on the whole command line
+          # would also stop this script, whose own arguments hold the file's name.
+          pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; sleep 1; pkill -x OfficeIn1 2>/dev/null; pkill -x OfficeIn1.AppIm 2>/dev/null
           echo "--- app log"; tail -n 40 app.log
           [ "$ok" = 1 ]
           EOF
