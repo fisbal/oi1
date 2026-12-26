@@ -3820,6 +3820,9 @@ const en = {
   'welcome.play': "Play",
   'welcome.pause': "Pause",
   'welcome.replay': "Watch again",
+  'welcome.voiceOn': "Turn the voice on",
+  'welcome.voiceOff': "Turn the voice off",
+  'welcome.voiceTap': "Tap to hear the voice",
 };
 
 export type MessageKey = keyof typeof en;

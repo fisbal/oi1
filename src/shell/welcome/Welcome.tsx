@@ -4,22 +4,19 @@
 // language (the five languages, brand names never translated), weighs almost nothing, works offline and always shows
 // the apps as they are. It opens by itself once, the first time In 1 Suite starts; the "Welcome tour" button in the
 // apps window and on the home screen plays it again. People who ask for less motion get the same scenes, still.
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { getLanguage, t, type MessageKey } from '../i18n';
 import { modules, shortName } from '../modules';
 import { SceneArt } from '../Scene';
 import { SUITE } from '../brand';
 import { welcomeSeen } from './prefs';
+import { BREATH_MS, SCENE_IDS, beats, readMs, spoken } from './script';
+import { Narrator, canSpeak, clipOf, setVoiceOn, voiceOn } from './voice';
+import { store } from '../storage';
 import './welcome.css';
 
-/** Each scene and how long it plays, in ms. The last one waits for the person. */
-export const SCENES = [
-  { id: 'hello', ms: 7000 },
-  { id: 'apps', ms: 16800 },
-  { id: 'together', ms: 20000 },
-  { id: 'why', ms: 13000 },
-  { id: 'start', ms: 0 },
-] as const;
+/** The scenes. Each lasts as long as its sentences take to say (or to read slowly, without a voice); the last waits. */
+export const SCENES = SCENE_IDS.map(id => ({ id }));
 
 const NAME: Record<string, string> = Object.fromEntries(modules.map(m => [m.id, m.name]));
 const NAMES = { letter: NAME.letter, class: NAME.class, stage: NAME.stage, mail: NAME.mail, assistant: NAME.assistant };
@@ -48,35 +45,79 @@ export function WelcomeTour({ onClose, openApp, openFile }: {
   const bar = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState(0);
   const [playing, setPlaying] = useState(() => !reducedMotion());
-  const [beat, setBeat] = useState(0); // which caption or app is on, inside a scene
-  const elapsed = useRef(0);
+  const [beat, setBeat] = useState(0); // which sentence of the scene is on
+  const [voice, setVoice] = useState(voiceOn);
+  const [blocked, setBlocked] = useState(false); // the browser waits for a tap before any sound
+  const [again, setAgain] = useState(0); // says the current sentence again (after that tap)
   const still = reducedMotion();
   const ROWS: [string, number][] = VALUES.map((v, i) => [month(i), v]);
+  const lang = getLanguage();
+  const id = SCENES[scene].id;
+  const said = useMemo(() => beats(id, k => t(k as MessageKey)), [id, lang]);
+  const narrator = useRef<Narrator | null>(null);
+  narrator.current ??= new Narrator();
+  // Only the checks speed it up (with the voice off), so they can go through every sentence quickly.
+  const speed = Number(store.get('welcome:speed')) || 1;
+  const withVoice = voice && !blocked && canSpeak(lang);
 
-  useEffect(() => { const d = ref.current; if (d && !d.open) { d.showModal?.(); d.focus(); } welcomeSeen(); }, []);
+  useEffect(() => { const d = ref.current; if (d && !d.open) { d.showModal?.(); d.focus(); } welcomeSeen(); return () => narrator.current?.stop(); }, []);
 
   const go = useCallback((n: number) => {
     const next = Math.max(0, Math.min(SCENES.length - 1, n));
-    elapsed.current = 0; setBeat(0); setScene(next);
+    setBeat(0); setScene(next);
     if (bar.current) bar.current.style.setProperty('--p', '0');
   }, []);
 
-  // The clock: one frame loop, the progress bar drawn directly (no re-render per frame), a re-render only when a beat changes.
+  // How long each sentence of this scene takes: the narrator's clip and a breath, or slow reading.
+  const lengths = useMemo(() => said.map((text, i) => {
+    const clip = withVoice ? clipOf(lang, id, i) : null;
+    return (clip ? clip.ms + BREATH_MS : readMs(text)) / speed;
+  }), [said, withVoice, lang, id, speed]);
+
+  // The narrator says the sentence when it comes on screen.
+  const voiceDone = useRef<number | null>(null); // when (in the sentence's own time) the voice finished
+  const inBeat = useRef(0);
   useEffect(() => {
-    const ms = SCENES[scene].ms;
-    if (!playing || !ms) return;
+    inBeat.current = 0; voiceDone.current = null;
+    if (!withVoice || (!playing && !again)) return;
+    narrator.current!.say(lang, id, beat, spoken(said[beat] ?? ''), () => { voiceDone.current = inBeat.current; }, () => setBlocked(true));
+    if (!playing) narrator.current!.pause();
+    return () => narrator.current?.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- play/pause must not start the sentence again
+  }, [scene, beat, withVoice, again]);
+  const firstPlay = useRef(true);
+  useEffect(() => {
+    if (firstPlay.current) { firstPlay.current = false; return; } // the sentence's own start plays it
+    if (playing) narrator.current?.resume(); else narrator.current?.pause();
+  }, [playing]);
+
+  // The clock: one frame loop, the bar drawn directly (no re-render per frame).
+  useEffect(() => {
+    if (!playing) return;
+    const total = lengths.reduce((x, y) => x + y, 0);
+    const before = lengths.slice(0, beat).reduce((x, y) => x + y, 0);
+    const len = lengths[beat] ?? 0;
+    const lastScene = scene === SCENES.length - 1;
     let last = performance.now(), frame = 0;
     const tick = (now: number) => {
-      elapsed.current += now - last; last = now;
-      const k = Math.min(1, elapsed.current / ms);
-      bar.current?.style.setProperty('--p', String(k));
-      setBeat(beatOf(SCENES[scene].id, elapsed.current));
-      if (k >= 1) { go(scene + 1); return; }
+      inBeat.current += now - last; last = now;
+      const el = inBeat.current;
+      // With the voice: the end of the clip and a breath (never more than twice the expected time); without: reading time.
+      const ended = withVoice
+        ? (voiceDone.current !== null && el - voiceDone.current >= BREATH_MS / speed) || el > len * 2 + 4000
+        : el >= len;
+      bar.current?.style.setProperty('--p', String(Math.min(1, (before + Math.min(el, len)) / total)));
+      if (ended) {
+        if (beat < said.length - 1) { setBeat(beat + 1); return; }
+        if (!lastScene) { go(scene + 1); return; }
+        bar.current?.style.setProperty('--p', '1');
+        return;
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [scene, playing, go]);
+  }, [scene, beat, playing, lengths, withVoice, said.length, go, speed]);
 
   // With less motion, every caption of a scene shows at once.
   const shownBeat = still ? 99 : beat;
@@ -91,7 +132,6 @@ export function WelcomeTour({ onClose, openApp, openFile }: {
   // Swipe left or right on a phone or tablet.
   const touch = useRef<{ x: number; y: number } | null>(null);
   const last = scene === SCENES.length - 1;
-  const id = SCENES[scene].id;
   const pick = (fn: () => void) => { ref.current?.close(); onClose(); fn(); };
 
   return (
@@ -143,7 +183,7 @@ export function WelcomeTour({ onClose, openApp, openFile }: {
             <p className="wt-lead">{t('welcome.s2.text')}</p>
             <div className="wt-grid">
               {modules.map((m, i) => (
-                <button key={m.id} type="button" className={`wt-app${!still && beat === i ? ' on' : ''}`} disabled={!m.load}
+                <button key={m.id} type="button" className={`wt-app${!still && beat === i + 1 ? ' on' : ''}`} disabled={!m.load}
                   style={{ '--i': i, '--accent': m.color } as CSSProperties} onClick={() => pick(() => openApp(m.id))}
                   title={`${m.name} : ${t(`welcome.app.${m.id}` as MessageKey)}`}>
                   <SceneArt app={m.id} accent={m.color} />
@@ -153,17 +193,17 @@ export function WelcomeTour({ onClose, openApp, openFile }: {
             </div>
             {still
               ? <ul className="wt-desc-all">{modules.map(m => <li key={m.id}><Brand name={m.name} /> {t(`welcome.app.${m.id}` as MessageKey)}</li>)}</ul>
-              : (() => { const m = modules[Math.min(beat, modules.length - 1)]; return (
+              : (() => { const m = beat > 0 ? modules[Math.min(beat - 1, modules.length - 1)] : null; return m ? (
                 <p className="wt-caption" key={m.id} style={{ '--accent': m.color } as CSSProperties}>
                   <Brand name={m.name} /> {t(`welcome.app.${m.id}` as MessageKey)}
-                </p>); })()}
+                </p>) : <p className="wt-caption wt-caption-empty" aria-hidden="true" />; })()}
           </section>
         )}
 
         {id === 'together' && (
           <section className="wt-together">
             <h2>{t('welcome.s3.title')}</h2>
-            <div className="wt-demo" aria-hidden="true">
+            <div className={`wt-demo${shownBeat >= 1 ? ' changed' : ''}`} aria-hidden="true">
               <div className="wt-sheet" >
                 <div className="wt-win"><span className="wt-dot" style={{ background: modules[1].code }}>C</span><span className="notranslate" translate="no">{NAMES.class}</span></div>
                 <table>
@@ -233,12 +273,27 @@ export function WelcomeTour({ onClose, openApp, openFile }: {
         )}
       </div>
 
+      {blocked && voice && (
+        <button type="button" className="gold-pill wt-unmute" data-testid="welcome-unmute" onClick={() => { setBlocked(false); setAgain(n => n + 1); setPlaying(true); }}>
+          <span aria-hidden="true">🔊</span> {t('welcome.voiceTap')}
+        </button>
+      )}
       <div className="wt-controls">
         <button type="button" className="glass-pill" disabled={scene === 0} onClick={() => go(scene - 1)}>‹ {t('welcome.back')}</button>
+        <div className="wt-mid">
         {last
-          ? <button type="button" className="glass-pill wt-play" onClick={() => { go(0); setPlaying(!still); }}>↺ {t('welcome.replay')}</button>
+          ? <button type="button" className="glass-pill wt-play" aria-label={t('welcome.replay')} title={t('welcome.replay')}
+              onClick={() => { go(0); setPlaying(!still); }}>↺<span className="wt-label"> {t('welcome.replay')}</span></button>
           : <button type="button" className="glass-pill wt-play" aria-label={playing ? t('welcome.pause') : t('welcome.play')} title={playing ? t('welcome.pause') : t('welcome.play')}
               onClick={() => setPlaying(p => !p)}>{playing ? '❚❚' : '▶'}</button>}
+        <button type="button" className={`glass-pill wt-voice${voice ? ' on' : ''}`} role="switch" aria-checked={voice} data-testid="welcome-voice"
+          aria-label={voice ? t('welcome.voiceOff') : t('welcome.voiceOn')} title={voice ? t('welcome.voiceOff') : t('welcome.voiceOn')}
+          onClick={() => { const v = !voice; setVoiceOn(v); setVoice(v); if (v) { setBlocked(false); setAgain(n => n + 1); } else narrator.current?.stop(); }}>
+          {voice
+            ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>
+            : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></svg>}
+        </button>
+        </div>
         {last
           ? <button type="button" className="gold-pill" onClick={() => ref.current?.close()}>{t('welcome.close')}</button>
           : <button type="button" className="gold-pill" onClick={() => go(scene + 1)}>{t('welcome.next')} ›</button>}
@@ -256,11 +311,3 @@ const WHY: [string, MessageKey][] = [
   ['▭', 'welcome.s4.p1'], ['⇄', 'welcome.s4.p2'], ['✦', 'welcome.s4.p3'],
   ['⌂', 'welcome.s4.p4'], ['⛨', 'welcome.s4.p5'], ['◎', 'welcome.s4.p6'],
 ];
-
-/** Which caption (or app) is on at this time of a scene. */
-export function beatOf(scene: string, ms: number): number {
-  if (scene === 'apps') return Math.min(modules.length - 1, Math.floor(Math.max(0, ms - 1200) / 1300));
-  if (scene === 'together') return ms < 5000 ? 0 : ms < 11000 ? 1 : ms < 14000 ? 2 : ms < 17000 ? 3 : 4;
-  if (scene === 'why') return Math.min(WHY.length - 1, Math.floor(ms / 1900));
-  return 0;
-}

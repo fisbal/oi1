@@ -3822,6 +3822,9 @@ const pt: Messages = {
   'welcome.play': "Reproduzir",
   'welcome.pause': "Pausa",
   'welcome.replay': "Ver de novo",
+  'welcome.voiceOn': "Ligar a voz",
+  'welcome.voiceOff': "Desligar a voz",
+  'welcome.voiceTap': "Toque para ouvir a voz",
 };
 
 export default pt;

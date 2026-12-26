@@ -39,20 +39,23 @@ const DEVICES = [
 const BRANDS = ['In 1 Suite', 'In 1 Letter', 'In 1 Class', 'In 1 Stage', 'In 1 Code+', 'In 1 ProDFos', 'In 1 Assistant', 'In 1 Notes', 'In 1 Plan', 'In 1 Mail', 'In 1 Draw', 'In 1 Form', 'In 1 Image'];
 const D = '.welcome-tour[open]';
 
-async function start(device, lang, { seen = false, reduced = false } = {}) {
+// The layout runs go 4 times faster with the voice off; the pace and the voice have their own checks below.
+async function start(device, lang, { seen = false, reduced = false, voice = false, speed = 4, args } = {}) {
   const ctx = await browser.newContext({
     viewport: device.viewport, isMobile: !!device.mobile, hasTouch: !!device.mobile, userAgent: device.ua,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
   const page = await ctx.newPage();
   page.on('pageerror', e => problems.push(`${device.name} ${lang}: script error: ${e.message}`));
-  await page.addInitScript(([l, s]) => {
+  await page.addInitScript(([l, s, v, sp]) => {
     if (sessionStorage.getItem('set')) return;
     sessionStorage.setItem('set', '1');
     localStorage.setItem('oi1:language', l);
     localStorage.setItem('oi1:welcome:test', '1');
+    if (!v) localStorage.setItem('oi1:welcome:voice', '0');
+    if (sp !== 1) localStorage.setItem('oi1:welcome:speed', String(sp));
     if (s) localStorage.setItem('oi1:welcome:seen', '1');
-  }, [lang, seen]);
+  }, [lang, seen, voice, speed]);
   await page.goto(url);
   return { ctx, page };
 }
@@ -114,7 +117,7 @@ try {
       if (device.name === 'Windows PC' || device.name === 'phone') {
         await page.waitForTimeout(1500);
         const p1 = Number(await page.locator(`${D} .wt-fill`).evaluate(e => getComputedStyle(e).getPropertyValue('--p') || '0'));
-        check(p1 > 0.1 && p1 < 0.5, `${name}: the bar of the first scene grows while it plays (${p1.toFixed(2)})`);
+        check(p1 > 0.05 && p1 < 0.9, `${name}: the bar of the first scene grows while it plays (${p1.toFixed(2)})`);
         await page.waitForFunction(() => document.querySelector('.welcome-tour[open] .wt-stage')?.getAttribute('data-scene') === 'apps', null, { timeout: 9000 }).catch(() => {});
         check(await sceneOf(page) === 'apps', `${name}: the first scene moves on by itself to the apps`);
         // Pause stops the clock and the animations.
@@ -127,16 +130,42 @@ try {
         check(await page.locator(`${D}.paused`).count() === 0, `${name}: Play goes on`);
         await page.locator(`${D} button:has-text("${lang === 'fr' ? 'Retour' : 'Back'}")`).click();
       }
+      // From here it is paused, and played on only until the moment each layout is checked.
+      if (await page.locator(`${D}.paused`).count() === 0) await page.locator(`${D} .wt-play`).click();
+      const playUntil = async (fn, arg) => {
+        await page.locator(`${D} .wt-play`).click();
+        const ok = await page.waitForFunction(fn, arg, { timeout: 30000 }).then(() => true, () => false);
+        await page.locator(`${D} .wt-play`).click();
+        await page.waitForTimeout(900); // the animations of that sentence end
+        return ok;
+      };
 
       // Every scene, a few moments into it, fits the screen.
       for (let s = 0; s < 5; s++) {
         const id = await sceneOf(page);
-        for (const wait of id === 'together' ? [600, 6000, 6000] : id === 'apps' ? [600, 6000] : [1800]) {
-          await page.waitForTimeout(wait);
-          if (await sceneOf(page) !== id) break;
+        // The moments checked in each scene: its start, then sentences further on (each played to, then paused).
+        const moments = {
+          hello: [null],
+          apps: [null, ['.wt-app.on', 1], ['.wt-app.on', 7], ['.wt-app.on', 12]],
+          together: [null, ['.wt-points li.on', 2], ['.wt-points li.on', 5]],
+          why: [null, ['.wt-why li.in', 3], ['.wt-why li.in', 6]],
+          start: [null],
+        }[id];
+        for (const m of moments) {
+          if (m) {
+            const reached = await playUntil(([sel, n, scene]) => {
+              const d = document.querySelector('.welcome-tour[open]');
+              if (d?.querySelector('.wt-stage')?.getAttribute('data-scene') !== scene) return true;
+              const all = [...d.querySelectorAll(sel.replace('.on', '').replace('.in', ''))];
+              const at = all.findIndex(e => e.matches(sel.split(' ').pop()));
+              return sel.endsWith('.in') ? d.querySelectorAll(sel).length >= n : at === n - 1;
+            }, [...m, id]);
+            check(reached && await sceneOf(page) === id, `${name}: scene ${s + 1} (${id}) plays on to ${m[0]} ${m[1]}`);
+          } else await page.waitForTimeout(1200);
           const bad = await layoutProblems(page);
-          check(!bad.length, `${name}: scene ${s + 1} (${id}) fits the screen${bad.length ? `: ${bad.slice(0, 4).join('; ')}` : ''}`);
+          check(!bad.length, `${name}: scene ${s + 1} (${id})${m ? ` at ${m[0]} ${m[1]}` : ''} fits the screen${bad.length ? `: ${bad.slice(0, 4).join('; ')}` : ''}`);
         }
+        if (id === 'together') check(await page.locator(`${D} .wt-demo.changed`).count() === 1, `${name}: the changed number goes from In 1 Class to the letter`);
         await page.screenshot({ path: `${SHOTS}/${device.name.replace(/ /g, '-')}-${lang}-${s + 1}.png` });
         // Brand names: whole and never translated.
         const brands = await page.locator(`${D} .wt-brand`).evaluateAll(es => es.map(e => [e.textContent, e.getAttribute('translate'), e.classList.contains('notranslate')]));
@@ -213,6 +242,79 @@ try {
       check(await again.page.locator(D).count() === 0, `${name}: the close button closes it`);
       await again.ctx.close();
     }
+  }
+
+  // Not too fast (Martin, 2026-12-26: "we need to read and understand"): at normal speed, without a voice, the first
+  // scene stays at least as long as slow reading of its text (about 13 characters a second).
+  {
+    const { ctx, page } = await start(DEVICES[0], 'en', { speed: 1 });
+    await page.waitForSelector(D, { timeout: 8000 });
+    const chars = await page.locator(`${D} h2`).evaluate(h => h.textContent.length + h.parentElement.querySelector('.wt-lead').textContent.length);
+    await page.waitForTimeout(Math.max(4000, chars * 75) - 1500);
+    check(await sceneOf(page) === 'hello', `normal speed: the first scene leaves time to read its ${chars} characters`);
+    await page.waitForFunction(() => document.querySelector('.welcome-tour[open] .wt-stage')?.getAttribute('data-scene') === 'apps', null, { timeout: 8000 }).catch(() => {});
+    check(await sceneOf(page) === 'apps', 'normal speed: then it moves on by itself');
+    await ctx.close();
+  }
+
+  // The narrator: a recorded female voice says each sentence; the video waits for her to finish, plus a breath.
+  for (const [lang, voiced] of [['en', true], ['fr', true], ['es', true], ['pt', true], ['de', false]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => problems.push(`voice ${lang}: script error: ${e.message}`));
+    await page.addInitScript(l => {
+      localStorage.setItem('oi1:language', l); localStorage.setItem('oi1:welcome:test', '1');
+      // Records what plays, and lets it play without a tap (as an installed app usually can).
+      window.__played = [];
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { window.__played.push(this.src); return play.call(this).catch(() => {}); };
+    }, lang);
+    await page.goto(url);
+    await page.waitForSelector(D, { timeout: 8000 });
+    await page.waitForTimeout(1500);
+    const played = await page.evaluate(() => window.__played);
+    if (voiced) {
+      check(played.length === 1 && /hello-0[^/]*\.mp3/.test(played[0]), `voice ${lang}: the narrator says the first sentence (${played.map(p => p.split('/').pop()).join(', ')})`);
+      const clipMs = await page.evaluate(() => new Promise(r => { const a = new Audio(window.__played[0]); a.onloadedmetadata = () => r(a.duration * 1000); a.onerror = () => r(0); }));
+      check(clipMs > 4000, `voice ${lang}: the first clip is a real recording (${Math.round(clipMs)} ms)`);
+      await page.waitForTimeout(Math.max(0, clipMs - 3500));
+      check(await sceneOf(page) === 'hello', `voice ${lang}: the video waits while she speaks`);
+      await page.locator(`${D} [data-testid="welcome-voice"]`).click();
+      check(await page.locator(`${D} [data-testid="welcome-voice"][aria-checked="false"]`).count() === 1, `voice ${lang}: the voice button turns her off`);
+      await page.locator(`${D} .wt-controls .gold-pill`).click();
+      await page.waitForTimeout(600);
+      check((await page.evaluate(() => window.__played)).length === 1, `voice ${lang}: once off, she stays quiet`);
+    } else {
+      check(played.length === 0, `voice ${lang}: no recording is played for a language without one (the device's voice is used if it has one)`);
+    }
+    await ctx.close();
+  }
+  // A browser that waits for a tap before any sound: the video goes on, and a button offers the voice.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('oi1:language', 'en'); localStorage.setItem('oi1:welcome:test', '1');
+      window.__tap = false; window.__played = 0;
+      HTMLMediaElement.prototype.play = function () {
+        if (!window.__tap) return Promise.reject(new DOMException('needs a tap', 'NotAllowedError'));
+        window.__played++; return Promise.resolve();
+      };
+      addEventListener('pointerdown', () => { window.__tap = true; }, true);
+    });
+    await page.goto(url);
+    await page.waitForSelector(D, { timeout: 8000 });
+    const pill = page.locator(`${D} [data-testid="welcome-unmute"]`);
+    check(await pill.waitFor({ timeout: 4000 }).then(() => true, () => false), 'blocked sound: a button offers to hear the voice');
+    check(await page.locator(`${D}.paused`).count() === 0, 'blocked sound: the video still plays');
+    if (await pill.count()) {
+      const box = await pill.boundingBox();
+      check(box && box.y + box.height < 844 && box.x >= 0 && box.x + box.width <= 390, 'blocked sound: the button is inside the phone screen');
+      await pill.click();
+      await page.waitForTimeout(400);
+      check(await page.evaluate(() => window.__played) >= 1 && await pill.count() === 0, 'blocked sound: a tap on it starts the voice');
+    }
+    await ctx.close();
   }
 
   // Less motion: no autoplay, every scene still, with all its text.

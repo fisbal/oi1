@@ -6,7 +6,7 @@
   background: var(--scene-gradient); color: var(--ink);
   box-shadow: 0 30px 80px rgba(var(--shade-rgb), calc(.7 * var(--shade-k)));
 }
-.welcome-tour[open] { display: flex; flex-direction: column; }
+.welcome-tour[open] { display: flex; flex-direction: column; position: fixed; }
 .welcome-tour:focus { outline: none; }
 .welcome-tour::backdrop { background: rgba(var(--shade-rgb), calc(.6 * var(--shade-k))); backdrop-filter: blur(4px); }
 @media (max-width: 600px), (max-height: 520px) {
@@ -72,7 +72,7 @@
 .wt-sheet tr { animation: wt-up .4s var(--ease) both; animation-delay: calc(.3s + var(--i) * .25s); }
 .wt-chart { display: flex; align-items: flex-end; gap: 8%; height: 44px; margin-top: 8px; padding: 0 6%; border-bottom: 1px solid rgba(127,127,127,.4); }
 .wt-bar { flex: 1; height: calc(var(--h) * 100%); background: #1E8E5A; border-radius: 3px 3px 0 0; transform-origin: bottom; animation: wt-bar .6s var(--ease) both; animation-delay: calc(1.3s + var(--i) * .15s); }
-.wt-bar.wt-grow { animation: wt-bar .6s var(--ease) both calc(1.3s + 2 * .15s), wt-grow .6s var(--ease) forwards 8s; }
+.wt-demo.changed .wt-bar.wt-grow { animation: wt-grow .6s var(--ease) forwards 1.2s; }
 .wt-link { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; }
 .wt-send { padding: 6px 10px; border-radius: 999px; background: var(--gold-gradient); color: var(--on-gold); font-weight: 700; white-space: nowrap; animation: wt-pulse 1s var(--ease) 2s 2 both; }
 .wt-chain { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--hair); color: var(--gold-light); white-space: nowrap; animation: wt-pop .5s var(--ease) both 5.2s; }
@@ -81,10 +81,11 @@
 .wt-change { position: relative; }
 .wt-change .old, .wt-change .new { display: inline-block; }
 .wt-change .new { position: absolute; right: 6px; opacity: 0; }
-.wt-change .old { animation: wt-out .3s forwards 7.6s; }
-.wt-change .new { animation: wt-swap .3s forwards 7.6s; }
-.wt-change { animation: wt-flash 1.2s 7.6s both; }
-.wt-change.late .old, .wt-change.late .new, .wt-change.late { animation-delay: 9.4s; }
+/* The change starts with the sentence that tells it (the second one): first in In 1 Class, then in the letter. */
+.wt-demo.changed .wt-change .old { animation: wt-out .3s forwards 1.2s; }
+.wt-demo.changed .wt-change .new { animation: wt-swap .3s forwards 1.2s; }
+.wt-demo.changed .wt-change { animation: wt-flash 1.4s 1.2s both; }
+.wt-demo.changed .wt-change.late .old, .wt-demo.changed .wt-change.late .new, .wt-demo.changed .wt-change.late { animation-delay: 3.4s; }
 .wt-points { margin: 0; padding: 0; list-style: none; width: 100%; max-width: 640px; text-align: left; display: grid; gap: 4px; font-size: clamp(13.5px, 1.9vw, 15px); line-height: 1.45; }
 .wt-points li { padding: 6px 12px; border-radius: 12px; color: var(--faint); transition: color .3s, background .3s; }
 .wt-points li.seen { color: var(--muted); }
@@ -106,6 +107,12 @@
 .wt-controls .glass-pill, .wt-controls .gold-pill { min-height: 44px; padding: 0 18px; font-size: 14px; white-space: nowrap; }
 .wt-controls .gold-pill { min-width: 110px; }
 .wt-play { min-width: 64px; justify-content: center; }
+.wt-voice { min-width: 48px; padding: 0 12px !important; justify-content: center; color: var(--muted); }
+.wt-voice.on { color: var(--gold-light); border-color: var(--hair); }
+.wt-mid { display: flex; gap: 8px; }
+.wt-unmute { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 2; min-height: 44px; padding: 0 18px; font-size: 14px; white-space: nowrap; animation: wt-glow 1.6s ease-in-out infinite; }
+.wt-caption-empty { visibility: hidden; }
+@media (max-width: 480px) { .wt-label { display: none; } .wt-controls .gold-pill { min-width: 96px; padding: 0 14px; } }
 .wt-controls button:disabled { opacity: .4; pointer-events: none; }
 
 /* Paused: every animation waits too. With less motion: no movement at all, everything already in place. */
@@ -113,6 +120,7 @@
 .welcome-tour.still .wt-stage *, .welcome-tour.still .wt-stage > section { animation: none !important; transition: none !important; }
 .welcome-tour.still .wt-why li { opacity: 1; transform: none; }
 .welcome-tour.still .wt-change .old { display: none; }
+.welcome-tour.still .wt-bar.wt-grow { height: calc(96 / 120 * 100%); background: var(--gold); }
 .welcome-tour.still .wt-change .new { position: static; opacity: 1; }
 
 @keyframes wt-in { from { opacity: 0; transform: translateY(10px); } }
@@ -157,3 +165,4 @@
   .wt-points li:not(.on) { display: none; }
   .wt-controls { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
 }
+@keyframes wt-glow { 50% { box-shadow: 0 0 0 8px rgba(212,168,67,.28), 0 8px 22px rgba(212,168,67,.32); } }
