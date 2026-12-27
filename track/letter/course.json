@@ -1,0 +1,63 @@
+{
+ "app": "letter",
+ "made": "scripts/track-course.py",
+ "files": [
+  {
+   "id": "everyday",
+   "file": "everyday.docx",
+   "words": 223,
+   "headings": 0,
+   "paragraphs": 16,
+   "tables": 0,
+   "tableRows": 0,
+   "tableCells": 0,
+   "pictures": 0,
+   "listItems": 3,
+   "links": 1,
+   "boldWords": 5,
+   "italicWords": 0,
+   "pageBreaks": 0,
+   "header": 0,
+   "footer": 0,
+   "bytes": 37241
+  },
+  {
+   "id": "heavy",
+   "file": "heavy.docx",
+   "words": 17734,
+   "headings": 64,
+   "paragraphs": 306,
+   "tables": 16,
+   "tableRows": 128,
+   "tableCells": 640,
+   "pictures": 16,
+   "listItems": 144,
+   "links": 16,
+   "boldWords": 2606,
+   "italicWords": 2674,
+   "pageBreaks": 16,
+   "header": 1,
+   "footer": 1,
+   "bytes": 58051
+  },
+  {
+   "id": "extreme",
+   "file": "extreme.docx",
+   "words": 109194,
+   "headings": 396,
+   "paragraphs": 1883,
+   "tables": 99,
+   "tableRows": 792,
+   "tableCells": 3960,
+   "pictures": 99,
+   "listItems": 891,
+   "links": 99,
+   "boldWords": 16061,
+   "italicWords": 15207,
+   "pageBreaks": 99,
+   "header": 1,
+   "footer": 1,
+   "bytes": 154637
+  }
+ ]
+}

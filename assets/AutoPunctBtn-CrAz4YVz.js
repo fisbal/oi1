@@ -1,0 +1,1 @@
+import{r as n,a5 as o,j as s,B as u,a6 as e}from"./index-C5NV4tg2.js";function r(){const[t,a]=n.useState(o);return s.jsx(u,{big:!0,icon:"sparkle",title:"dictation.auto",active:t,onClick:()=>{e(!t),a(!t)}})}export{r as A};

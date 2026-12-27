@@ -1,0 +1,19 @@
+{
+ "updated": "2026-12-26T10:00:16+00:00",
+ "count": 389044,
+ "sources": [
+  "HaGeZi Threat Intelligence Feeds (GPL-3.0)",
+  "Block List Project phishing (Unlicense)",
+  "Block List Project scam (Unlicense)"
+ ],
+ "perSource": {
+  "HaGeZi Threat Intelligence Feeds (GPL-3.0)": 261813,
+  "Block List Project phishing (Unlicense)": 120384,
+  "Block List Project scam (Unlicense)": 8098
+ },
+ "antidotes": {
+  "files": [],
+  "hosts": []
+ },
+ "format": "sha256(host)[2:16] in h/<sha256[:2]>.txt"
+}
