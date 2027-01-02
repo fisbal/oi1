@@ -1,13 +1,13 @@
 {
- "updated": "2027-01-01T11:06:14+00:00",
- "count": 387208,
+ "updated": "2027-01-02T03:21:31+00:00",
+ "count": 384502,
  "sources": [
   "HaGeZi Threat Intelligence Feeds (GPL-3.0)",
   "Block List Project phishing (Unlicense)",
   "Block List Project scam (Unlicense)"
  ],
  "perSource": {
-  "HaGeZi Threat Intelligence Feeds (GPL-3.0)": 259995,
+  "HaGeZi Threat Intelligence Feeds (GPL-3.0)": 257290,
   "Block List Project phishing (Unlicense)": 120384,
   "Block List Project scam (Unlicense)": 8098
  },
